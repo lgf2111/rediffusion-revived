@@ -218,6 +218,15 @@
       <audio id="n8"  class="clip" src="assets/voice/n8.wav"  data-start="124.6" data-duration="3.48" data-track-index="2" data-volume="1" data-fade-out="0.3"></audio>
       <audio id="n9"  class="clip" src="assets/voice/n9.wav"  data-start="140.8" data-duration="5.55" data-track-index="2" data-volume="1" data-fade-out="0.3"></audio>
       <audio id="n10" class="clip" src="assets/voice/n10.wav" data-start="152.6" data-duration="1.73" data-track-index="2" data-volume="1" data-fade-out="0.3"></audio>
+
+      <!-- Cantonese sign-off on the end card: 麗的呼聲，返嚟喇 (Rediffusion, it's back) -->
+      <audio id="a-end-yue" class="clip" src="assets/audio/end-cantonese.mp3" data-start="155.4" data-duration="2.45" data-track-index="1" data-volume="1" data-fade-out="0.4"></audio>
+
+      <!-- Button-press SFX, identical to the live app (src/lib/audio/sfx.ts). Placed on the
+           real on-screen presses: family send click + chime (s6), I'm OK triad (s7). -->
+      <audio id="sfx-send"  class="clip" src="assets/audio/sfx/click.wav" data-start="94"    data-duration="0.1" data-track-index="4" data-volume="0.9"></audio>
+      <audio id="sfx-chime" class="clip" src="assets/audio/sfx/chime.wav" data-start="94.5"  data-duration="1.7" data-track-index="4" data-volume="0.7"></audio>
+      <audio id="sfx-ok"    class="clip" src="assets/audio/sfx/ok.wav"    data-start="112.5" data-duration="0.9" data-track-index="4" data-volume="0.8"></audio>
     </div>
     <script>
       const tl = gsap.timeline({ paused: true });
