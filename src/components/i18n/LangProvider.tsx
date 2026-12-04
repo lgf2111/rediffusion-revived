@@ -19,13 +19,13 @@ interface LangApi {
 const Ctx = createContext<LangApi | null>(null);
 
 export function LangProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<ChromeLang>("both");
+  const [lang, setLangState] = useState<ChromeLang>("en");
 
   // Read the saved choice after mount (localStorage is client-only).
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(KEY);
-      if (saved === "zh" || saved === "en" || saved === "both") setLangState(saved);
+      if (saved === "en" || saved === "cn" || saved === "tw") setLangState(saved);
     } catch {
       /* private mode / no storage: fall back to default */
     }
@@ -40,9 +40,9 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // One-tap switch between the two states the toggle exposes: English and 中文.
+  // Cycle English → 简体字 → 繁体字 → English.
   const toggle = useCallback(() => {
-    setLang(lang === "zh" ? "en" : "zh");
+    setLang(lang === "en" ? "cn" : lang === "cn" ? "tw" : "en");
   }, [lang, setLang]);
 
   return <Ctx.Provider value={{ lang, t: strings(lang), setLang, toggle }}>{children}</Ctx.Provider>;

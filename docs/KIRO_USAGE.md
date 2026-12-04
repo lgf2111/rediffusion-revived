@@ -298,3 +298,11 @@ Evidence lives in the commit history (one commit per completed task) and in the 
 **What:** User shared skymedia.com.sg's Rediffusion history; it confirms the real set was a horizontal wooden box with a single knob. Acted on it: (1) added a PWA manifest (`display: fullscreen`, `orientation: landscape`) + icons so an installed box app opens landscape; (2) relaid the box out as an authentic horizontal cabinet (grille across the upper cabinet, control deck below: knob · now-playing/Listen · red I'm OK) on Opus 5.5; (3) a portrait "请打横睇 Rotate to landscape" hint for browsers where orientation can't be forced.
 
 **Verified:** WebKit touch PASS (knob/OK/Listen tappable in landscape, Listen toggles 听⇄暂停, rotate hint shows in portrait); tsc clean; build passes. Commits `6c802a3` (box), PWA plumbing earlier. Screenshots `docs/screenshots/landscape-*.png`.
+
+## 2026-12-04 18:10 SGT · Three-way language toggle (English / 简体字 / 繁体字)
+
+**Feature:** responding to user feedback; dependency reuse over hand-translation
+
+**What:** User wanted the toggle to offer English / 简体字 / 繁体字, not EN/中文. Reworked i18n to three langs (`en`, `cn`, `tw`), made the toggle a 3-segment authored control, and generated **Traditional from the Simplified source at runtime via `opencc-js`** (one Chinese source to maintain, no error-prone hand-translation). Persists in localStorage. Box face stays bilingual (senior-ux).
+
+**Verified (WebKit touch):** all 3 segments present; tagline switches English → 依然讲…收音机 (简体) → 依然講…收音機 (繁體); persists across reload; Traditional contains 機/鄉 and no simplified 机/乡. tsc clean, build passes. Commit pending push.

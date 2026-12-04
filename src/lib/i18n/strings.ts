@@ -2,10 +2,13 @@
 // dictionary on purpose (no i18n framework): the box itself stays bilingual
 // always (senior-ux rule), so only the surrounding chrome switches language.
 //
-// "lang" is the chosen chrome language. "both" (default) keeps the current
-// bilingual English-led copy; "zh" shows Chinese; "en" shows English only.
+// "lang" is the chosen chrome language: "en" (English), "cn" (简体字,
+// Simplified), or "tw" (繁体字, Traditional — generated from Simplified via
+// opencc-js so we maintain one Chinese source). The box itself stays bilingual.
 
-export type ChromeLang = "both" | "zh" | "en";
+import * as OpenCC from "opencc-js";
+
+export type ChromeLang = "en" | "cn" | "tw";
 
 export interface Strings {
   // Landing masthead
@@ -156,9 +159,26 @@ const ZH: Strings = {
   langLabel: "语言",
 };
 
-// "both" keeps the existing bilingual, English-led chrome; it reuses EN copy
-// (the components already carry the Chinese accents inline). Only "zh" fully
-// switches to Chinese.
+// Convert the Simplified (cn) strings to Traditional (tw) once, lazily.
+const toTw = OpenCC.Converter({ from: "cn", to: "tw" });
+
+function convertStrings(src: Strings, conv: (s: string) => string): Strings {
+  const out = {} as Record<string, unknown>;
+  for (const [k, v] of Object.entries(src)) {
+    if (typeof v === "string") out[k] = conv(v);
+    else if (typeof v === "function") {
+      // wrap: convert the function's string output
+      out[k] = (...args: unknown[]) => conv((v as (...a: unknown[]) => string)(...args));
+    } else out[k] = v;
+  }
+  return out as unknown as Strings;
+}
+
+let TW: Strings | null = null;
+
 export function strings(lang: ChromeLang): Strings {
-  return lang === "zh" ? ZH : EN;
+  if (lang === "en") return EN;
+  if (lang === "cn") return ZH;
+  if (!TW) TW = convertStrings(ZH, toTw);
+  return TW;
 }

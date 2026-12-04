@@ -1,14 +1,20 @@
 "use client";
 
-// One-tap EN ⇄ 中文 chrome toggle. Authored segmented control (not a browser
-// <select>): two pill segments, the active one lit in brass. Tuned small so it
-// reads as a deliberate masthead control, not a form field.
+// English / 简体字 / 繁体字 chrome toggle. Authored segmented control (not a
+// browser <select>): three pill segments, the active one lit in brass. The box
+// face stays bilingual regardless (senior-ux rule).
 
 import { useLang } from "@/components/i18n/LangProvider";
+import type { ChromeLang } from "@/lib/i18n/strings";
+
+const OPTIONS: { id: ChromeLang; label: string }[] = [
+  { id: "en", label: "EN" },
+  { id: "cn", label: "简体" },
+  { id: "tw", label: "繁體" },
+];
 
 export function LangToggle({ tone = "dark" }: { tone?: "dark" | "light" }) {
   const { lang, setLang, t } = useLang();
-  const active = lang === "zh" ? "zh" : "en";
 
   const base =
     "relative inline-flex select-none items-center rounded-full p-0.5 text-sm font-medium " +
@@ -17,7 +23,7 @@ export function LangToggle({ tone = "dark" }: { tone?: "dark" | "light" }) {
       : "bg-stone-200/80 ring-1 ring-stone-300");
 
   const seg = (on: boolean) =>
-    "min-w-[3.25rem] rounded-full px-3 py-1 text-center transition-colors " +
+    "min-w-[3rem] rounded-full px-3 py-1 text-center transition-colors " +
     (on
       ? "bg-brass-500 text-teak-950 shadow-[0_1px_2px_rgba(0,0,0,0.35)]"
       : tone === "dark"
@@ -25,17 +31,18 @@ export function LangToggle({ tone = "dark" }: { tone?: "dark" | "light" }) {
         : "text-stone-500 hover:text-stone-800");
 
   return (
-    <div
-      className={base}
-      role="group"
-      aria-label={t.langLabel}
-    >
-      <button type="button" onClick={() => setLang("en")} className={seg(active === "en")} aria-pressed={active === "en"}>
-        EN
-      </button>
-      <button type="button" onClick={() => setLang("zh")} className={seg(active === "zh")} aria-pressed={active === "zh"}>
-        中文
-      </button>
+    <div className={base} role="group" aria-label={t.langLabel}>
+      {OPTIONS.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          onClick={() => setLang(o.id)}
+          className={seg(lang === o.id)}
+          aria-pressed={lang === o.id}
+        >
+          {o.label}
+        </button>
+      ))}
     </div>
   );
 }
