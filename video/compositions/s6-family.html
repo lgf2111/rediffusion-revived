@@ -23,9 +23,9 @@
       width: 608px; height: 828px; overflow: hidden;
       border-radius: 30px; z-index: 6; background: #1c120a;
     }
-    #s6-phone img {
-      position: absolute; left: 0; top: 0; width: 100%; height: auto;
-      display: block;
+    #s6-phone video {
+      position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+      object-fit: cover; display: block;
     }
     /* left-side message/label block */
     #s6-left { position: absolute; left: 110px; top: 190px; width: 920px; z-index: 20; }
@@ -55,8 +55,11 @@
 
   <div id="root" data-composition-id="s6-family" data-width="1920" data-height="1080">
     <div id="s6-frame"></div>
-    <div id="s6-phone" class="clip" data-start="0" data-duration="26" data-track-index="0" data-layout-allow-overflow>
-      <img id="s6-phone-img" src="assets/img/ui-family.png" alt="" />
+    <div id="s6-phone" data-layout-allow-overflow>
+      <video id="s6-phone-vid" class="clip" muted playsinline
+             src="assets/video/family-send.mp4"
+             data-start="0" data-duration="26"
+             data-track-index="0"></video>
     </div>
     <div id="s6-grain"></div>
 
@@ -88,8 +91,7 @@
   <script>
     (function () {
       const tl = gsap.timeline({ paused: true });
-      // the real family app: a slow, settled downward pan from header -> green presence -> compose box
-      tl.fromTo("#s6-phone-img", { y: 0 }, { y: -470, duration: 25, ease: "none" }, 0.5);
+      // the real family app recording carries its own motion (typing, send, now-playing)
       // title in
       tl.fromTo("#s6-title-in", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.3);
       // the green presence bar lights (the hero), a gentle pop then settle
