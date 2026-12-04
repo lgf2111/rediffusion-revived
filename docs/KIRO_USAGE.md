@@ -569,3 +569,13 @@ Scripts follow `dialect-voice.md`: written Cantonese (係/唔/嘅/咗), warm sto
 **What it caught/respected:** per AGENTS.md ("this is NOT the Next.js you know"), read node_modules/next/dist/docs/.../devIndicators.md before editing next.config.ts rather than guessing the API; confirmed `devIndicators: false` is correct for this version. adb identified the connected device as the SM-J111F box phone (Android 5.1.1), relevant to a separate pending "update my phone" request I paused on (ambiguous; one reading is an irreversible OS flash).
 
 **Verified:** `npx tsc --noEmit` clean. SFX files in video/assets/audio/sfx/ (click/chime/ok/ident.wav). Commit 5228796.
+
+## 2026-12-05 02:42 SGT · Replaced drawn mockups with real app screen recordings (sub-agent + Playwright MCP)
+
+**Feature:** custom sub-agent (general-task-execution) + preview/Playwright MCP recording + HyperFrames compositions; main agent verified by rendering
+
+**What it caught/fixed:** the person was unhappy that the box and family video scenes were hand-drawn line-art mockups, not the real web app. Delegated the recording work to a sub-agent that drove the live Next.js app via the preview MCP: recorded /family (grandson types "Ah Ma, I'll visit you this Sunday with the kids.", the live AI Cantonese preview appears, clicks send, message lands in the Family channel) and /box (red 我好好/I'm OK button pressed, turns green to 已报平安/Family told you're OK). It replaced the s6-family (1:45) and s7-heart (1:52) mockups with this real footage, trimmed to each scene's exact duration, and left index.html audio/scene timing untouched so the narration sync held. s5-news (1:02) was already real footage.
+
+**Verification note:** did not trust the sub-agent's prose report (it flagged a visible cursor and that the box was on the Stories channel). Rendered the full video and read frames at t=95s (family) and t=116s (I'm OK): both show genuine UI, not blank panels; caveats confirmed cosmetic. `npx hyperframes check` 0 errors.
+
+**Evidence:** video/assets/video/family-send.mp4 (26s, 1520x2240), video/assets/video/box-imok.mp4 (16s, 2560x1440); compositions/s6-family.html, s7-heart.html. Render video/renders/video_2026-12-05_02-36-31.mp4 (37.9 MB, 160s). Commit 5deb914.
