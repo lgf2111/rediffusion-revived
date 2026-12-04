@@ -509,3 +509,13 @@ Scripts follow `dialect-voice.md`: written Cantonese (係/唔/嘅/咗), warm sto
 **What it caught/handled:** adb `reverse` faulted repeatedly ("protocol fault") on the old adbd; `adb shell echo ok` confirmed the device/cable were healthy, so the fault was isolated to the reverse command, not the connection. Restarted the adb server and retried; the tunnel set successfully. Separately, confirmed the T3/automation browser is the wrong tool for the person's Google login (Google blocks embedded browsers by policy) and that the app needs no login at all (demo mode per product rules).
 
 **Verified:** `npx hyperframes check` → 0 errors, 35/35 contrast pass WCAG AA, audio clean, 2 pre-existing intentional warnings (.kiro tree texture, end-card hold). Render `video/renders/video_2026-12-05_00-59-46.mp4`, 35.8 MB, 160.0s, video+audio streams present (ffprobe). Frame at t=5s reviewed: young Ah Ma + Cantonese weather line + English gloss, correct.
+
+## 2026-12-05 01:35 SGT · Preview MCP screenshot of the reworked family UI + caught a caption/narration mismatch
+
+**Feature:** preview/browser MCP (preview_open + preview_snapshot) driving the running Next.js dev server
+
+**What:** Opened `/family` in the preview browser and captured a full-page mobile snapshot so the person could review the "AI slop" rework (brass masthead, woven-paper background, physical paper cards) against the box's look, rather than trusting the sub-agent's word.
+
+**What it caught:** while tracing a separate bug the person reported — narration audio not matching the burned-in subtitles — confirmed it is real: the 10 voiced narration lines (`scripts/gen-narration.mjs`) and the per-scene English captions in `video/compositions/*.html` were authored as two independent scripts, so audio and caption say different words (e.g. n1 audio "this little brown box spoke Singapore's dialects" vs s1 caption "this little box spoke to Singapore — the news, the weather, old stories"). Flagged for a caption-to-voiceover alignment pass before the final render.
+
+**Evidence:** screenshot `/Users/jeff/.t3/userdata/browser-artifacts/browser-screenshot-localhost-mx98u4ct-35b81b7a.png`; page served 200 with no console errors. Mismatch visible by diffing `scripts/gen-narration.mjs` lines against `grep 's[0-9]-en' video/compositions/*.html`. Family UI (`src/app/globals.css`, `src/components/family/FamilyApp.tsx`) still uncommitted, pending the person's approval.
