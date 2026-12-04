@@ -60,3 +60,14 @@ Kiro surfaces used: **Kiro (agentic IDE harness)**. More will be added as they a
 **What:** User asked to flash the box phone to "the latest Android." Kiro used the specs it had already read from the device (SM-J111F, Android 5.1.1, 1 GB RAM / ~45 MB free, 32-bit armeabi-v7a) to assess feasibility instead of guessing: no official update exists; the only unofficial ROM for this model reaches Android 7.1 (LineageOS 14.1, hobbyist build) and newer LineageOS needs 3–4 GB RAM; flashing risks bricking the one device the demo and video depend on.
 
 **What it saved:** steered away from a high-risk, ~2–3 hour flash with ~14 h left on the clock. Grounded the recommendation in measured facts, and reused the earlier real-device render proof (`docs/screenshots/box-on-samsung-real.png`) to show the phone already works as the filming prop unmodified. No code change this turn.
+
+## 2026-12-04 15:40 SGT · Secret handling + live dialect validation before building
+
+**Features:** secret-blocking hook (verified in practice) + grounding a design decision in a real API probe
+
+**What:**
+- Received the Gemini API key through a secure input card (never through chat/model), wrote it only to `.env.local`. Confirmed `git check-ignore .env.local` → ignored, and the `block-secrets` PreToolUse hook guards against committing keys.
+- Probed the live Gemini API before building the pipeline on it. Found the model landscape had moved on: `gemini-2.5-flash` now returns "no longer available to new users," and the current line runs to `gemini-3.8-flash` / `gemini-3.1-pro-preview`. Flash models were returning "high demand" / timeouts at this moment.
+- **Validated dialect quality for real:** `gemini-3.1-flash-lite` turned an SG weather headline into correct written Cantonese (今下晝、記得帶遮、小心路滑、呀), genuine Singapore Hokkien (今下晡、落大雨、愛帶雨傘), and an English translation — the exact 3-part output the broadcast pipeline needs.
+
+**What it caught/saved:** stopped me from hardcoding a dead model (`gemini-2.5-flash`) and from assuming a single model would be reliable. Locked in a model fallback chain and the RSS-over-NewsAPI decision in `.kiro/steering/tech.md`, so the MVP is built on verified facts, not assumptions.
