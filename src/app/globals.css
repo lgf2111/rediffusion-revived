@@ -31,6 +31,24 @@
   --color-brass-300: #f3d891;
   --color-brass-500: #c9a14a;
   --color-lamp: #ffb400;
+  /* Oxblood accent, tied to the box's I'm OK button and ticks. One confident
+     accent across the family app (craft floor). */
+  --color-oxblood-50: #fbf0ee;
+  --color-oxblood-100: #f3dcd8;
+  --color-oxblood-200: #e7bcb4;
+  --color-oxblood-300: #d9978b;
+  --color-oxblood-400: #c6675a;
+  --color-oxblood-500: #b4241c;
+  --color-oxblood-600: #9d241a;
+  --color-oxblood-700: #7d1c14;
+  --color-oxblood-800: #5f1610;
+  /* Warm paper + ink ladder for the family (light) surface. Secondary text is
+     tinted warm, never flat gray. */
+  --color-paper: #f6f0e6;
+  --color-ink: #2b1b10;
+  --color-ink-400: #9a8674;
+  --color-ink-500: #7c6752;
+  --color-ink-600: #5f4c3a;
 }
 
 @keyframes ghost-drift {

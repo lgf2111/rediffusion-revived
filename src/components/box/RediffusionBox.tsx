@@ -11,8 +11,27 @@ import "./box.css";
 
 const KNOB_ANGLES = [-50, 0, 50];
 
+// Authored play / pause glyphs. One consistent weight, drawn to fill the same
+// optical box so the Listen control doesn't jump when it toggles. No emoji:
+// the state must read instantly for an elderly user (senior-ux + craft floor).
+function PlayGlyph() {
+  return (
+    <svg className="rb-listen-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8 5.6 19 12 8 18.4Z" fill="currentColor" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
+    </svg>
+  );
+}
+function PauseGlyph() {
+  return (
+    <svg className="rb-listen-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="6.5" y="5" width="4" height="14" rx="1.4" fill="currentColor" />
+      <rect x="13.5" y="5" width="4" height="14" rx="1.4" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function RediffusionBox({ framed = false }: { framed?: boolean }) {
-  const { channelIndex, nowPlaying, okFeedback, incoming, connecting, checkedInAt, turnKnob, pressOk, listen } =
+  const { channelIndex, nowPlaying, okFeedback, incoming, connecting, checkedInAt, speaking, turnKnob, pressOk, listen } =
     useDemo();
   const channel = CHANNELS[channelIndex];
   const drag = useRef<{ startAngle: number; moved: boolean } | null>(null);
@@ -100,11 +119,13 @@ export function RediffusionBox({ framed = false }: { framed?: boolean }) {
             <span className="rb-now-en">{nowPlaying.titleEn}</span>
             <button
               type="button"
-              className="rb-listen"
+              className={"rb-listen" + (speaking ? " rb-listen--playing" : "")}
               onClick={listen}
-              aria-label="Listen again in Cantonese. 再听一次。"
+              aria-pressed={speaking}
+              aria-label={speaking ? "Pause. 暂停。" : "Listen again in Cantonese. 再听一次。"}
             >
-              <span aria-hidden="true">▶</span> 听 Listen
+              {speaking ? <PauseGlyph /> : <PlayGlyph />}
+              <span className="rb-listen-text">{speaking ? "暂停 Pause" : "听 Listen"}</span>
             </button>
           </>
         )}

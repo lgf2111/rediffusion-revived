@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { DemoProvider } from "@/components/demo/DemoStore";
+import { LangProvider } from "@/components/i18n/LangProvider";
 import { FamilyApp } from "@/components/family/FamilyApp";
 
 export const metadata: Metadata = {
@@ -14,10 +15,12 @@ export const viewport: Viewport = {
 
 export default function FamilyPage() {
   return (
-    <DemoProvider initialCheckedInAt="9:14am">
-      <main className="mx-auto min-h-screen max-w-md bg-stone-50">
-        <FamilyApp />
-      </main>
-    </DemoProvider>
+    <LangProvider>
+      <DemoProvider initialCheckedInAt="9:14am">
+        <main className="mx-auto min-h-screen max-w-md bg-paper">
+          <FamilyApp />
+        </main>
+      </DemoProvider>
+    </LangProvider>
   );
 }

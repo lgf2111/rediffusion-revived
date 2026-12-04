@@ -382,10 +382,10 @@
   align-items: center;
   -webkit-box-pack: center;
   justify-content: center;
-  min-width: 150px;
-  min-height: 56px;
-  margin-top: 10px;
-  padding: 6px 22px;
+  min-width: 164px;
+  min-height: 58px;
+  margin-top: 11px;
+  padding: 6px 24px;
   border: 3px solid #e6c572;
   border-radius: 30px;
   cursor: pointer;
@@ -402,6 +402,38 @@
   -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
   -webkit-transition: -webkit-transform 0.1s;
   transition: transform 0.1s;
+}
+
+/* Play/pause glyph: sits in a small seated brass disc so the state has a
+   second, shape-level cue beyond the label. */
+.rb-listen-icon {
+  display: block;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  margin-right: 11px;
+  color: #2a1606;
+}
+
+.rb-listen-text {
+  display: block;
+}
+
+/* Playing: the pill darkens to an oxblood "live" state so Pause is obviously a
+   different mode from the idle brass Play state (not just a swapped glyph). */
+.rb-listen--playing {
+  border-color: #f0b7a0;
+  color: #ffe9e2;
+  background-image: linear-gradient(177deg, #c0392b 0%, #9d241a 44%, #771810 100%);
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.5),
+    0 0 14px rgba(200, 60, 44, 0.55),
+    0 1px 0 rgba(255, 220, 210, 0.4);
+}
+
+.rb-listen--playing .rb-listen-icon {
+  color: #ffe9e2;
 }
 
 .rb-listen:active {
@@ -456,19 +488,24 @@
   width: 116px;
 }
 
-/* Knob: a machined brass collar seated in a dark cabinet socket. */
+/* Knob: a machined brass collar seated in a dark cabinet socket. The socket
+   carries a brass skirt ring so the knob reads as a turned part sitting proud
+   of the wood, not a flat disc. */
 .rb-knob {
   position: relative;
   display: block;
-  width: 108px;
-  height: 108px;
+  width: 112px;
+  height: 112px;
   padding: 0;
   margin: 0;
   border: 0;
   border-radius: 50%;
   cursor: pointer;
   touch-action: none;
-  background-image: radial-gradient(circle at 50% 42%, #3a2110 0%, #241206 68%, #140a03 100%);
+  /* dark socket well with a thin lit brass skirt at its rim */
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 40px, rgba(246, 221, 150, 0.22) 44px, rgba(90, 60, 20, 0.9) 48px, rgba(20, 10, 3, 0.95) 54px),
+    radial-gradient(circle at 50% 42%, #3a2110 0%, #241206 68%, #140a03 100%);
   /* seated socket: real drop shadow below, dark ring, faint top catch-light */
   box-shadow:
     0 7px 12px rgba(0, 0, 0, 0.6),
@@ -480,13 +517,17 @@
   position: relative;
   display: block;
   box-sizing: border-box;
-  width: 92px;
-  height: 92px;
-  margin: 8px;
+  width: 88px;
+  height: 88px;
+  margin: 12px;
   border-radius: 50%;
-  border: 5px dotted #8a6a28;
-  /* brushed brass dome lit from upper-left */
-  background-image: radial-gradient(circle at 34% 28%, #fff2c0 0%, #e6bf62 30%, #b1832e 68%, #6e4c14 100%);
+  /* fine milled edge: a thin dark groove ring instead of a dotted costume */
+  border: 1px solid #5a3c14;
+  /* brushed brass dome lit from upper-left, with a milled outer band drawn by
+     a ring of radial stops (Chrome-55-safe, no conic) */
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 32px, rgba(50, 32, 10, 0.55) 33px, rgba(255, 244, 206, 0.5) 36px, rgba(80, 52, 18, 0.5) 39px, rgba(0, 0, 0, 0) 41px),
+    radial-gradient(circle at 34% 28%, #fff2c0 0%, #e6bf62 30%, #b1832e 68%, #6e4c14 100%);
   box-shadow:
     0 2px 4px rgba(0, 0, 0, 0.55),
     0 1px 0 rgba(255, 244, 206, 0.35);
@@ -496,14 +537,15 @@
 
 .rb-knob-pointer {
   position: absolute;
-  top: 7px;
+  top: 6px;
   left: 50%;
-  width: 7px;
-  height: 27px;
-  margin-left: -3.5px;
-  border-radius: 4px;
-  background: #2e1809;
-  box-shadow: 0 1px 0 rgba(255, 244, 206, 0.65);
+  width: 6px;
+  height: 26px;
+  margin-left: -3px;
+  border-radius: 3px;
+  /* engraved indicator: dark channel with a lit left edge */
+  background-image: linear-gradient(90deg, rgba(255, 244, 206, 0.6) 0%, #2e1809 40%, #1c0f05 100%);
+  box-shadow: 0 1px 0 rgba(255, 244, 206, 0.5);
 }
 
 .rb-knob:focus,
@@ -612,7 +654,7 @@
   .rb-page .rb-now-zh { font-size: 40px; }
   .rb-page .rb-now-en { font-size: 36px; }
   .rb-page .rb-knob { width: 140px; height: 140px; }
-  .rb-page .rb-knob-face { width: 120px; height: 120px; margin: 10px; }
+  .rb-page .rb-knob-face { width: 112px; height: 112px; margin: 13px; }
   .rb-page .rb-knob-wrap { width: 150px; }
   .rb-page .rb-ok { width: 210px; height: 210px; }
   .rb-page .rb-ok-zh { font-size: 50px; }

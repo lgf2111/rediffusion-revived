@@ -192,3 +192,23 @@ Evidence lives in the commit history (one commit per completed task) and in the 
 **What:** User (testing remotely over Tailscale) said the audio was low quality and un-pausable. Added `POST /api/tts` using **Gemini TTS** (`gemini-3.8-flash-tts`, with a preview fallback), steered toward Cantonese/Hokkien pronunciation, returning a 24kHz WAV (raw PCM wrapped in a WAV header when needed). Rewrote `src/lib/broadcast/tts.ts` into a tiered player: high-quality server audio first, Web Speech `zh-HK` fallback, with **play / pause / resume / stop** and a `onVoiceState` subscription so the box's Listen control becomes a real play/pause toggle. Wired `DemoStore` to it (`speaking` state, `toggle`).
 
 **Verified:** `/api/tts` returns a valid 13.2s WAV (24kHz mono) live; sample saved at `docs/audio-samples/gemini-voice-sample.wav`. tsc clean. Remaining UI (toggle button visuals, EN/中文 language switch, box+family redesign) delegated to Opus 5.5.
+
+## 2026-12-04 17:00 SGT · Design v2 — box+family redesign, play/pause, EN/中文 toggle
+
+**Features:** Impeccable design skill + craft-floor refinement, the `senior-ux` PostFileSave hook, authored SVG icon work, a small in-repo i18n layer.
+
+**What (user feedback addressed):** The user tested over Tailscale and said the box + grandchild-phone UI "still look like slop," there was no way to pause audio, and asked for a one-tap language toggle for a Chinese family, plus clearer standalone/demo entry points.
+
+1. **Play/pause control.** Wired the already-built `toggle()`/`onVoiceState()` TTS logic into the box Listen control. It now reads `speaking` from the demo store and shows an authored **play triangle (听 Listen)** when idle and a **pause bars (暂停 Pause)** glyph when playing, with the pill shifting from brass to an oxblood "live" state so the mode is obvious to an elderly user. No emoji — drawn SVG at one stroke weight (craft floor).
+2. **One-tap EN ⇄ 中文 toggle.** New `src/lib/i18n/strings.ts` (flat dictionary, no framework) + `LangProvider` (localStorage-persisted) + an authored segmented `LangToggle`. Switches the demo landing and family-phone chrome between English and Chinese; the **box face stays bilingual always** (senior-ux rule + product identity). Verified it persists across reload.
+3. **Redesign.** Box pushed to museum-set craft: the knob's dotted-border "costume" replaced with a machined brass dome — milled edge ring, lit brass skirt in a dark socket, engraved pointer — all Chrome-55-safe (no conic/grid/gap/backdrop-filter). Family phone rebuilt from generic white Bootstrap-ish cards into a crafted companion app: warm paper + one confident oxblood accent tied to the box's I'm OK button, a real type scale, themed check-in / composer / message / schedule / pairing states, authored icons, a spinning send state.
+4. **Entry points.** Landing now offers two clear scenarios — **Demo mode** (everything pre-built, works instantly for judges) and **Set it up yourself** (standalone `/box` and `/family` links) — answering the user's request for both a judge demo and a self-setup path, and making the always-working standalone pages discoverable.
+
+**The `senior-ux` hook fired** on every save of `RediffusionBox.tsx` and re-checked the two-control rule, ≥32px bilingual text and reduced-motion. The Listen control stayed a pure-playback affordance (allowed by the steering note), leaving the knob + I'm OK button dominant.
+
+**Verified:**
+- Playwright (headless Chromium): 9/9 checks PASS — Listen flips idle→Pause→idle (icon, label 听↔暂停, `aria-pressed`, `rb-listen--playing` class), 中文/EN switches family + landing chrome and **persists after reload**.
+- `impeccable detect --json --changed` → `[]` (zero findings).
+- Banned-CSS scan of `box.css` → none (only comments match).
+- `npx tsc --noEmit` clean; `npm run build` passes (10 routes).
+- Finals: `docs/screenshots/v2-{landing-1440,landing-390,box-480x800,family-390,family-zh-390,demo-stage-390}.png`.
