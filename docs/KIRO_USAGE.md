@@ -621,4 +621,4 @@ Fixed four reviewer-reported defects in the demo video, each verified rather tha
 - **Family scene reframed to a phone.** Re-recorded `/family` at a 440px phone viewport via preview MCP, driving the type -> live dialect preview -> send -> now-playing flow, so the phone bezel fills edge to edge with no tablet-width white margins.
 - **Narration line n5** rewritten to "It just plays, like the old radio. She only listens. No app, no menus." to state how it works for the listener; regenerated and Whisper-verified clean.
 
-Evidence: `npx hyperframes check` passes (0 errors); full-audio Whisper transcript clean; frames extracted at t=50/91/100s confirm the fixes. Render: `video/renders/final.mp4`.
+Evidence: `npx hyperframes check` passes (0 errors); full-audio Whisper transcript clean; frames extracted at t=50/91/100s confirm the fixes. Render: `video/renders/final.mp4`. Commit `ad00499`.
