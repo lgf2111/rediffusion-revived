@@ -415,3 +415,13 @@ Evidence lives in the commit history (one commit per completed task) and in the 
 - **Round 4 → 25/25, no BLOCKER/MAJOR/MINOR** — converged. Only optional polish + the external posting tasks (YouTube/blog/social/student fields) remain, which only the entrant can do.
 
 **What it saved:** three honesty defects (claimed-but-absent scheduler, mismatched subtitle, undisclosed video toolchain) that a real judge scoring Technological Implementation / Presentation would have docked — caught and fixed before submission. Reports: `docs/judge-reports/round-{1,2,3,4}.md`.
+
+## 2026-12-04 21:20 SGT · Senior-UX hook reviewed a box glyph change
+
+**Feature:** Agent hook (`senior-ux-review`, PostFileSave on `src/components/box/**`) + fileMatch steering
+
+**What:** Changed the box power-button glyph from the standard ⏻ (IEC power symbol) to a "1 / 0" style mark (a vertical bar beside an open circle) in `src/components/box/RediffusionBox.tsx`. Saving the component fired the `senior-ux-review` hook, which reloaded `senior-ux.md` and prompted a review against the senior-UX rules.
+
+**What the review confirmed:** the edit only swapped two SVG paths inside the existing button. The button already satisfies the rules it touches — ≥72px touch target (via a `:after` overlay while the visual switch stays 36px), `aria-pressed` + bilingual `aria-label` (熄/开收音机), a `:focus-visible` outline, and `prefers-reduced-motion` handled elsewhere. No violation introduced; power toggle stays non-destructive and reversible. No fix needed.
+
+**Evidence:** `src/components/box/RediffusionBox.tsx` (power `<svg>`), `src/components/box/box.css` `.rb-power` / `.rb-power:after`.
