@@ -89,7 +89,7 @@ const card =
   "rounded-2xl border border-oxblood-100 bg-white shadow-[0_1px_2px_rgba(74,37,15,0.05),0_10px_28px_rgba(74,37,15,0.06)]";
 
 export function FamilyApp() {
-  const { checkedInAt, channel, nowPlaying, sendMessage, sending, messages } = useDemo();
+  const { checkedInAt, channel, nowPlaying, sendMessage, sending, messages, boxListening, boxLastSeen } = useDemo();
   const { t } = useLang();
   const [text, setText] = useState("");
   const preview = mockDialectPreview(text);
@@ -125,6 +125,9 @@ export function FamilyApp() {
           <span className="text-amber-200/70">{nowPlaying.titleZh}</span>
         </div>
       </header>
+
+      {/* Two-phone build: live presence of Ah Ma's box. null = single-tab demo. */}
+      {boxListening !== null ? <BoxPresence listening={boxListening} lastSeen={boxLastSeen} /> : null}
 
       <div className="space-y-4 p-5">
         {/* Check-in status: the one thing family opens this for. Largest type,
@@ -327,6 +330,41 @@ function QrPlaceholder({ seed }: { seed: string }) {
       {cells.map((on, i) => (
         <span key={i} className={on ? "bg-teak-900" : "bg-white"} />
       ))}
+    </div>
+  );
+}
+
+/** Live presence of Ah Ma's box, for the two-phone build: a green "listening
+ *  now" bar while the box is on air, or a muted "last on …" when it's off. */
+function BoxPresence({ listening, lastSeen }: { listening: boolean; lastSeen: number }) {
+  const last = lastSeen
+    ? new Date(lastSeen).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+    : null;
+  return (
+    <div
+      className={
+        "flex items-center gap-2.5 px-5 py-2.5 text-sm font-medium " +
+        (listening ? "bg-emerald-50 text-emerald-800" : "bg-stone-100 text-ink-500")
+      }
+      role="status"
+      aria-live="polite"
+    >
+      <span className="relative inline-flex h-2.5 w-2.5">
+        {listening && (
+          <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-70 motion-safe:animate-ping" />
+        )}
+        <span
+          className={
+            "relative inline-flex h-2.5 w-2.5 rounded-full " +
+            (listening ? "bg-emerald-500 shadow-[0_0_8px_2px_rgba(16,185,129,0.5)]" : "bg-stone-400")
+          }
+        />
+      </span>
+      {listening ? (
+        <span>阿嫲正在听收音机 · Ah Ma is listening now</span>
+      ) : (
+        <span>收音机未开 · Box is off{last ? " · last on " + last : ""}</span>
+      )}
     </div>
   );
 }

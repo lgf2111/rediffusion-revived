@@ -84,6 +84,9 @@ interface DemoApi extends DemoState {
   channel: ChannelId;
   /** Family messages that have arrived but not yet been heard (tuned to). */
   unheard: number;
+  /** Box presence, for the family view in the two-phone build (null = N/A). */
+  boxListening: boolean | null;
+  boxLastSeen: number;
   nowPlaying: Broadcast;
   turnKnob: (dir?: 1 | -1) => void;
   tuneInNews: () => void;
@@ -114,10 +117,30 @@ function formatTime(iso: string | Date): string {
 export function DemoProvider({
   children,
   initialCheckedInAt = null,
+  room: roomProp = null,
+  role = "both",
 }: {
   children: React.ReactNode;
   initialCheckedInAt?: string | null;
+  /** Shared room id. If omitted, read from the ?room= URL param on the client.
+   *  null/absent = single-tab demo (no networking). */
+  room?: string | null;
+  /** Which device this provider drives, for the networked build. */
+  role?: "box" | "family" | "both";
 }) {
+  // Read ?room= on the client so the /box and /family pages can stay static
+  // (cacheComponents forbids reading searchParams on the server here).
+  const [room, setRoom] = useState<string | null>(roomProp);
+  useEffect(() => {
+    if (roomProp !== null) return;
+    try {
+      const raw = new URLSearchParams(window.location.search).get("room");
+      const clean = raw ? raw.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 32) : "";
+      if (clean) setRoom(clean);
+    } catch {
+      /* no window / bad url: stay single-tab */
+    }
+  }, [roomProp]);
   const [state, setState] = useState<DemoState>({
     channelIndex: 0,
     itemIndex: { news: 0, stories: 0, family: 0 },
@@ -142,6 +165,16 @@ export function DemoProvider({
   // Count of family messages that have arrived but not yet been heard. Drives
   // the periodic "new message" signal; cleared to 0 when she tunes to Family.
   const [unheard, setUnheard] = useState(0);
+  // Two-phone build only: box presence seen by the family view, and the highest
+  // message seq the box has already pulled (so polling plays each once).
+  const [boxListening, setBoxListening] = useState<boolean | null>(null);
+  const [boxLastSeen, setBoxLastSeen] = useState(0);
+  const lastSeq = useRef(0);
+  // Flip boxListening from "N/A" to a real value once we know this is a family
+  // device in a room (the presence poll then keeps it current).
+  useEffect(() => {
+    if (room && role !== "box") setBoxListening((v) => (v === null ? false : v));
+  }, [room, role]);
 
   // Keep `speaking` in sync with real audio playback state.
   useEffect(() => onVoiceState((playing) => setState((s) => ({ ...s, speaking: playing }))), []);
@@ -268,47 +301,63 @@ export function DemoProvider({
       .catch(() => {});
   }, [later, speak]);
 
-  /** Send a family message: rewrite the English to dialect on the backend. */
+  /** Queue an incoming family message and raise the "new message" signal.
+   *  Does NOT interrupt (user's design): she hears it when she turns to Family. */
+  const enqueueMessage = useCallback((msg: Broadcast) => {
+    playChime();
+    setUnheard((n) => n + 1);
+    setState((s) => ({ ...s, messages: [msg, ...s.messages], incoming: true, sending: false }));
+    later("incoming", 6000, () => setState((s) => ({ ...s, incoming: false })));
+  }, [later]);
+
+  /** Send a family message. In a shared room it goes to /api/messages so the
+   *  OTHER phone's box picks it up by polling; in the single-tab demo it is
+   *  rewritten and queued locally (box + family share this store). */
   const sendMessage = useCallback((english: string) => {
     const text = english.trim();
     if (!text || stateRef.current.sending) return;
     setState((s) => ({ ...s, sending: true }));
+
+    if (room) {
+      // Two-phone: the box on the other device will poll this message in.
+      fetch("/api/messages", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ room, dialect: DEMO_DIALECT, text }),
+      })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error("messages " + r.status))))
+        .then((d: { message: { seq: number } }) => {
+          // Don't echo locally on the box role; just clear sending on family.
+          if (role === "family") lastSeq.current = Math.max(lastSeq.current, d.message.seq);
+          setState((s) => ({ ...s, sending: false }));
+        })
+        .catch(() => setState((s) => ({ ...s, sending: false })));
+      return;
+    }
+
     fetch("/api/broadcast", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ kind: "message", dialect: DEMO_DIALECT, text }),
     })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("broadcast " + r.status))))
-      .then((d: ApiBroadcast) => pushMessage(fromApi({ ...d, channel: "family" }, text)))
+      .then((d: ApiBroadcast) => enqueueMessage(fromApi({ ...d, channel: "family" }, text)))
       .catch(() => {
         // Fall back to the local mock rewrite so the box still plays something.
-        const msg = fromApi(
-          {
-            id: "msg-" + Date.now(),
-            channel: "family",
-            title: SENDER.nameZh + "留言",
-            scriptChinese: mockDialectPreview(text),
-            scriptEnglish: text,
-          },
-          text,
+        enqueueMessage(
+          fromApi(
+            {
+              id: "msg-" + Date.now(),
+              channel: "family",
+              title: SENDER.nameZh + "留言",
+              scriptChinese: mockDialectPreview(text),
+              scriptEnglish: text,
+            },
+            text,
+          ),
         );
-        pushMessage(msg);
       });
-
-    function pushMessage(msg: Broadcast) {
-      playChime();
-      // Don't interrupt: queue the message and raise the "new message" signal.
-      // She hears it when she chooses to turn the knob to Family (家人).
-      setUnheard((n) => n + 1);
-      setState((s) => ({
-        ...s,
-        messages: [msg, ...s.messages],
-        incoming: true,
-        sending: false,
-      }));
-      later("incoming", 6000, () => setState((s) => ({ ...s, incoming: false })));
-    }
-  }, [later, speak]);
+  }, [room, role, enqueueMessage]);
 
   /** Replay or pause the current now-playing script (Listen play/pause toggle). */
   const listen = useCallback(() => {
@@ -360,6 +409,78 @@ export function DemoProvider({
     setState((s) => ({ ...s, voiceOn: on }));
   }, []);
 
+  // --- Two-phone build networking (no-op in the single-tab demo: room == null) ---
+
+  // Box: heartbeat presence while Ah Ma is listening (started). Ping now and
+  // every 10s so the family view shows "listening" and can ping on off→on.
+  useEffect(() => {
+    if (!room || role === "family" || !state.started) return;
+    const ping = () =>
+      fetch("/api/presence", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ room }),
+      }).catch(() => {});
+    ping();
+    const id = setInterval(ping, 10_000);
+    return () => clearInterval(id);
+  }, [room, role, state.started]);
+
+  // Box: poll for family messages sent from the other phone and queue them in
+  // (reusing the signal-and-queue flow). Seeds lastSeq so it never replays old
+  // ones from before it opened.
+  useEffect(() => {
+    if (!room || role === "family") return;
+    let cancelled = false;
+    // Seed: skip everything already in the room when the box opens.
+    fetch(`/api/messages?room=${room}&since=0`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { messages?: { seq: number }[] } | null) => {
+        if (d?.messages?.length) lastSeq.current = Math.max(...d.messages.map((m) => m.seq));
+      })
+      .catch(() => {});
+    const poll = () =>
+      fetch(`/api/messages?room=${room}&since=${lastSeq.current}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { messages?: ApiBroadcast[] & { seq: number }[] } | null) => {
+          if (cancelled || !d?.messages?.length) return;
+          for (const m of d.messages) {
+            lastSeq.current = Math.max(lastSeq.current, (m as { seq: number }).seq);
+            enqueueMessage(fromApi({ ...m, channel: "family" }, m.scriptEnglish));
+          }
+        })
+        .catch(() => {});
+    const id = setInterval(poll, 4_000);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, [room, role, enqueueMessage]);
+
+  // Family: poll the box's presence; ping (chime) on the off→on transition.
+  const wasListening = useRef(false);
+  useEffect(() => {
+    if (!room || role === "box") return;
+    let cancelled = false;
+    const poll = () =>
+      fetch(`/api/presence?room=${room}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { listening?: boolean; lastSeen?: number } | null) => {
+          if (cancelled || !d) return;
+          setBoxListening(!!d.listening);
+          setBoxLastSeen(d.lastSeen ?? 0);
+          if (d.listening && !wasListening.current) playChime(); // Ah Ma just turned it on
+          wasListening.current = !!d.listening;
+        })
+        .catch(() => {});
+    poll();
+    const id = setInterval(poll, 5_000);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, [room, role]);
+
   const api = useMemo<DemoApi>(() => {
     const channel = CHANNELS[state.channelIndex].id;
     const items = itemsFor(channel, state);
@@ -367,6 +488,8 @@ export function DemoProvider({
       ...state,
       channel,
       unheard,
+      boxListening,
+      boxLastSeen,
       nowPlaying: items[state.itemIndex[channel] % items.length],
       turnKnob,
       tuneInNews,
@@ -376,7 +499,7 @@ export function DemoProvider({
       start,
       setVoiceOn,
     };
-  }, [state, unheard, turnKnob, tuneInNews, pressOk, sendMessage, listen, start, setVoiceOn]);
+  }, [state, unheard, boxListening, boxLastSeen, turnKnob, tuneInNews, pressOk, sendMessage, listen, start, setVoiceOn]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

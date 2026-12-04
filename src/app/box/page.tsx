@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "丽的呼声 Rediffusion",
 };
 
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -38,7 +39,7 @@ function RotateHint() {
 
 export default function BoxPage() {
   return (
-    <DemoProvider>
+    <DemoProvider role="box">
       <main className="rb-page">
         <RediffusionBox />
         <RotateHint />

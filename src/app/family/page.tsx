@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Ah Ma's radio · Rediffusion Revived",
 };
 
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -16,7 +17,7 @@ export const viewport: Viewport = {
 export default function FamilyPage() {
   return (
     <LangProvider>
-      <DemoProvider initialCheckedInAt="9:14am">
+      <DemoProvider initialCheckedInAt="9:14am" role="family">
         <main className="mx-auto min-h-screen max-w-md bg-paper">
           <FamilyApp />
         </main>

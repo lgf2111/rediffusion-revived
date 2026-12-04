@@ -11,6 +11,7 @@
     "smoke:broadcast": "tsx scripts/smoke-broadcast.mjs"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "fast-xml-parser": "^5.12.1",
     "next": "16.5.0",
     "opencc-js": "^1.4.2",
