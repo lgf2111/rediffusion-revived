@@ -378,3 +378,15 @@ Evidence lives in the commit history (one commit per completed task) and in the 
 **Verified on LIVE production (https://rediffusion-revived.vercel.app):** three sequential sends all persist in order; presence round-trips; two-context Playwright (`two-phone-live.mjs`) passes all 5 checks against prod (family sees OFF→LISTENING, message crosses devices, box plays on tune). 21 unit/property tests still pass. Commits `6049b48`, `774936d`.
 
 **Lesson logged:** a backend that passes in-memory tests can still be wrong on the real platform — verifying against the deployed environment, not just localhost, is what caught it.
+
+## 2026-12-04 19:45 SGT · Family messages personal to Ah Ma + radio power button
+
+**Feature:** responding to user feedback (screenshot) + senior-ux-review hook; property-based testing
+
+**What (message fix):** User's screenshot showed a family message rendered as a PUBLIC broadcast — "各位阿嫲阿公，大家好…" (hello everyone, all grandmas and grandpas) — instead of a private note to his own grandmother. Root cause: one prompt served both news broadcasts and family messages. Added `kind: "message"` + `fromName`/`toName` to `SourceItem` and a dedicated prompt branch (`src/lib/broadcast/prompt.ts`) that writes a one-to-one message in the sender's voice ("阿嫲，我係阿伟呀！…"), forbids 各位/大家/阿公, and adds no facts. Threaded through `/api/messages` and `/api/broadcast` (Wei→Ah Ma) and the offline `mockRewrite` fallback. Verified live rewrite: *"阿嫲，我係阿伟呀！你要記得飲多啲水呀，千祈唔好曬親…"* — personal, correct Cantonese.
+
+**What (power button):** User asked for a power button to pause the radio. Added a `powerOn` state + `togglePower` in the store: off pauses audio and suspends continuous auto-advance; on resumes the current item. Non-destructive (a real radio switch), so it's compatible with senior-ux despite being a 3rd control — small brass ⏻ on the brand plate with a ≥72px tap area, grille shows "已熄 Off", lamp darkens.
+
+**Kiro's role:** the senior-ux-review hook fired on each box save; kept the power control subordinate to the two primary controls (knob + I'm OK) and ≥72px tappable.
+
+**Tests:** new property test asserts a family-message prompt names both parties, is marked PRIVATE / "NOT a public broadcast", and drops the public-broadcast opener (22 unit/property tests pass, `vitest run`). Playwright WebKit `power.mjs`: no power button before start; after start, off → "已熄 Off" + audio paused + auto-advance suspended; on → resumes (plays 2→4). Regressions `box-continuous.mjs` + `break-in.mjs` still ALL PASS. Screenshots `docs/screenshots/box-power-{on,off}.png`. Commit `50ea28c`.
