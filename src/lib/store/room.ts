@@ -9,7 +9,7 @@
 // optimistic locking — two near-simultaneous sends could drop one message;
 // upgrade to a KV with atomic ops if this ever leaves demo use.
 
-import { put, head } from "@vercel/blob";
+import { put, head, list } from "@vercel/blob";
 import type { Channel, Dialect } from "@/lib/broadcast/types";
 
 /** A queued family message, in the API's backend broadcast shape (+ seq/at). */
@@ -19,20 +19,11 @@ export interface RoomMessage {
   dialect: Dialect;
   scriptChinese: string;
   scriptEnglish: string;
-  /** Monotonic id so the box only plays messages newer than it has seen. */
+  /** Monotonic id so the box only plays messages newer than it has seen.
+   *  Derived from the message's creation time (ms) so it needs no shared
+   *  counter — each message is its own immutable blob (no overwrite race). */
   seq: number;
   at: string;
-}
-
-export interface RoomState {
-  messages: RoomMessage[];
-  /** Box heartbeat: epoch ms of the box's last ping while listening. */
-  boxLastSeen: number;
-  nextSeq: number;
-}
-
-function empty(): RoomState {
-  return { messages: [], boxLastSeen: 0, nextSeq: 1 };
 }
 
 /** A box is "listening" if it pinged within this window. */
@@ -42,8 +33,9 @@ function hasBlob(): boolean {
   return !!process.env.BLOB_READ_WRITE_TOKEN;
 }
 
-// Only sane for a single process; Vercel has many, so this is dev/test-only.
-const mem = new Map<string, RoomState>();
+// Dev/test fallback (single process): messages per room + last presence ping.
+const memMsgs = new Map<string, RoomMessage[]>();
+const memPresence = new Map<string, number>();
 
 /** Allow only simple room ids so they're safe in a blob path. */
 export function safeRoom(raw: string | null | undefined): string {
@@ -51,65 +43,77 @@ export function safeRoom(raw: string | null | undefined): string {
   return r || "demo";
 }
 
-function key(room: string): string {
-  return `rooms/${room}.json`;
+export type NewMessage = Omit<RoomMessage, "seq" | "at">;
+
+// Each message is written as its own immutable blob under rooms/<room>/msgs/.
+// Append-only means no read-modify-write race and no stale-overwrite: list()
+// returns the authoritative set. seq = creation time in ms (unique enough for a
+// demo; a random suffix in the key guards against same-ms collisions).
+function msgPrefix(room: string): string {
+  return `rooms/${room}/msgs/`;
 }
 
-async function read(room: string): Promise<RoomState> {
-  if (!hasBlob()) return mem.get(room) ?? empty();
-  try {
-    const info = await head(key(room));
-    // Public blob URLs are CDN-cached; bust it so we never read a stale version
-    // after a write (critical for presence + sequential sends).
-    const bust = info.url + (info.url.includes("?") ? "&" : "?") + "t=" + Date.now();
-    const res = await fetch(bust, { cache: "no-store" });
-    if (!res.ok) return empty();
-    return (await res.json()) as RoomState;
-  } catch {
-    // No blob yet (404) or transient error: start empty.
-    return empty();
-  }
-}
-
-async function write(room: string, state: RoomState): Promise<void> {
+/** Family sends a message into the room; returns the stored message with seq. */
+export async function addMessage(room: string, msg: NewMessage): Promise<RoomMessage> {
+  const seq = Date.now();
+  const stored: RoomMessage = { ...msg, seq, at: new Date(seq).toISOString() };
   if (!hasBlob()) {
-    mem.set(room, state);
-    return;
+    const arr = memMsgs.get(room) ?? [];
+    arr.push(stored);
+    memMsgs.set(room, arr);
+    return stored;
   }
-  await put(key(room), JSON.stringify(state), {
+  const rand = Math.random().toString(36).slice(2, 8);
+  await put(msgPrefix(room) + seq + "-" + rand + ".json", JSON.stringify(stored), {
     access: "public",
     contentType: "application/json",
     addRandomSuffix: false,
     allowOverwrite: true,
-    cacheControlMaxAge: 0,
   });
-}
-
-export type NewMessage = Omit<RoomMessage, "seq" | "at">;
-
-/** Family sends a message into the room; returns the stored message with seq. */
-export async function addMessage(room: string, msg: NewMessage): Promise<RoomMessage> {
-  const s = await read(room);
-  const stored: RoomMessage = { ...msg, seq: s.nextSeq, at: new Date().toISOString() };
-  s.messages.push(stored);
-  // Keep the room small; the box pulls by seq so trimming old ones is safe.
-  if (s.messages.length > 50) s.messages = s.messages.slice(-50);
-  s.nextSeq = stored.seq + 1;
-  await write(room, s);
   return stored;
 }
 
 /** Box pulls messages newer than `sinceSeq`. */
 export async function messagesSince(room: string, sinceSeq: number): Promise<RoomMessage[]> {
-  const s = await read(room);
-  return s.messages.filter((m) => m.seq > sinceSeq);
+  if (!hasBlob()) {
+    return (memMsgs.get(room) ?? []).filter((m) => m.seq > sinceSeq);
+  }
+  const { blobs } = await list({ prefix: msgPrefix(room), limit: 100 });
+  const fresh = blobs.filter((b) => {
+    // Key is <prefix><seq>-<rand>.json; cheap seq parse to skip old fetches.
+    const name = b.pathname.slice(msgPrefix(room).length);
+    const seq = Number(name.split("-")[0]);
+    return Number.isFinite(seq) && seq > sinceSeq;
+  });
+  const msgs = await Promise.all(
+    fresh.map((b) =>
+      fetch(b.url + "?t=" + Date.now(), { cache: "no-store" })
+        .then((r) => (r.ok ? (r.json() as Promise<RoomMessage>) : null))
+        .catch(() => null),
+    ),
+  );
+  return msgs.filter((m): m is RoomMessage => !!m).sort((a, b) => a.seq - b.seq);
+}
+
+// Presence is a single tiny blob holding the box's last heartbeat. A few
+// seconds of read staleness is fine for a heartbeat (window is 30s).
+function presenceKey(room: string): string {
+  return `rooms/${room}/presence.json`;
 }
 
 /** Box heartbeat while listening. */
 export async function pingBox(room: string): Promise<void> {
-  const s = await read(room);
-  s.boxLastSeen = Date.now();
-  await write(room, s);
+  const now = Date.now();
+  if (!hasBlob()) {
+    memPresence.set(room, now);
+    return;
+  }
+  await put(presenceKey(room), JSON.stringify({ boxLastSeen: now }), {
+    access: "public",
+    contentType: "application/json",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+  });
 }
 
 export interface Presence {
@@ -119,6 +123,17 @@ export interface Presence {
 
 /** Family reads whether the box is currently listening. */
 export async function getPresence(room: string): Promise<Presence> {
-  const s = await read(room);
-  return { listening: Date.now() - s.boxLastSeen < PRESENCE_WINDOW_MS, lastSeen: s.boxLastSeen };
+  let lastSeen = 0;
+  if (!hasBlob()) {
+    lastSeen = memPresence.get(room) ?? 0;
+  } else {
+    try {
+      const info = await head(presenceKey(room));
+      const res = await fetch(info.url + "?t=" + Date.now(), { cache: "no-store" });
+      if (res.ok) lastSeen = ((await res.json()) as { boxLastSeen?: number }).boxLastSeen ?? 0;
+    } catch {
+      lastSeen = 0; // no ping yet
+    }
+  }
+  return { listening: Date.now() - lastSeen < PRESENCE_WINDOW_MS, lastSeen };
 }

@@ -11,9 +11,10 @@ import {
 } from "./room";
 
 // These tests exercise the in-memory path (no BLOB_READ_WRITE_TOKEN set), which
-// is deterministic. The Blob path is the same logic over a persisted blob.
+// is deterministic. The Blob path is the same logic over append-only blobs.
 beforeEach(() => {
   delete process.env.BLOB_READ_WRITE_TOKEN;
+  vi.restoreAllMocks();
 });
 
 const msg = (text: string): NewMessage => ({
@@ -27,10 +28,18 @@ const msg = (text: string): NewMessage => ({
 let roomCounter = 0;
 const freshRoom = () => "room" + roomCounter++;
 
+// seq is a timestamp (ms); make Date.now() strictly increase so seqs are unique
+// and ordered regardless of how fast the test runs.
+function monotonicClock(start = 1_000_000_000_000) {
+  let t = start;
+  vi.spyOn(Date, "now").mockImplementation(() => (t += 1));
+}
+
 describe("room message queue", () => {
-  it("assigns strictly increasing seqs and returns them in order", async () => {
+  it("returns messages in increasing seq order", async () => {
     await fc.assert(
       fc.asyncProperty(fc.array(fc.string(), { minLength: 1, maxLength: 20 }), async (texts) => {
+        monotonicClock();
         const room = freshRoom();
         for (const t of texts) await addMessage(room, msg(t));
         const all = await messagesSince(room, 0);
@@ -43,6 +52,7 @@ describe("room message queue", () => {
   it("messagesSince(lastSeenSeq) never replays an already-seen message", async () => {
     await fc.assert(
       fc.asyncProperty(fc.integer({ min: 1, max: 15 }), async (count) => {
+        monotonicClock();
         const room = freshRoom();
         for (let i = 0; i < count; i++) await addMessage(room, msg("t" + i));
         // Simulate a box that polls after each message: it must see each exactly once.
@@ -74,7 +84,6 @@ describe("room presence", () => {
 
     spy.mockReturnValue(base + PRESENCE_WINDOW_MS + 1);
     expect((await getPresence(room)).listening).toBe(false);
-    spy.mockRestore();
   });
 
   it("reports not listening and lastSeen 0 before any ping", async () => {
