@@ -59,7 +59,10 @@ async function read(room: string): Promise<RoomState> {
   if (!hasBlob()) return mem.get(room) ?? empty();
   try {
     const info = await head(key(room));
-    const res = await fetch(info.url, { cache: "no-store" });
+    // Public blob URLs are CDN-cached; bust it so we never read a stale version
+    // after a write (critical for presence + sequential sends).
+    const bust = info.url + (info.url.includes("?") ? "&" : "?") + "t=" + Date.now();
+    const res = await fetch(bust, { cache: "no-store" });
     if (!res.ok) return empty();
     return (await res.json()) as RoomState;
   } catch {
