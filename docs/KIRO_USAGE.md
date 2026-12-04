@@ -71,3 +71,11 @@ Kiro surfaces used: **Kiro (agentic IDE harness)**. More will be added as they a
 - **Validated dialect quality for real:** `gemini-3.1-flash-lite` turned an SG weather headline into correct written Cantonese (今下晝、記得帶遮、小心路滑、呀), genuine Singapore Hokkien (今下晡、落大雨、愛帶雨傘), and an English translation — the exact 3-part output the broadcast pipeline needs.
 
 **What it caught/saved:** stopped me from hardcoding a dead model (`gemini-2.5-flash`) and from assuming a single model would be reliable. Locked in a model fallback chain and the RSS-over-NewsAPI decision in `.kiro/steering/tech.md`, so the MVP is built on verified facts, not assumptions.
+
+## 2026-12-04 15:36 SGT · Device testing settled the demo-delivery method
+
+**Feature:** Kiro checking real-device state via `adb`
+
+**What:** To settle why the box phone can't open modern URLs (user suspected a wrong clock / RTP), Kiro compared the phone clock to real time via `adb shell date`: **exactly correct** (15:36:15 SGT on both, `auto_time=1`). That ruled out the clock theory and confirmed the real cause is the missing **ISRG Root X1** root cert in Android 5.1's trust store (earlier error `NET::ERR_CERT_AUTHORITY_INVALID`).
+
+**What it decided:** the demo will serve the box over **plain HTTP on local Wi-Fi** (`http://<lan-ip>:3000/box`) — no cable, no cert install, films like a real wireless appliance — with USB `adb reverse` localhost as the guaranteed backup, and a cert-install procedure as a second fallback for showing the live HTTPS URL. No code change this turn.
