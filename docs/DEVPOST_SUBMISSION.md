@@ -47,9 +47,9 @@ A grandparent who turns on the radio out of habit and understands less of it eve
 
 - Next.js (App Router) + TypeScript + Tailwind, as an installable PWA. A listener "box" screen and a family screen, with a demo mode that puts both side by side so anyone can try it in 30 seconds without pairing devices.
 - Google Gemini rewrites each news headline and family message into natural written Cantonese and Singapore Hokkien.
-- Voice: Cantonese via the browser speech API and pre-generated clips; Hokkien via Singapore's own MERaLiON Hokkien TTS for demo clips.
+- Voice: Cantonese via Google Gemini TTS (yue-HK) and the browser speech API; Hokkien via Gemini TTS. Clips are pre-generated for the demo so playback is instant and offline-safe.
 - Pure, property-tested logic for the scheduler, the check-in deadline, and the pairing codes.
-- Built with Kiro throughout: specs, steering docs, agent hooks, a custom MCP server, custom review agents, and property-based tests.
+- Built with Kiro throughout: three feature specs, six steering docs, five agent hooks, and five property-based test suites; MCP (Playwright) captured the real app footage in the demo. The full dated log is docs/KIRO_USAGE.md.
 
 ## Challenges we faced
 
@@ -64,7 +64,7 @@ Reviving something is not nostalgia. It is taking what a technology did well, sp
 
 **Built with (tags)**
 ```
-nextjs, typescript, tailwindcss, pwa, google-gemini, meralion, web-speech-api, vitest, fast-check, kiro, vercel, ffmpeg
+nextjs, typescript, tailwindcss, pwa, google-gemini, gemini-tts, web-speech-api, vitest, fast-check, playwright, kiro, vercel, ffmpeg
 ```
 
 **Try it out — links**
@@ -101,20 +101,18 @@ No login required. The landing page (/) is a live demo: the Rediffusion box and 
 
 **How your project meets the Kiro requirement**
 ```
-Built with Kiro end to end:
-- Specs (spec-driven): EARS requirements, design and tasks for box-player, family-pairing, broadcast-pipeline and check-in-alerts.
-- Steering: always-on product/tech/structure docs plus fileMatch steering (senior-ux.md on box components, dialect-voice.md on the broadcast pipeline).
-- Agent hooks: typecheck/lint on save, tests after each spec task, a secret-blocking PreToolUse hook, and a Stop hook that appends to docs/KIRO_USAGE.md.
-- Custom agents: a senior-UX reviewer and a dialect editor.
-- Property-based testing (fast-check): scheduler, check-in deadline logic, and pairing-code generation.
-- MCP: Playwright for screenshots/recordings, plus a custom "rediffusion" MCP server (rewrite_in_dialect, synthesize_voice).
-- Vibe coding for the mockup, then spec-driven for the MVP; the comparison is logged.
-Full evidence with file paths and commits is in docs/KIRO_USAGE.md.
+Built with Kiro end to end (all artifacts are in the /.kiro directory of the public repo):
+- Specs (spec-driven): EARS requirements + design + tasks for three features: broadcast-pipeline, family-pairing, and check-in-alerts (.kiro/specs/).
+- Steering: six docs (.kiro/steering/) including always-on product/tech/structure and fileMatch steering (senior-ux.md scoped to box UI, dialect-voice.md scoped to the broadcast pipeline).
+- Agent hooks: five (.kiro/hooks/) — typecheck-on-save, tests-after-task, a secret-blocking hook (block-secrets), a senior-UX review hook on box-component saves, and a Stop hook that appends to docs/KIRO_USAGE.md.
+- Property-based testing (fast-check): five suites covering the pairing-code generator, the schedule live-cursor, the check-in deadline logic, the dialect prompt builder, and the room store (src/lib/**/*.property.test.ts).
+- MCP: used the Playwright/preview MCP to capture screenshots and record the real app flows that appear in the demo video.
+- Vibe-coded the mockup first, then switched to spec-driven for the MVP; the comparison is logged in docs/KIRO_USAGE.md, which is a running, dated record of every Kiro feature used with file paths and commit hashes.
 ```
 
 **Pre-existing code disclosure**
 ```
-None. Scaffolded fresh with create-next-app during the submission period; all app code was written during the hackathon. Standard libraries only (Next.js, fast-check, fast-xml-parser, opencc-js, @vercel/blob) plus the public MERaLiON Hokkien TTS model. The demo video was produced with the HyperFrames HTML-to-video toolkit; its scenes, illustrations and timeline are original to this project.
+None. Scaffolded fresh with create-next-app during the submission period; all app code was written during the hackathon. Standard libraries only (Next.js, fast-check, fast-xml-parser, opencc-js, @vercel/blob, playwright). Dialect text and voice use the Google Gemini API. The demo video was produced with the HyperFrames HTML-to-video toolkit; its scenes, illustrations and timeline are original to this project.
 ```
 
 **Bonus prizes entering:** Best Student Project: Resurrection; Bonus Blog Prize; Social Blitz (publish blog + social post first)
