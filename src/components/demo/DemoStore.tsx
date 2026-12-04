@@ -72,7 +72,7 @@ export interface DemoState {
   /** True while audio is actually playing (drives the Listen play/pause toggle). */
   speaking: boolean;
   /** Last dialect result we can replay with the Listen button. */
-  lastSpoken: { scriptZh: string } | null;
+  lastSpoken: { scriptZh: string; id?: string } | null;
 }
 
 interface DemoApi extends DemoState {
@@ -162,11 +162,11 @@ export function DemoProvider({
   }, []);
 
   /** Speak a dialect script (remembering it for the Listen button). */
-  const speak = useCallback((scriptZh: string, delay = 350) => {
-    setState((s) => ({ ...s, lastSpoken: { scriptZh } }));
+  const speak = useCallback((scriptZh: string, delay = 350, id?: string) => {
+    setState((s) => ({ ...s, lastSpoken: { scriptZh, id } }));
     if (!stateRef.current.voiceOn) return;
     later("speak", delay, () => {
-      void playScript(scriptZh, DEMO_DIALECT);
+      playScript(scriptZh, DEMO_DIALECT, id);
     });
   }, [later]);
 
@@ -183,7 +183,7 @@ export function DemoProvider({
     const next = { ...s, channelIndex, itemIndex, okFeedback: false, incoming: false };
     stateRef.current = next; // allow fast repeated turns before the effect runs
     setState(next);
-    speak(items[itemIndex[ch]].scriptZh);
+    speak(items[itemIndex[ch]].scriptZh, 350, items[itemIndex[ch]].id);
   }, [speak]);
 
   /** Tune to News on the live backend: rewrite a real SG headline to dialect. */
@@ -214,7 +214,7 @@ export function DemoProvider({
       .catch(() => {
         // Fall back to the mock headline so the demo never stalls.
         setState((s) => ({ ...s, connecting: false }));
-        speak(NEWS[0].scriptZh, 300);
+        speak(NEWS[0].scriptZh, 300, NEWS[0].id);
       });
   }, [speak]);
 
@@ -222,7 +222,7 @@ export function DemoProvider({
     playOk();
     // Optimistic local time; corrected by the backend response below.
     setState((s) => ({ ...s, okFeedback: true, checkedInAt: formatTime(new Date()) }));
-    speak(OK_CONFIRMATION_ZH, 700);
+    speak(OK_CONFIRMATION_ZH, 700, "ok-confirm");
     later("ok", 5000, () => setState((s) => ({ ...s, okFeedback: false })));
     fetch("/api/checkin", {
       method: "POST",
@@ -274,7 +274,7 @@ export function DemoProvider({
         okFeedback: false,
         sending: false,
       }));
-      speak(msg.scriptZh, 1700);
+      speak(msg.scriptZh, 1700, msg.id);
       later("incoming", 6000, () => setState((s) => ({ ...s, incoming: false })));
     }
   }, [later, speak]);
@@ -284,9 +284,11 @@ export function DemoProvider({
     const s = stateRef.current;
     const ch = CHANNELS[s.channelIndex].id;
     const items = itemsFor(ch, s);
-    const script = s.lastSpoken?.scriptZh ?? items[s.itemIndex[ch] % items.length]?.scriptZh;
+    const cur = items[s.itemIndex[ch] % items.length];
+    const script = s.lastSpoken?.scriptZh ?? cur?.scriptZh;
+    const id = s.lastSpoken?.id ?? cur?.id;
     if (!script) return;
-    void toggle(script, DEMO_DIALECT);
+    toggle(script, DEMO_DIALECT, id);
   }, []);
 
   const setVoiceOn = useCallback((on: boolean) => {

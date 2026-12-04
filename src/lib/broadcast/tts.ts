@@ -1,28 +1,40 @@
-// Client-side voice for broadcast scripts. Two tiers:
-//   1. High quality: POST /api/tts -> Gemini WAV, played via an <audio> element.
-//   2. Fallback: the browser's zh-HK Web Speech voice (robotic but free/offline).
-// Both support pause/resume/stop and report playing state, so the box's Listen
-// control can be a real play/pause toggle. Audio needs a user gesture to start,
-// so callers must invoke play() from a click/tap handler.
+// Client-side voice for broadcast scripts. Playback tiers, in order:
+//   1. Pre-generated static clip in /audio/<id>.mp3 (INSTANT, offline, iOS-safe —
+//      the <audio> is created and played synchronously inside the user's tap, so
+//      Safari doesn't block it). This is the demo's primary path.
+//   2. Live /api/tts (Gemini WAV) for dynamically-generated content with no clip.
+//   3. Browser Web Speech zh-HK (robotic fallback).
+// Supports play / pause / resume / stop and reports playing state so the box's
+// Listen control is a real play/pause toggle.
 
 import type { Dialect } from "@/lib/broadcast/types";
 
 type Listener = (playing: boolean) => void;
 
 let audioEl: HTMLAudioElement | null = null;
-let currentUrl: string | null = null;
-let currentKey: string | null = null; // text+dialect, so we can resume the same clip
+let currentUrl: string | null = null; // object URL to revoke (live tts only)
+let currentKey: string | null = null;
 const listeners = new Set<Listener>();
+
+// Ids that have a committed static clip in public/audio/. Keep in sync with
+// scripts/pregenerate-audio.mjs.
+const STATIC_CLIPS = new Set([
+  "news-weather",
+  "news-scam",
+  "news-haze",
+  "story-white-snake",
+  "msg-wei-sunday",
+  "msg-mei-water",
+  "ok-confirm",
+]);
 
 function emit(playing: boolean) {
   listeners.forEach((l) => l(playing));
 }
-
 export function onVoiceState(l: Listener): () => void {
   listeners.add(l);
   return () => listeners.delete(l);
 }
-
 export function isSpeaking(): boolean {
   if (audioEl && !audioEl.paused) return true;
   const s = synth();
@@ -33,7 +45,6 @@ function synth(): SpeechSynthesis | null {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
   return window.speechSynthesis;
 }
-
 function pickVoice(s: SpeechSynthesis, dialect: Dialect): SpeechSynthesisVoice | null {
   const voices = s.getVoices();
   if (voices.length === 0) return null;
@@ -46,23 +57,6 @@ function pickVoice(s: SpeechSynthesis, dialect: Dialect): SpeechSynthesisVoice |
     if (tw) return tw;
   }
   return cantonese || voices.find((v) => /^zh/i.test(v.lang)) || null;
-}
-
-function speakWebSpeech(text: string, dialect: Dialect): boolean {
-  const s = synth();
-  if (!s) return false;
-  const voice = pickVoice(s, dialect);
-  if (!voice) return false;
-  s.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.voice = voice;
-  u.lang = voice.lang;
-  u.rate = 0.9;
-  u.onend = () => emit(false);
-  u.onerror = () => emit(false);
-  s.speak(u);
-  emit(true);
-  return true;
 }
 
 function teardownAudio() {
@@ -78,51 +72,72 @@ function teardownAudio() {
   currentKey = null;
 }
 
-/**
- * Play (or resume) a dialect script. Tries the high-quality server voice first,
- * falls back to Web Speech. Returns a promise that resolves true if audio started.
- */
-export async function playScript(scriptChinese: string, dialect: Dialect = "cantonese"): Promise<boolean> {
-  const text = scriptChinese.trim();
-  if (!text) return false;
-  const key = dialect + "::" + text;
+function play(el: HTMLAudioElement, key: string) {
+  audioEl = el;
+  currentKey = key;
+  el.onended = () => {
+    emit(false);
+    teardownAudio();
+  };
+  el.onplay = () => emit(true);
+  el.onpause = () => emit(isSpeaking());
+  el.play().then(() => emit(true)).catch(() => emit(false));
+}
 
-  // Resume the same clip if it's just paused.
+/**
+ * Play (or resume) a broadcast. If `id` has a pre-generated clip, play it
+ * directly (created synchronously, so iOS allows it inside the tap). Otherwise
+ * fall back to live /api/tts, then Web Speech.
+ */
+export function playScript(scriptChinese: string, dialect: Dialect = "cantonese", id?: string): void {
+  const text = scriptChinese.trim();
+  const key = id || dialect + "::" + text;
+
+  // Resume same clip if paused.
   if (audioEl && currentKey === key && audioEl.paused) {
-    await audioEl.play().catch(() => {});
-    emit(!audioEl.paused);
-    return !audioEl.paused;
+    audioEl.play().then(() => emit(true)).catch(() => {});
+    return;
+  }
+  stop();
+
+  // Tier 1: static clip, played synchronously (no await before play()).
+  if (id && STATIC_CLIPS.has(id)) {
+    play(new Audio(`/audio/${id}.mp3`), key);
+    return;
   }
 
-  stop(); // anything else playing stops
-
-  try {
-    const res = await fetch("/api/tts", {
+  // Tier 2: live /api/tts (ok off the critical iOS path; dynamic content only).
+  if (text) {
+    fetch("/api/tts", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ text, dialect }),
-    });
-    if (res.ok) {
-      const blob = await res.blob();
-      currentUrl = URL.createObjectURL(blob);
-      currentKey = key;
-      audioEl = new Audio(currentUrl);
-      audioEl.onended = () => {
-        emit(false);
-        teardownAudio();
-      };
-      audioEl.onpause = () => emit(isSpeaking());
-      audioEl.onplay = () => emit(true);
-      await audioEl.play();
-      return true;
-    }
-  } catch {
-    // fall through to Web Speech
+    })
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error("tts " + r.status))))
+      .then((blob) => {
+        currentUrl = URL.createObjectURL(blob);
+        play(new Audio(currentUrl), key);
+      })
+      .catch(() => speakWebSpeech(text, dialect));
   }
-  return speakWebSpeech(text, dialect);
 }
 
-/** Pause whatever is playing (resumable via playScript with the same text). */
+function speakWebSpeech(text: string, dialect: Dialect): void {
+  const s = synth();
+  if (!s) return;
+  const voice = pickVoice(s, dialect);
+  if (!voice) return;
+  s.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = voice;
+  u.lang = voice.lang;
+  u.rate = 0.9;
+  u.onend = () => emit(false);
+  u.onerror = () => emit(false);
+  s.speak(u);
+  emit(true);
+}
+
 export function pause(): void {
   if (audioEl && !audioEl.paused) {
     audioEl.pause();
@@ -136,29 +151,22 @@ export function pause(): void {
   }
 }
 
-/** Toggle play/pause for a given script. Returns the new playing state. */
-export async function toggle(scriptChinese: string, dialect: Dialect = "cantonese"): Promise<boolean> {
+/** Toggle play/pause. Returns nothing; state is reported via onVoiceState. */
+export function toggle(scriptChinese: string, dialect: Dialect = "cantonese", id?: string): void {
   if (isSpeaking()) {
     pause();
-    return false;
+    return;
   }
-  return playScript(scriptChinese, dialect);
+  playScript(scriptChinese, dialect, id);
 }
 
-/** Stop and reset (used when switching channels/messages). */
 export function stop(): void {
   teardownAudio();
   synth()?.cancel();
   emit(false);
 }
 
-/** Legacy name kept for existing callers. */
-export const speakScript = (t: string, d: Dialect = "cantonese"): boolean => {
-  void playScript(t, d);
-  return true;
-};
 export const stopSpeaking = stop;
 export function canSpeak(): boolean {
-  // Server TTS is the primary path; assume available (route 404s -> Web Speech).
   return true;
 }

@@ -248,3 +248,13 @@ Evidence lives in the commit history (one commit per completed task) and in the 
 **What:** App is live at **https://rediffusion-revived.vercel.app** (repo https://github.com/lgf2111/rediffusion-revived). Smoke-tested production: all pages 200; `/api/broadcast` returns a live Cantonese broadcast (model `gemini-3.1-flash-lite`) — confirms `GEMINI_API_KEY` is set on Vercel; `/api/tts` returns a valid 24kHz WAV; `/api/checkin` works (waiting → ok).
 
 **The key result:** the user's "can't tap anything on mobile" bug is GONE on the production URL. Verified in Playwright **WebKit** (Safari's engine) with touch on the live site: tapping 中文 flipped the UI label EN→中文, the box I'm OK button taps, and the Grandchild tab reveals the family composer. This proves the earlier failure was the Next **dev server** being served to the phone, not the app — a production deploy fixes it. Recorded the live URL + repo in `docs/SUBMISSION.md`.
+
+## 2026-12-04 17:40 SGT · Fixed broken Listen + preloaded demo audio
+
+**Feature:** reproducing a production bug in the Safari engine, then removing a serverless dependency
+
+**What:** User reported Listen did nothing on mobile. Reproduced on the live site with Playwright WebKit: `/api/tts` returned **404** (Gemini TTS ~10s exceeds Vercel Hobby's function timeout). Fix per the user's instinct to stop generating at request time: pre-generated all 7 fixed demo clips to `public/audio/*.mp3` via `scripts/pregenerate-audio.mjs` (Gemini TTS, warm Charon voice), and rewired `tts.ts` to play the static clip by broadcast `id` **synchronously inside the tap** (iOS-safe), falling back to `/api/tts` then Web Speech only for dynamic content. `DemoStore` now passes each broadcast's id through `speak`/`toggle`/`listen`.
+
+**Verified (WebKit touch):** tapping Listen fetches `/audio/news-weather.mp3` (no `/api/tts`), and the control toggles 听 Listen → 暂停 Pause → 听 Listen with `aria-pressed` tracking. tsc clean, prod build passes, `/audio/*.mp3` serve 200.
+
+**Also:** user's free-tier key hit 429 during pre-gen; swapped to their paid key (verified no 429), updated `.env.local` and the Vercel `GEMINI_API_KEY` env var via token, regenerated all clips.
