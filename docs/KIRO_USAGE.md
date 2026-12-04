@@ -336,3 +336,11 @@ Evidence lives in the commit history (one commit per completed task) and in the 
 **What (icon):** The installed PWA tile showed a plain brown "R" because no `apple-touch-icon` was set (iOS ignores the manifest icon). Redrew the icon bolder — lit amber dial with sound bars, prominent brass knob, legible 丽的 — so it reads when shrunk to a home-screen tile, generated 192/512 + a 180px `apple-touch-icon`, and wired `icons` + `appleWebApp` metadata in layout.
 
 **Verified (Playwright WebKit, iPhone 13):** fresh load (no localStorage) shows 繁體 active and "阿嫲的麗的呼聲收音機" / wordmark 麗的呼聲 in Traditional; `apple-touch-icon.png` serves 200 image/png. tsc clean, build passes. Screenshots `docs/screenshots/landing-default-lang.png`, `public/icon-512.png`. Commit `86e81df`.
+
+## 2026-12-04 18:45 SGT · Icon wordmark corrected to full brand
+
+**Feature:** responding to user challenge ("is 丽的 more accurate than 呼声?")
+
+**What:** User questioned the two-character abbreviation on the icon. Confirmed 丽的 is the accepted colloquial short name (呼声 alone is not), so it wasn't wrong — but removed the ambiguity by fitting the full brand **麗的呼聲** (Traditional, matching the new site default) on the icon apron, shrinking the dial window to make room. Regenerated 192/512/apple-touch-icon.
+
+**Verified:** `public/icon-512.png` shows all four characters legibly with the dial + knob intact. Commit `129d7c2`.
