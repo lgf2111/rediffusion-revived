@@ -1,5 +1,17 @@
 # Devpost submission — copy-paste fields
 
+> **DRAFT — ready to paste into Devpost and SAVE AS DRAFT (do not Submit yet).**
+> Every field below is final except the ones marked `TODO`. Create the Devpost
+> entry, paste these in, and click **Save Draft** so it can be updated later.
+>
+> **Outstanding before final submit:**
+> - [ ] Demo video URL (YouTube, public) — the only required field still blank below.
+> - [ ] Thumbnail upload: `video/renders/thumbnail-devpost.png`
+> - [ ] Confirm live app URL + GitHub repo URL resolve publicly.
+>
+> I can't open or fill the Devpost web form directly (it needs your logged-in
+> session). This file is the source of truth for the draft; paste it in and Save Draft.
+
 All values below are ready to paste into the Devpost form. Sections follow the form pages.
 
 ---
