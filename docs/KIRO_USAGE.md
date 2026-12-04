@@ -38,3 +38,17 @@ Kiro surfaces used: **Kiro (agentic IDE harness)**. More will be added as they a
 - Google sign-in hangs on "Checking info…" (Google sites chain to the old GlobalSign root, so this is Google ending Lollipop support, not TLS).
 
 **What it caught:** a modern Next.js build hosted on Vercel would **not load at all** on the exact device we planned to film. Discovered at hour 0.5 instead of at 3am. It changed the architecture: the box screen needs a legacy-compatible build (ES5, flexbox, no Wake Lock assumption, server-side audio rather than on-device speech), plus either a trusted root installed on the phone or serving over USB with `adb reverse`.
+
+## 2026-12-04 15:12 SGT · Mockup by vibe coding
+
+**Feature:** Vibe coding (conversational, no spec) — delegated to a Kiro sub-agent
+
+**What:** Built a clickable mockup with fake data: the `/box` listener screen (wooden Rediffusion set, cloth grille, glowing "on air" lamp, brass knob, big red 我好好/I'm OK button), the `/family` grandchild screen, and `/` demo mode (box + phone side by side, sharing state in one tab). Stack: Next.js 16 + React 19, Tailwind for the modern screens, and a hand-written legacy CSS module (`src/components/box/box.css`) for the box.
+
+**How vibe coding went (honest, for the write-up):** Fast for getting a convincing look on screen — the whole mockup came together in ~75 min from a prose brief, no up-front spec. The trade-offs that showed up: (1) the model reached for Tailwind/modern CSS by default, and the box had to be pulled back to Chrome-55-safe CSS by hand because of the device constraint in `tech.md`; (2) state sharing between box and phone in demo mode was invented ad hoc (a small store) rather than designed — fine for a mockup, but it's exactly the kind of thing the MVP will formalise with a spec. This is the contrast the Devpost write-up needs: vibe coding got us a believable product in an hour; the spec-driven MVP will make the scheduler, check-in and pairing logic correct and tested.
+
+**Verification:** `npx tsc --noEmit` clean; `npm run build` compiles all 6 routes. Screenshots in `docs/screenshots/`: `mockup-demo-full.png` (judge-facing demo), `mockup-box-480x800.png`, `mockup-family.png`, plus interactive states `mockup-demo-message.png` / `mockup-demo-ok.png`.
+
+**Real-device proof:** served over USB (`adb reverse tcp:3000 tcp:3000`) and opened `http://localhost:3000/box` in **Chrome 55 on the Samsung Galaxy J1 (Android 5.1.1)**. The box renders correctly on the actual filming device — see `docs/screenshots/box-on-samsung-real.png`. This confirms the legacy-CSS approach forced by the earlier device test. (Interactive JS on the box is not expected to run in Chrome 55; the MVP will drive box state from the server, so the screen only needs to render HTML/CSS.)
+
+**Commit:** `49e2165` feat: vibe-coded mockup (box, family, side-by-side demo mode).
