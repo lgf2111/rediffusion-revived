@@ -3,6 +3,11 @@
 // The listener's box. Two controls only: the channel knob and the I'm OK
 // button (senior-ux.md). Styled with plain CSS (box.css) so the server-rendered
 // HTML still looks right on the Chrome 55 box phone, where client JS may not run.
+//
+// Layout is LANDSCAPE: a horizontal mid-century cabinet, like the real
+// 1949–2012 Rediffusion wall/shelf set (a wooden box with a single knob).
+// Grille + brand across the top; dial, now-playing, knob and the big I'm OK
+// button in a horizontal control deck along the bottom.
 
 import { useRef } from "react";
 import { CHANNELS } from "@/lib/mock/data";
@@ -80,11 +85,27 @@ export function RediffusionBox({ framed = false }: { framed?: boolean }) {
 
   return (
     <div className={"rb-box" + (framed ? " rb-box--framed" : "") + (okFeedback ? " rb-box--ok" : "")}>
-      <div className="rb-plate">
-        <span className="rb-plate-text">REDIFFUSION</span>
-        <span className="rb-plate-zh">丽的呼声</span>
+      {/* Top band: brand plate (left) + lit channel dial window (right). */}
+      <div className="rb-top">
+        <div className="rb-plate">
+          <span className="rb-plate-text">REDIFFUSION</span>
+          <span className="rb-plate-zh">丽的呼声</span>
+        </div>
+        <div className="rb-dial" aria-live="polite">
+          <div className="rb-dial-glass">
+            <span className="rb-dial-label">
+              {channel.zh} {channel.en}
+            </span>
+            <span className="rb-dial-ticks">
+              {CHANNELS.map((c, i) => (
+                <span key={c.id} className={"rb-tick" + (i === channelIndex ? " rb-tick--on" : "")} />
+              ))}
+            </span>
+          </div>
+        </div>
       </div>
 
+      {/* Woven cloth speaker grille dominates the upper cabinet. */}
       <div className="rb-grille">
         <div className="rb-grille-inner">
           <span className={"rb-lamp" + (incoming || connecting || !ready ? " rb-lamp--chime" : "")} aria-hidden="true" />
@@ -94,49 +115,8 @@ export function RediffusionBox({ framed = false }: { framed?: boolean }) {
         </div>
       </div>
 
-      <div className="rb-dial" aria-live="polite">
-        <div className="rb-dial-glass">
-          <span className="rb-dial-label">
-            {channel.zh} {channel.en}
-          </span>
-          <span className="rb-dial-ticks">
-            {CHANNELS.map((c, i) => (
-              <span key={c.id} className={"rb-tick" + (i === channelIndex ? " rb-tick--on" : "")} />
-            ))}
-          </span>
-        </div>
-      </div>
-
-      <div className={"rb-now" + (okFeedback ? " rb-now--ok" : "")} aria-live="polite">
-        {okFeedback ? (
-          <>
-            <span className="rb-now-zh">已报平安</span>
-            <span className="rb-now-en">Family told you&apos;re OK</span>
-          </>
-        ) : !ready ? (
-          <>
-            <span className="rb-now-zh">载入中…</span>
-            <span className="rb-now-en">Loading…</span>
-          </>
-        ) : (
-          <>
-            <span className="rb-now-zh">{nowPlaying.titleZh}</span>
-            <span className="rb-now-en">{nowPlaying.titleEn}</span>
-            <button
-              type="button"
-              className={"rb-listen" + (speaking ? " rb-listen--playing" : "")}
-              onClick={listen}
-              aria-pressed={speaking}
-              aria-label={speaking ? "Pause. 暂停。" : "Listen again in Cantonese. 再听一次。"}
-            >
-              {speaking ? <PauseGlyph /> : <PlayGlyph />}
-              <span className="rb-listen-text">{speaking ? "暂停 Pause" : "听 Listen"}</span>
-            </button>
-          </>
-        )}
-      </div>
-
-      <div className="rb-controls">
+      {/* Control deck, horizontal: knob (left) · now-playing + Listen (center) · I'm OK (right). */}
+      <div className="rb-deck">
         <div className="rb-knob-wrap">
           <button
             ref={knobRef}
@@ -156,6 +136,35 @@ export function RediffusionBox({ framed = false }: { framed?: boolean }) {
               <span className="rb-knob-pointer" />
             </span>
           </button>
+        </div>
+
+        <div className={"rb-now" + (okFeedback ? " rb-now--ok" : "")} aria-live="polite">
+          {okFeedback ? (
+            <>
+              <span className="rb-now-zh">已报平安</span>
+              <span className="rb-now-en">Family told you&apos;re OK</span>
+            </>
+          ) : !ready ? (
+            <>
+              <span className="rb-now-zh">载入中…</span>
+              <span className="rb-now-en">Loading…</span>
+            </>
+          ) : (
+            <>
+              <span className="rb-now-zh">{nowPlaying.titleZh}</span>
+              <span className="rb-now-en">{nowPlaying.titleEn}</span>
+              <button
+                type="button"
+                className={"rb-listen" + (speaking ? " rb-listen--playing" : "")}
+                onClick={listen}
+                aria-pressed={speaking}
+                aria-label={speaking ? "Pause. 暂停。" : "Listen again in Cantonese. 再听一次。"}
+              >
+                {speaking ? <PauseGlyph /> : <PlayGlyph />}
+                <span className="rb-listen-text">{speaking ? "暂停 Pause" : "听 Listen"}</span>
+              </button>
+            </>
+          )}
         </div>
 
         <button

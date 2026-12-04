@@ -278,3 +278,15 @@ Evidence lives in the commit history (one commit per completed task) and in the 
 **Senior-UX hook (PostFileSave on `src/components/box/**`):** the new Loading state keeps the box to the same two controls (knob + I'm OK), stays bilingual, keeps the ZH label ≥32px, and uses the existing reduced-motion-gated lamp animation — no new violations.
 
 **Verified (Playwright WebKit, touch):** loading indicator visible within first paint; box shows the weather news default (今日有雷雨 / Thunderstorms) with no network; tapping Listen toggles 听 Listen → 暂停 Pause (`aria-pressed` true) and back — all PASS (`scripts/verify.mjs`). `tsc --noEmit` clean; prod build passes. Before/after: `docs/screenshots/baseline-v3-*.png` → `docs/screenshots/v3-*.png` (+ `v3-box-loading.png`).
+
+## 2026-12-04 · Landscape Rediffusion box (authentic horizontal set) + rotate hint
+
+**Feature:** vibe relayout driven by a user correction, verified with Playwright (WebKit touch + chromium shots)
+
+**Why:** The real 1949–2012 Singapore Rediffusion set was a horizontal wooden wall/shelf speaker box with a single knob (confirmed by the user and the skymedia.com.sg dialect-radio history: "a wooden box with a simple knob to switch between channels and adjust volume"). Our box was portrait (480×800). The PWA manifest is `orientation: landscape`.
+
+**What:** Reworked `src/components/box/box.css` into a wide (~5:3) teak cabinet: brass brand plate (left) + lit channel dial (right) on a top band, a wide woven cloth grille with the glowing "on air" lamp in the middle, and a horizontal control deck — brass knob (left) · now-playing + 听 Listen (center) · big red 我好好 / I'm OK (right). Grain now runs horizontally. Added landscape-tuned media queries (short phone ~390px tall, and roomy ≥760×440 tablet/demo) so text stays ≥32px on the primary controls. Restructured `RediffusionBox.tsx` into `rb-top` / `rb-grille` / `rb-deck`. Made `/box` (`src/app/box/page.tsx`) show a portrait-only **请打横睇 · Rotate to landscape** overlay with an authored brass phone+arrow SVG (CSS `@media (orientation: portrait)` hides the cabinet, shows the card). Switched the demo frame in `DemoStage.tsx` to a landscape device frame above the family portrait phone.
+
+**Senior-UX hook (PostFileSave on `src/components/box/**`):** still exactly two primary controls (knob + I'm OK), bilingual labels, ZH/EN ≥32px on dial/now-playing/Listen/OK, lamp + press feedback, reduced-motion-gated animations (including the new rotate-icon spin), no menus/text input — no new violations. Preserved the `ready`/`connecting` loading state and instant local-news Listen.
+
+**Verified (Playwright):** WebKit touch at 844×390 — knob, I'm OK and Listen visible and tappable; knob tap changes channel (新闻→讲古); Listen toggles 听⇄暂停; I'm OK confirms 已报平安. Portrait 390×844 — rotate hint visible (请打横睇), cabinet hidden. All PASS (`scripts/verify-landscape.mjs`). `tsc --noEmit` clean; prod build passes. Shots: `docs/screenshots/landscape-box-800x480.png`, `landscape-demo-1440x900.png`, `landscape-demo-844x390.png`, `landscape-demo-boxframe-844x390.png`, `landscape-box-portrait-390x844.png`.

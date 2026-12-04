@@ -1,12 +1,21 @@
 /*
- * Rediffusion box. Plain CSS on purpose: the real box phone runs Chrome 55.
- * Allowed: flexbox (margins, no gap), hex/rgba, px/%/vh, border-radius,
+ * Rediffusion box — LANDSCAPE cabinet. Plain CSS on purpose: the real box
+ * phone runs Chrome 55.
+ * Allowed: flexbox (margins, no gap), hex/rgba, px/%/vh/vw, border-radius,
  * box-shadow, linear/radial/repeating gradients, transforms, simple keyframes.
  * Not allowed: grid, gap, aspect-ratio, clamp(), inset, :is/:where, @layer,
  * oklch, nesting, conic gradients, backdrop-filter.
  *
- * Sized for the phone's CSS viewport: 480x800 physical px at DPR 1.5
- * = 320x533 CSS px (about 320x453 under the browser toolbar).
+ * The real 1949–2012 Rediffusion set was a horizontal wooden wall/shelf box
+ * with a single knob (skymedia.com.sg history + user sources). So this is a
+ * wide cabinet, roughly 5:3:
+ *   - top band: brass brand plate (left) + lit channel dial (right)
+ *   - middle: woven cloth grille with the glowing "on air" lamp
+ *   - bottom deck: brass knob (left) · now-playing + Listen (center) ·
+ *                  big red 我好好 / I'm OK button (right)
+ *
+ * Target viewport: phone held sideways, ~844x390 CSS px (and the 800x480 /box
+ * shot). Everything stays Chrome-55-safe.
  *
  * Palette (one tonal ladder, warm to accent):
  *   teak body     #7a4a26 lit  -> #5a3016 -> #3c1f0d shadow
@@ -29,17 +38,20 @@
   display: flex;
   -webkit-box-pack: center;
   justify-content: center;
+  -webkit-box-align: center;
+  align-items: center;
 }
 
 .rb-box {
   position: relative;
   box-sizing: border-box;
   width: 100%;
-  max-width: 480px;
+  max-width: 980px;
   height: 100vh;
-  min-height: 440px;
+  max-height: 600px;
+  min-height: 300px;
   overflow: hidden;
-  padding: 13px 14px 15px 14px;
+  padding: 12px 16px 14px 16px;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   display: flex;
@@ -50,40 +62,41 @@
   user-select: none;
   -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
 
-  /* Teak cabinet: vertical grain of uneven streaks, two soft knots, a lit top
-     sheen, laid over a warm base gradient. Streaks vary in spacing and
-     opacity so the grain never reads as a printed stripe pattern. */
+  /* Teak cabinet: horizontal grain of uneven streaks, two soft knots, a lit
+     top sheen, over a warm base gradient. Grain now runs HORIZONTALLY (the
+     long dimension of a wide cabinet) so streaks vary in spacing and opacity
+     and never read as a printed stripe pattern. */
   background-color: #5a3016;
   background-image:
     /* top sheen: light grazing the polished surface */
-    linear-gradient(180deg, rgba(255, 216, 150, 0.22) 0%, rgba(255, 216, 150, 0) 16%, rgba(0, 0, 0, 0) 78%, rgba(0, 0, 0, 0.22) 100%),
-    /* knot 1: cathedral figure near the top-left */
-    radial-gradient(ellipse 34px 72px at 24% 30%, rgba(52, 26, 10, 0.6) 0%, rgba(52, 26, 10, 0.26) 42%, rgba(52, 26, 10, 0) 72%),
+    linear-gradient(180deg, rgba(255, 216, 150, 0.22) 0%, rgba(255, 216, 150, 0) 14%, rgba(0, 0, 0, 0) 80%, rgba(0, 0, 0, 0.22) 100%),
+    /* knot 1: cathedral figure near the upper-left */
+    radial-gradient(ellipse 72px 34px at 22% 30%, rgba(52, 26, 10, 0.55) 0%, rgba(52, 26, 10, 0.24) 42%, rgba(52, 26, 10, 0) 72%),
     /* knot 2: lower-right */
-    radial-gradient(ellipse 26px 52px at 80% 64%, rgba(40, 19, 7, 0.55) 0%, rgba(40, 19, 7, 0.2) 48%, rgba(40, 19, 7, 0) 74%),
+    radial-gradient(ellipse 60px 28px at 82% 70%, rgba(40, 19, 7, 0.5) 0%, rgba(40, 19, 7, 0.18) 48%, rgba(40, 19, 7, 0) 74%),
     /* broad figured sweep: a wide warm band that curves the grain */
-    radial-gradient(ellipse 260px 520px at 60% 50%, rgba(140, 86, 44, 0.3) 0%, rgba(140, 86, 44, 0) 60%),
-    /* fine tight grain */
-    repeating-linear-gradient(91deg, rgba(38, 18, 7, 0) 0px, rgba(38, 18, 7, 0) 3px, rgba(38, 18, 7, 0.22) 4px, rgba(38, 18, 7, 0) 5px, rgba(38, 18, 7, 0) 9px),
+    radial-gradient(ellipse 520px 260px at 46% 50%, rgba(140, 86, 44, 0.3) 0%, rgba(140, 86, 44, 0) 60%),
+    /* fine tight grain (horizontal) */
+    repeating-linear-gradient(1deg, rgba(38, 18, 7, 0) 0px, rgba(38, 18, 7, 0) 3px, rgba(38, 18, 7, 0.2) 4px, rgba(38, 18, 7, 0) 5px, rgba(38, 18, 7, 0) 9px),
     /* second fine grain, different pitch so the two beat against each other */
-    repeating-linear-gradient(90.5deg, rgba(30, 14, 5, 0) 0px, rgba(30, 14, 5, 0) 6px, rgba(30, 14, 5, 0.16) 7px, rgba(30, 14, 5, 0) 8px, rgba(30, 14, 5, 0) 13px),
+    repeating-linear-gradient(0.5deg, rgba(30, 14, 5, 0) 0px, rgba(30, 14, 5, 0) 6px, rgba(30, 14, 5, 0.15) 7px, rgba(30, 14, 5, 0) 8px, rgba(30, 14, 5, 0) 13px),
     /* medium grain, offset angle + wider spacing */
-    repeating-linear-gradient(89deg, rgba(26, 12, 4, 0) 0px, rgba(26, 12, 4, 0) 14px, rgba(26, 12, 4, 0.3) 16px, rgba(26, 12, 4, 0) 19px, rgba(26, 12, 4, 0) 33px),
+    repeating-linear-gradient(-1deg, rgba(26, 12, 4, 0) 0px, rgba(26, 12, 4, 0) 14px, rgba(26, 12, 4, 0.28) 16px, rgba(26, 12, 4, 0) 19px, rgba(26, 12, 4, 0) 33px),
     /* coarse dark streaks, wide + irregular pitch for cathedral variance */
-    repeating-linear-gradient(90.5deg, rgba(22, 10, 3, 0) 0px, rgba(22, 10, 3, 0) 40px, rgba(22, 10, 3, 0.28) 43px, rgba(22, 10, 3, 0) 47px, rgba(22, 10, 3, 0) 96px),
+    repeating-linear-gradient(0.5deg, rgba(22, 10, 3, 0) 0px, rgba(22, 10, 3, 0) 40px, rgba(22, 10, 3, 0.26) 43px, rgba(22, 10, 3, 0) 47px, rgba(22, 10, 3, 0) 96px),
     /* warm figured highlight streaks */
-    repeating-linear-gradient(92deg, rgba(214, 150, 86, 0) 0px, rgba(214, 150, 86, 0.11) 22px, rgba(214, 150, 86, 0) 44px, rgba(214, 150, 86, 0) 70px),
-    /* base: lit left, deepening to a shadowed right-bottom */
-    linear-gradient(105deg, #7a4a26 0%, #5a3016 52%, #46260f 100%);
+    repeating-linear-gradient(2deg, rgba(214, 150, 86, 0) 0px, rgba(214, 150, 86, 0.1) 22px, rgba(214, 150, 86, 0) 44px, rgba(214, 150, 86, 0) 70px),
+    /* base: lit upper-left, deepening to a shadowed lower-right */
+    linear-gradient(120deg, #7a4a26 0%, #5a3016 52%, #46260f 100%);
   /* real raised cabinet: dark bevel ring + a soft drop under the whole box */
   box-shadow:
     0 0 0 1px rgba(255, 220, 160, 0.12),
-    0 10px 26px rgba(0, 0, 0, 0.55);
+    0 12px 30px rgba(0, 0, 0, 0.55);
   border-radius: 16px;
 }
 
 /* Inner lip: a drawn chamfer that reads as the routed edge of a wood cabinet,
-   lit at the top, shadowed at the base. Replaces the old flat inset ring. */
+   lit at the top, shadowed at the base. */
 .rb-box:before {
   content: "";
   position: absolute;
@@ -102,8 +115,22 @@
 .rb-box--framed {
   height: 100%;
   min-height: 0;
+  max-height: none;
   max-width: none;
   border-radius: 0;
+}
+
+/* Top band: brand plate (left) + dial window (right), on one row. */
+.rb-top {
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  display: -webkit-box;
+  display: flex;
+  -webkit-box-align: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  justify-content: space-between;
+  margin: 2px 6px 10px 6px;
 }
 
 /* Brass name plate: screwed-on cast brand, Oswald condensed caps. */
@@ -113,12 +140,10 @@
   flex-shrink: 0;
   display: -webkit-box;
   display: flex;
-  -webkit-box-pack: center;
-  justify-content: center;
   -webkit-box-align: center;
   align-items: center;
-  height: 40px;
-  margin: 4px 16px 14px 16px;
+  height: 42px;
+  padding: 0 18px;
   white-space: nowrap;
   border-radius: 5px;
   /* brushed brass: bright top bevel into deep gold */
@@ -145,31 +170,92 @@
 .rb-plate-text {
   font-family: "Oswald", "Inter", sans-serif;
   font-weight: 500;
-  font-size: 19px;
+  font-size: 20px;
   letter-spacing: 2.5px;
 }
 
 .rb-plate-zh {
-  margin-left: 10px;
-  font-size: 19px;
+  margin-left: 12px;
+  font-size: 20px;
   font-weight: bold;
   letter-spacing: 1px;
 }
 
-/* Woven cloth speaker grille: recessed, darker and cooler than the body. */
+/* Dial window: brass frame around a warm backlit glass showing the channel. */
+.rb-dial {
+  position: relative;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  padding: 4px;
+  border-radius: 9px;
+  background-image: linear-gradient(177deg, #e6c572 0%, #b98a34 48%, #7a5416 100%);
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(60, 38, 10, 0.5);
+}
+
+.rb-dial-glass {
+  display: -webkit-box;
+  display: flex;
+  -webkit-box-align: center;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 6px;
+  /* warm backlit celluloid dial card */
+  background-image: linear-gradient(180deg, #fff6dc 0%, #f3e0ac 62%, #e6cf92 100%);
+  box-shadow:
+    0 2px 7px rgba(80, 50, 10, 0.5),
+    0 1px 0 rgba(255, 252, 232, 0.8);
+  color: #2a1606;
+}
+
+.rb-dial-label {
+  font-family: "Oswald", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  font-size: 34px;
+  line-height: 1.08;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.rb-dial-ticks {
+  display: -webkit-box;
+  display: flex;
+  margin-left: 14px;
+}
+
+.rb-tick {
+  display: block;
+  width: 26px;
+  height: 6px;
+  margin: 0 4px;
+  border-radius: 3px;
+  background: #c3a86e;
+  box-shadow: 0 1px 0 rgba(255, 250, 230, 0.6);
+}
+
+.rb-tick--on {
+  background: #b4241c;
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.3),
+    0 0 7px rgba(180, 36, 28, 0.8);
+}
+
+/* Woven cloth speaker grille: recessed, darker and cooler than the body.
+   In landscape it is a WIDE panel that dominates the upper cabinet. */
 .rb-grille {
   position: relative;
   -webkit-box-flex: 1;
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
-  margin-bottom: 14px;
+  margin: 0 6px 12px 6px;
   border-radius: 8px;
   /* cloth base, slightly cool brown so it sits apart from the teak */
   background-color: #4a3420;
   background-image:
     /* darkening vignette: fabric sits deepest in the shadowed recess */
-    radial-gradient(ellipse at 50% 42%, rgba(0, 0, 0, 0) 38%, rgba(18, 9, 3, 0.5) 100%),
+    radial-gradient(ellipse at 50% 42%, rgba(0, 0, 0, 0) 40%, rgba(18, 9, 3, 0.5) 100%),
     /* weave weft: fine horizontal threads */
     repeating-linear-gradient(0deg, rgba(20, 11, 4, 0.55) 0px, rgba(20, 11, 4, 0.55) 1px, rgba(0, 0, 0, 0) 1px, rgba(0, 0, 0, 0) 3px),
     /* weave warp: fine vertical threads, same pitch -> reads as a grid of
@@ -199,7 +285,7 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 18px;
+  height: 16px;
   pointer-events: none;
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 100%);
 }
@@ -210,8 +296,8 @@
   display: flex;
   -webkit-box-align: center;
   align-items: center;
-  padding: 9px 20px;
-  border-radius: 24px;
+  padding: 10px 26px;
+  border-radius: 26px;
   background-image: linear-gradient(180deg, rgba(26, 13, 5, 0.82) 0%, rgba(16, 8, 3, 0.86) 100%);
   box-shadow:
     0 2px 6px rgba(0, 0, 0, 0.45),
@@ -222,7 +308,7 @@
   display: block;
   width: 26px;
   height: 26px;
-  margin-right: 12px;
+  margin-right: 14px;
   border-radius: 50%;
   /* lit bulb: bright core, warm body, dark rim seat */
   background-image: radial-gradient(circle at 38% 32%, #fff4c2 0%, #ffb400 42%, #b85200 78%, #5c2a06 100%);
@@ -254,7 +340,7 @@
 
 .rb-onair {
   font-family: "Oswald", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
-  font-size: 32px;
+  font-size: 34px;
   line-height: 1.1;
   font-weight: 500;
   letter-spacing: 0.5px;
@@ -262,80 +348,107 @@
   white-space: nowrap;
 }
 
-/* While the OK confirmation is showing, the grille goes quiet so the
-   two-line confirmation never squeezes the controls off a small screen. */
-.rb-box--ok .rb-grille-inner {
-  display: none;
-}
-
-/* Dial window: brass frame around a warm backlit glass showing the channel. */
-.rb-dial {
-  position: relative;
+/* Control deck: horizontal row along the bottom of the cabinet.
+   knob (left) · now-playing + Listen (center, grows) · I'm OK (right). */
+.rb-deck {
   -webkit-flex-shrink: 0;
   flex-shrink: 0;
-  margin-bottom: 14px;
-  padding: 5px;
-  border-radius: 9px;
-  background-image: linear-gradient(177deg, #e6c572 0%, #b98a34 48%, #7a5416 100%);
-  box-shadow:
-    0 3px 6px rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgba(60, 38, 10, 0.5);
-}
-
-.rb-dial-glass {
   display: -webkit-box;
-  -webkit-box-orient: vertical;
   display: flex;
-  flex-direction: column;
   -webkit-box-align: center;
   align-items: center;
-  padding: 7px 10px 9px 10px;
-  border-radius: 6px;
-  /* warm backlit celluloid dial card */
-  background-image: linear-gradient(180deg, #fff6dc 0%, #f3e0ac 62%, #e6cf92 100%);
-  box-shadow:
-    0 2px 7px rgba(80, 50, 10, 0.5),
-    0 1px 0 rgba(255, 252, 232, 0.8);
-  color: #2a1606;
+  -webkit-box-pack: justify;
+  justify-content: space-between;
+  padding: 0 6px 2px 6px;
 }
 
-.rb-dial-label {
-  font-family: "Oswald", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
-  font-size: 36px;
-  line-height: 1.12;
-  font-weight: 500;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-}
-
-.rb-dial-ticks {
-  display: -webkit-box;
-  display: flex;
-  margin-top: 6px;
-}
-
-.rb-tick {
-  display: block;
-  width: 34px;
-  height: 6px;
-  margin: 0 5px;
-  border-radius: 3px;
-  background: #c3a86e;
-  box-shadow: 0 1px 0 rgba(255, 250, 230, 0.6);
-}
-
-.rb-tick--on {
-  background: #b4241c;
-  box-shadow:
-    0 1px 1px rgba(0, 0, 0, 0.3),
-    0 0 7px rgba(180, 36, 28, 0.8);
-}
-
-/* Now playing: dark recessed card under the dial. */
-.rb-now {
-  position: relative;
+.rb-knob-wrap {
   -webkit-flex-shrink: 0;
   flex-shrink: 0;
+  display: -webkit-box;
+  display: flex;
+  -webkit-box-pack: center;
+  justify-content: center;
+  -webkit-box-align: center;
+  align-items: center;
+  width: 128px;
+}
+
+/* Knob: a machined brass collar seated in a dark cabinet socket. */
+.rb-knob {
+  position: relative;
+  display: block;
+  width: 112px;
+  height: 112px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  touch-action: none;
+  /* dark socket well with a thin lit brass skirt at its rim */
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 40px, rgba(246, 221, 150, 0.22) 44px, rgba(90, 60, 20, 0.9) 48px, rgba(20, 10, 3, 0.95) 54px),
+    radial-gradient(circle at 50% 42%, #3a2110 0%, #241206 68%, #140a03 100%);
+  /* seated socket: real drop shadow below, dark ring, faint top catch-light */
+  box-shadow:
+    0 7px 12px rgba(0, 0, 0, 0.6),
+    0 1px 0 rgba(255, 216, 150, 0.12);
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+
+.rb-knob-face {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 88px;
+  height: 88px;
+  margin: 12px;
+  border-radius: 50%;
+  /* fine milled edge: a thin dark groove ring instead of a dotted costume */
+  border: 1px solid #5a3c14;
+  /* brushed brass dome lit from upper-left, with a milled outer band drawn by
+     a ring of radial stops (Chrome-55-safe, no conic) */
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 32px, rgba(50, 32, 10, 0.55) 33px, rgba(255, 244, 206, 0.5) 36px, rgba(80, 52, 18, 0.5) 39px, rgba(0, 0, 0, 0) 41px),
+    radial-gradient(circle at 34% 28%, #fff2c0 0%, #e6bf62 30%, #b1832e 68%, #6e4c14 100%);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 244, 206, 0.35);
+  -webkit-transition: -webkit-transform 0.25s ease-out;
+  transition: transform 0.25s ease-out;
+}
+
+.rb-knob-pointer {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 6px;
+  height: 26px;
+  margin-left: -3px;
+  border-radius: 3px;
+  /* engraved indicator: dark channel with a lit left edge */
+  background-image: linear-gradient(90deg, rgba(255, 244, 206, 0.6) 0%, #2e1809 40%, #1c0f05 100%);
+  box-shadow: 0 1px 0 rgba(255, 244, 206, 0.5);
+}
+
+.rb-knob:focus,
+.rb-ok:focus {
+  outline: none;
+}
+
+.rb-knob:focus-visible,
+.rb-ok:focus-visible {
+  outline: 4px solid #ffe7b0;
+  outline-offset: 3px;
+}
+
+/* Now playing: dark recessed card in the center of the deck. */
+.rb-now {
+  position: relative;
+  -webkit-box-flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   display: flex;
@@ -344,9 +457,8 @@
   align-items: center;
   -webkit-box-pack: center;
   justify-content: center;
-  min-height: 86px;
-  margin-bottom: 15px;
-  padding: 7px 10px;
+  margin: 0 14px;
+  padding: 8px 14px;
   border-radius: 8px;
   background-image: linear-gradient(180deg, rgba(22, 11, 3, 0.68) 0%, rgba(14, 7, 2, 0.7) 100%);
   box-shadow:
@@ -359,14 +471,14 @@
 .rb-now-en {
   display: block;
   font-size: 32px;
-  line-height: 1.18;
+  line-height: 1.16;
   font-weight: bold;
   letter-spacing: 0.3px;
 }
 
 .rb-now-zh {
   font-size: 34px;
-  line-height: 1.16;
+  line-height: 1.14;
   color: #fbf0d8;
 }
 
@@ -392,8 +504,8 @@
   justify-content: center;
   min-width: 158px;
   min-height: 60px;
-  margin-top: 13px;
-  padding: 7px 26px;
+  margin-top: 8px;
+  padding: 6px 24px;
   border: 2px solid #f1d78c;
   border-radius: 32px;
   cursor: pointer;
@@ -474,102 +586,12 @@
   color: #cffbd4;
 }
 
-/* Controls row: knob + big button. */
-.rb-controls {
-  -webkit-flex-shrink: 0;
-  flex-shrink: 0;
-  display: -webkit-box;
-  display: flex;
-  -webkit-box-align: center;
-  align-items: center;
-  -webkit-box-pack: justify;
-  justify-content: space-between;
-  padding: 0 4px 2px 4px;
-}
-
-.rb-knob-wrap {
-  display: -webkit-box;
-  display: flex;
-  -webkit-box-pack: center;
-  justify-content: center;
-  width: 116px;
-}
-
-/* Knob: a machined brass collar seated in a dark cabinet socket. The socket
-   carries a brass skirt ring so the knob reads as a turned part sitting proud
-   of the wood, not a flat disc. */
-.rb-knob {
-  position: relative;
-  display: block;
-  width: 112px;
-  height: 112px;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-  touch-action: none;
-  /* dark socket well with a thin lit brass skirt at its rim */
-  background-image:
-    radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 40px, rgba(246, 221, 150, 0.22) 44px, rgba(90, 60, 20, 0.9) 48px, rgba(20, 10, 3, 0.95) 54px),
-    radial-gradient(circle at 50% 42%, #3a2110 0%, #241206 68%, #140a03 100%);
-  /* seated socket: real drop shadow below, dark ring, faint top catch-light */
-  box-shadow:
-    0 7px 12px rgba(0, 0, 0, 0.6),
-    0 1px 0 rgba(255, 216, 150, 0.12);
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
-}
-
-.rb-knob-face {
-  position: relative;
-  display: block;
-  box-sizing: border-box;
-  width: 88px;
-  height: 88px;
-  margin: 12px;
-  border-radius: 50%;
-  /* fine milled edge: a thin dark groove ring instead of a dotted costume */
-  border: 1px solid #5a3c14;
-  /* brushed brass dome lit from upper-left, with a milled outer band drawn by
-     a ring of radial stops (Chrome-55-safe, no conic) */
-  background-image:
-    radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 32px, rgba(50, 32, 10, 0.55) 33px, rgba(255, 244, 206, 0.5) 36px, rgba(80, 52, 18, 0.5) 39px, rgba(0, 0, 0, 0) 41px),
-    radial-gradient(circle at 34% 28%, #fff2c0 0%, #e6bf62 30%, #b1832e 68%, #6e4c14 100%);
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.55),
-    0 1px 0 rgba(255, 244, 206, 0.35);
-  -webkit-transition: -webkit-transform 0.25s ease-out;
-  transition: transform 0.25s ease-out;
-}
-
-.rb-knob-pointer {
-  position: absolute;
-  top: 6px;
-  left: 50%;
-  width: 6px;
-  height: 26px;
-  margin-left: -3px;
-  border-radius: 3px;
-  /* engraved indicator: dark channel with a lit left edge */
-  background-image: linear-gradient(90deg, rgba(255, 244, 206, 0.6) 0%, #2e1809 40%, #1c0f05 100%);
-  box-shadow: 0 1px 0 rgba(255, 244, 206, 0.5);
-}
-
-.rb-knob:focus,
-.rb-ok:focus {
-  outline: none;
-}
-
-.rb-knob:focus-visible,
-.rb-ok:focus-visible {
-  outline: 4px solid #ffe7b0;
-  outline-offset: 3px;
-}
-
 /* Big "I'm OK" button: oxblood bakelite dome, brass ring, seated with a real
    drop shadow. Lit green glow is layered over the drop shadow when pressed. */
 .rb-ok {
   position: relative;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   display: flex;
@@ -649,23 +671,127 @@
   text-shadow: 0 1px 2px rgba(6, 50, 16, 0.6);
 }
 
-/* Bigger screens showing the box full-page (tablets, 480-wide CSS viewports). */
-@media (min-width: 440px) and (min-height: 700px) {
-  .rb-page .rb-box { padding: 18px 20px 20px 20px; }
-  .rb-page .rb-plate { height: 52px; }
-  .rb-page .rb-plate-text { font-size: 25px; }
-  .rb-page .rb-plate-zh { font-size: 25px; }
-  .rb-page .rb-onair { font-size: 36px; }
-  .rb-page .rb-dial-label { font-size: 46px; }
-  .rb-page .rb-now { min-height: 120px; }
-  .rb-page .rb-now-zh { font-size: 40px; }
-  .rb-page .rb-now-en { font-size: 36px; }
-  .rb-page .rb-knob { width: 140px; height: 140px; }
-  .rb-page .rb-knob-face { width: 112px; height: 112px; margin: 13px; }
-  .rb-page .rb-knob-wrap { width: 150px; }
-  .rb-page .rb-ok { width: 210px; height: 210px; }
-  .rb-page .rb-ok-zh { font-size: 50px; }
-  .rb-page .rb-ok-en { font-size: 38px; }
+/* While the OK confirmation is showing, the now-playing card carries the
+   two-line 已报平安 confirmation; the deck layout is unchanged. */
+
+/* Short landscape (phone sideways, ~390px tall): trim heights so the deck,
+   grille and top band all fit without scrolling. Text stays >= 32px on the
+   primary controls. */
+@media (orientation: landscape) and (max-height: 430px) {
+  .rb-box { padding: 8px 12px 10px 12px; }
+  .rb-top { margin: 0 4px 7px 4px; }
+  .rb-plate { height: 36px; padding: 0 14px; }
+  .rb-plate-text, .rb-plate-zh { font-size: 17px; }
+  .rb-grille { margin: 0 4px 8px 4px; }
+  .rb-grille-inner { padding: 7px 20px; }
+  .rb-onair { font-size: 30px; }
+  .rb-dial-glass { padding: 4px 11px; }
+  .rb-dial-label { font-size: 28px; }
+  .rb-knob-wrap { width: 104px; }
+  .rb-knob { width: 92px; height: 92px; }
+  .rb-knob-face { width: 72px; height: 72px; margin: 10px; }
+  .rb-now { margin: 0 10px; padding: 5px 10px; }
+  .rb-now-zh { font-size: 33px; }
+  .rb-now-en { font-size: 25px; }
+  .rb-listen { min-height: 56px; margin-top: 5px; padding: 5px 20px; font-size: 32px; }
+  .rb-ok { width: 136px; height: 136px; border-width: 5px; }
+  .rb-ok-zh { font-size: 36px; }
+  .rb-ok-en { font-size: 32px; }
+}
+
+/* Roomy landscape (tablet / the 800x480 and 1440x900 demo shots): scale the
+   cabinet up so it reads as a substantial piece of furniture. */
+@media (orientation: landscape) and (min-width: 760px) and (min-height: 440px) {
+  .rb-plate { height: 50px; }
+  .rb-plate-text, .rb-plate-zh { font-size: 25px; }
+  .rb-onair { font-size: 40px; }
+  .rb-dial-label { font-size: 42px; }
+  .rb-knob-wrap { width: 160px; }
+  .rb-knob { width: 140px; height: 140px; }
+  .rb-knob-face { width: 112px; height: 112px; margin: 13px; }
+  .rb-now-zh { font-size: 40px; }
+  .rb-now-en { font-size: 34px; }
+  .rb-ok { width: 196px; height: 196px; }
+  .rb-ok-zh { font-size: 48px; }
+  .rb-ok-en { font-size: 36px; }
+}
+
+/* ---- Rotate hint: shown only when the box page is held portrait. Browsers
+   can't force rotation outside an installed PWA, so we ask the user to turn
+   the device. On-brand: brass card on the dark shelf, bilingual, big. ---- */
+.rb-rotate {
+  display: none;
+}
+
+@media (orientation: portrait) {
+  /* hide the cabinet, show the rotate card */
+  .rb-page .rb-box { display: none; }
+  .rb-rotate {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    display: -webkit-box;
+    display: flex;
+    -webkit-box-orient: vertical;
+    -webkit-box-direction: normal;
+    flex-direction: column;
+    -webkit-box-align: center;
+    align-items: center;
+    -webkit-box-pack: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    background-color: #140b05;
+    background-image: radial-gradient(ellipse at 50% 34%, #2a1a0d 0%, #140b05 70%, #0c0603 100%);
+    color: #fbf0d8;
+  }
+}
+
+.rb-rotate-icon {
+  display: block;
+  width: 108px;
+  height: 108px;
+  margin-bottom: 26px;
+  color: #e6c572;
+  -webkit-animation: rb-rotate-spin 2.6s ease-in-out infinite;
+  animation: rb-rotate-spin 2.6s ease-in-out infinite;
+}
+
+@-webkit-keyframes rb-rotate-spin {
+  0% { -webkit-transform: rotate(0deg); }
+  55% { -webkit-transform: rotate(0deg); }
+  78% { -webkit-transform: rotate(90deg); }
+  100% { -webkit-transform: rotate(90deg); }
+}
+@keyframes rb-rotate-spin {
+  0% { transform: rotate(0deg); }
+  55% { transform: rotate(0deg); }
+  78% { transform: rotate(90deg); }
+  100% { transform: rotate(90deg); }
+}
+
+.rb-rotate-zh {
+  display: block;
+  font-family: "Oswald", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #ffe7b0;
+}
+
+.rb-rotate-en {
+  display: block;
+  margin-top: 10px;
+  font-size: 32px;
+  font-weight: 600;
+  color: #f0c878;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-rotate-icon { -webkit-animation: none; animation: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

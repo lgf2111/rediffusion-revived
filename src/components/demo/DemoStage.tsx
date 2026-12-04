@@ -50,12 +50,14 @@ export function DemoStage() {
         </div>
       </div>
 
-      <div className="flex flex-col items-center gap-10 lg:flex-row lg:items-start lg:justify-center">
+      {/* The real Rediffusion set was a horizontal cabinet, so the box sits
+          landscape above the family phone (family stays a normal portrait phone). */}
+      <div className="flex flex-col items-center gap-10">
         {/* The box */}
         <figure
           className={
-            "w-full max-w-[340px] flex-col items-center lg:flex " +
-            (mobileView === "box" ? "flex" : "hidden")
+            "w-full max-w-[560px] flex-col items-center " +
+            (mobileView === "box" ? "flex" : "hidden lg:flex")
           }
         >
           <figcaption className="mb-3 text-center">
@@ -67,7 +69,7 @@ export function DemoStage() {
               className="motion-safe-anim pointer-events-none absolute -inset-8 rounded-[48px] bg-[radial-gradient(circle,rgba(255,170,40,0.22),transparent_65%)]"
               style={{ animation: "lamp-glow 4s ease-in-out infinite" }}
             />
-            <div className="relative mx-auto aspect-[340/600] max-h-[68vh] w-auto max-w-full overflow-hidden rounded-[36px] border-[10px] border-[#1b120c] bg-black shadow-[0_30px_80px_rgba(0,0,0,0.7)]">
+            <div className="relative mx-auto aspect-[560/360] max-h-[62vh] w-full max-w-full overflow-hidden rounded-[28px] border-[10px] border-[#1b120c] bg-black shadow-[0_30px_80px_rgba(0,0,0,0.7)]">
               <RediffusionBox framed />
             </div>
           </div>
