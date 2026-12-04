@@ -11,8 +11,14 @@
       mix-blend-mode: multiply; pointer-events: none;
     }
     #s10-glow {
-      position: absolute; left: 50%; top: 46%; width: 900px; height: 520px; transform: translate(-50%,-50%);
-      border-radius: 50%; background: radial-gradient(circle, rgba(230,197,114,0.28) 0%, rgba(230,197,114,0) 68%);
+      position: absolute; left: 50%; top: 46%; width: 1200px; height: 760px; transform: translate(-50%,-50%);
+      background: radial-gradient(ellipse 50% 50% at 50% 50%,
+        rgba(230,197,114,0.30) 0%,
+        rgba(230,197,114,0.20) 22%,
+        rgba(230,197,114,0.10) 44%,
+        rgba(230,197,114,0.04) 66%,
+        rgba(230,197,114,0.015) 82%,
+        rgba(230,197,114,0) 100%);
       z-index: 5; pointer-events: none;
     }
     #s10-wrap {
@@ -57,7 +63,7 @@
       tl.fromTo("#s10-en-in", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.7);
       tl.fromTo("#s10-rule-in", { opacity: 0, scaleX: 0.4, transformOrigin: "50% 50%" }, { opacity: 1, scaleX: 1, duration: 0.5, ease: "power2.out" }, 1.1);
       tl.fromTo("#s10-url-in", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 1.5);
-      tl.fromTo("#s10-glow", { opacity: 0 }, { opacity: 1, duration: 1.0, ease: "power2.out" }, 0.3);
+      tl.fromTo("#s10-glow", { opacity: 0, scale: 0.78, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 1.8, ease: "power2.out" }, 0.3);
       // lands and holds dead still through to the end
       window.__timelines["s10-end"] = tl;
       tl.seek(0);

@@ -233,10 +233,18 @@
         circ(ax - 250, ay + 35, 13, 208, stroke, 3, "rgba(251,240,216,0.15)"); // hand on cabinet
         // neck + head
         line(ax, ay + 70, ax, ay + 110, 210, stroke, 3);
-        circ(ax, ay, 70, 212, stroke, 3, "rgba(251,240,216,0.08)"); // round kind face
-        // silver bun
-        circ(ax + 4, ay - 62, 34, 214, "rgba(251,240,216,0.9)", 3, "rgba(251,240,216,0.35)");
-        // calm eyes + slight smile
+        circ(ax, ay, 70, 212, stroke, 3, "rgba(251,240,216,0.08)"); // round young face
+        // YOUNG Ah Ma (1960s): full dark hair — a dark crown cap sweeping over the top of the head + a low dark bun
+        const hair = "#2a1a0f";
+        const hairCap = P("M " + (ax - 70) + " " + (ay - 6) +
+          " Q " + (ax - 72) + " " + (ay - 86) + " " + ax + " " + (ay - 92) +
+          " Q " + (ax + 72) + " " + (ay - 86) + " " + (ax + 70) + " " + (ay - 6) +
+          " Q " + (ax + 30) + " " + (ay - 44) + " " + ax + " " + (ay - 42) +
+          " Q " + (ax - 30) + " " + (ay - 44) + " " + (ax - 70) + " " + (ay - 6) + " Z");
+        hairCap.setAttribute("fill", hair); hairCap.setAttribute("stroke", hair); hairCap.setAttribute("stroke-width", 3); hairCap.setAttribute("stroke-linejoin", "round");
+        svg.appendChild(hairCap);
+        circ(ax + 2, ay - 70, 26, 214, hair, 3, hair); // dark bun, higher and darker than the old silver one
+        // calm eyes + slight smile (smooth young face)
         line(ax - 28, ay - 6, ax - 12, ay - 6, 216, stroke, 3);
         line(ax + 12, ay - 6, ax + 28, ay - 6, 217, stroke, 3);
         const smile = P("M " + (ax - 24) + " " + (ay + 26) + " Q " + ax + " " + (ay + 44) + " " + (ax + 24) + " " + (ay + 26));

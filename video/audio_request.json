@@ -1,0 +1,52 @@
+{
+  "voice": "warm",
+  "lang": "en",
+  "style": "warm, gentle, unhurried storyteller; mature voice; a little nostalgic",
+  "lines": [
+    {
+      "id": "n1",
+      "text": "For sixty years, this little brown box spoke Singapore's dialects."
+    },
+    {
+      "id": "n2",
+      "text": "Then, in nineteen seventy-nine, the dialect voices went quiet."
+    },
+    {
+      "id": "n3",
+      "text": "The seniors who think in Cantonese and Hokkien were left behind. By the radio, and by the apps that replaced it."
+    },
+    {
+      "id": "n4",
+      "text": "So we brought the box back. An old phone, on Ah Ma's shelf."
+    },
+    {
+      "id": "n5",
+      "text": "It reads the day's news aloud, in her own language."
+    },
+    {
+      "id": "n6",
+      "text": "Family send a message from their phone. Ah Ma hears it in dialect."
+    },
+    {
+      "id": "n7",
+      "text": "One big button tells them she's okay."
+    },
+    {
+      "id": "n8",
+      "text": "In a country growing older, her language is back on the shelf."
+    },
+    {
+      "id": "n9",
+      "text": "Built with Kiro. Specs, steering, hooks, and property tests."
+    },
+    {
+      "id": "n10",
+      "text": "Rediffusion, revived."
+    }
+  ],
+  "bgm": {
+    "mode": "retrieve",
+    "query": "warm nostalgic gentle instrumental, soft piano and strings, unhurried, sentimental, no vocals"
+  },
+  "provider": "gemini"
+}

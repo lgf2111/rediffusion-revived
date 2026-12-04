@@ -499,3 +499,13 @@ Scripts follow `dialect-voice.md`: written Cantonese (係/唔/嘅/咗), warm sto
 **Evidence:** clip durations collapsed once the ~11-word prefix stopped being spoken — n10 ("Rediffusion, revived.") 7.5s → 1.7s, n1 10.7s → 4.1s. Files: `scripts/gen-narration.mjs`, `video/assets/voice/n1–n10.wav`. The 00-45-22 render is now stale (built on the leaky clips) and needs a re-render before it ships.
 
 **adb:** confirmed the connected box phone is SM-J111F / Android 5.1.1 (Chrome 55), matching the tech notes' cert constraint, so the box must be served over USB (`adb reverse tcp:3000 tcp:3000` → `http://localhost:3000/box`), not the HTTPS deploy.
+
+## 2026-12-05 01:20 SGT · Device testing (adb reverse tunnel) + clean re-render after the TTS fix
+
+**Feature:** real-device testing via adb (USB reverse tunnel to the box phone) + HyperFrames render verification
+
+**What:** Set up the box phone (SM-J111F, Android 5.1.1, Chrome 55) to run the kiosk screen over USB — `adb reverse tcp:3000 tcp:3000` → `http://localhost:3000/box` — the cert-free path required because Chrome 55 can't trust the Let's Encrypt chain on the HTTPS deploy. Then re-rendered the demo video so it uses the corrected narration clips (the earlier renders had the spoken "Say warmly and gently…" prefix).
+
+**What it caught/handled:** adb `reverse` faulted repeatedly ("protocol fault") on the old adbd; `adb shell echo ok` confirmed the device/cable were healthy, so the fault was isolated to the reverse command, not the connection. Restarted the adb server and retried; the tunnel set successfully. Separately, confirmed the T3/automation browser is the wrong tool for the person's Google login (Google blocks embedded browsers by policy) and that the app needs no login at all (demo mode per product rules).
+
+**Verified:** `npx hyperframes check` → 0 errors, 35/35 contrast pass WCAG AA, audio clean, 2 pre-existing intentional warnings (.kiro tree texture, end-card hold). Render `video/renders/video_2026-12-05_00-59-46.mp4`, 35.8 MB, 160.0s, video+audio streams present (ffprobe). Frame at t=5s reviewed: young Ah Ma + Cantonese weather line + English gloss, correct.

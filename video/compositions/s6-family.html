@@ -10,18 +10,22 @@
       background: repeating-linear-gradient(90deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.5) 1px, rgba(0,0,0,0) 3px, rgba(0,0,0,0) 9px);
       mix-blend-mode: multiply; pointer-events: none; z-index: 30;
     }
-    /* portrait phone footage sits right; a drawn presence callout sits left */
+    /* real family app screenshot sits right in a phone bezel; a drawn presence callout sits left */
     #s6-frame {
       position: absolute; left: 1180px; top: 50%; transform: translateY(-50%);
-      width: 640px; height: 820px;
-      border: 16px solid #1b1b1e; border-radius: 42px;
-      box-shadow: 0 0 0 3px rgba(251,240,216,0.3), 0 18px 60px rgba(0,0,0,0.6);
-      background: #0c0c0e; z-index: 5;
+      width: 640px; height: 860px;
+      border: 16px solid #17171a; border-radius: 46px;
+      box-shadow: 0 0 0 3px rgba(251,240,216,0.28), 0 18px 60px rgba(0,0,0,0.6);
+      background: #0c0c0e; z-index: 5; overflow: hidden;
     }
-    #s6-video {
-      position: absolute; left: 1180px; top: 50%; transform: translateY(-50%);
-      width: 612px; height: 792px; object-fit: cover;
-      border-radius: 30px; z-index: 6;
+    #s6-phone {
+      position: absolute; left: 1196px; top: 50%; transform: translateY(-50%);
+      width: 608px; height: 828px; overflow: hidden;
+      border-radius: 30px; z-index: 6; background: #1c120a;
+    }
+    #s6-phone img {
+      position: absolute; left: 0; top: 0; width: 100%; height: auto;
+      display: block;
     }
     /* left-side message/label block */
     #s6-left { position: absolute; left: 110px; top: 190px; width: 920px; z-index: 20; }
@@ -51,10 +55,9 @@
 
   <div id="root" data-composition-id="s6-family" data-width="1920" data-height="1080">
     <div id="s6-frame"></div>
-    <video id="s6-video" class="clip" muted playsinline
-           src="assets/video/two-phone.mp4"
-           data-start="0" data-duration="26" data-media-start="2.0" data-playback-rate="0.55"
-           data-track-index="0"></video>
+    <div id="s6-phone" class="clip" data-start="0" data-duration="26" data-track-index="0" data-layout-allow-overflow>
+      <img id="s6-phone-img" src="assets/img/ui-family.png" alt="" />
+    </div>
     <div id="s6-grain"></div>
 
     <div id="s6-left" class="clip" data-start="0.3" data-duration="25.5" data-track-index="1">
@@ -85,6 +88,8 @@
   <script>
     (function () {
       const tl = gsap.timeline({ paused: true });
+      // the real family app: a slow, settled downward pan from header -> green presence -> compose box
+      tl.fromTo("#s6-phone-img", { y: 0 }, { y: -470, duration: 25, ease: "none" }, 0.5);
       // title in
       tl.fromTo("#s6-title-in", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.3);
       // the green presence bar lights (the hero) — a gentle pop then settle
