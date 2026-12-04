@@ -4,6 +4,19 @@ Everything needed to fill the Devpost "Enter a Submission" form. Copy/paste from
 
 ---
 
+## ⏱ BEFORE YOU SUBMIT TONIGHT — the only things left (all external, I can't do them for you)
+
+1. [ ] **GitHub repo is PUBLIC** and MIT shows in the About section (open it logged-out to confirm). Latest code is pushed.
+2. [ ] **Upload the demo video to YouTube** (public or unlisted), from `video/renders/video_2026-12-04_20-48-47.mp4`. Confirm audio plays. Paste the URL below + in Devpost.
+3. [ ] **Publish the blog post** (`docs/BLOG_POST.md` → dev.to or Medium). Paste the URL below.
+4. [ ] **Post the social post** (`docs/SOCIAL_POST.md`, starts with #KiroweenHackathon26). Paste the URL below.
+5. [ ] **Fill the student fields** (LinkedIn, student email, year/degree, school) below + in the private Devpost field.
+6. [ ] Paste the live app URL (https://rediffusion-revived.vercel.app) and demo note "no login — demo mode on the landing page; two-device mode via the 'Try it on two devices' links" into Devpost.
+
+Everything else (repo, .kiro, deployed app, feature description, Kiro write-up) is already done and in this repo.
+
+---
+
 ## Project name
 Rediffusion Revived 丽的呼声
 

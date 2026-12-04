@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { DemoProvider } from "@/components/demo/DemoStore";
 import { DemoStage } from "@/components/demo/DemoStage";
@@ -118,6 +119,7 @@ export function LandingContent() {
                 <PhoneIcon /> {t.setupPhone}
               </Link>
             </div>
+            <TwoDeviceLinks />
           </div>
         </div>
       </section>
@@ -155,5 +157,63 @@ export function LandingContent() {
         </Link>
       </footer>
     </main>
+  );
+}
+
+/** Try it on two devices: generate one shared room and show the two paired
+ *  links (box on one phone, family on another). Lets a judge see the live
+ *  presence + cross-device message sync, not just the single-tab demo. */
+function TwoDeviceLinks() {
+  const [room, setRoom] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const boxUrl = room ? `${origin}/box?room=${room}` : "";
+  const famUrl = room ? `${origin}/family?room=${room}` : "";
+
+  function make() {
+    setRoom(Math.random().toString(36).slice(2, 8));
+    setCopied(null);
+  }
+  function copy(url: string, which: string) {
+    navigator.clipboard?.writeText(url).then(() => {
+      setCopied(which);
+      setTimeout(() => setCopied(null), 1500);
+    });
+  }
+
+  return (
+    <div className="mt-3 border-t border-amber-100/10 pt-3">
+      {!room ? (
+        <button
+          type="button"
+          onClick={make}
+          className="text-xs font-medium text-brass-300 underline-offset-2 hover:underline"
+        >
+          Try it on two devices →
+        </button>
+      ) : (
+        <div className="space-y-2">
+          <p className="text-[11px] uppercase tracking-wider text-amber-100/50">
+            Same room — open each on a different phone
+          </p>
+          {[
+            { label: "📻 Box (Ah Ma)", url: boxUrl, key: "box" },
+            { label: "📱 Family", url: famUrl, key: "fam" },
+          ].map((l) => (
+            <button
+              key={l.key}
+              type="button"
+              onClick={() => copy(l.url, l.key)}
+              className="flex w-full items-center justify-between gap-2 rounded-lg bg-black/30 px-3 py-2 text-left text-xs ring-1 ring-amber-100/10 transition hover:ring-brass-400/40"
+            >
+              <span className="truncate text-amber-100/80">
+                <span className="text-brass-300">{l.label}</span> {l.url}
+              </span>
+              <span className="shrink-0 text-brass-300">{copied === l.key ? "Copied!" : "Copy"}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
