@@ -212,3 +212,15 @@ Evidence lives in the commit history (one commit per completed task) and in the 
 - Banned-CSS scan of `box.css` → none (only comments match).
 - `npx tsc --noEmit` clean; `npm run build` passes (10 routes).
 - Finals: `docs/screenshots/v2-{landing-1440,landing-390,box-480x800,family-390,family-zh-390,demo-stage-390}.png`.
+
+## 2026-12-04 17:05 SGT · Fixed mobile un-tappable demo (real user bug)
+
+**Feature:** reproducing a user-reported bug with touch emulation, then fixing responsive layout
+
+**What:** User (on their phone over Tailscale) reported they could see the site but couldn't tap anything — Listen, Tune in, the knob. Reproduced it with Playwright touch emulation (iPhone 13, hasTouch): on a 390px viewport the side-by-side demo stacked ~2000px tall, so the box's controls landed at y≈1664 and the I'm OK button off-screen. Root cause: the demo showed both full-size device frames at once, far too tall for a phone.
+
+**Fix:** `DemoStage` now shows a **Box / Family switch on mobile** (one device at a time, `max-h-68vh`/`72vh` so the whole device + controls fit the screen) and keeps the side-by-side layout on desktop (`lg:`). The standalone `/box` and `/family` pages (the user-requested self-setup path) already fit mobile.
+
+**Verified:** 5/5 Playwright touch taps PASS (box I'm OK in demo, Family tab switch, family composer, standalone /box, standalone /family). Screenshot `docs/screenshots/mobile-demo-box.png` shows the box fitting a phone with the knob + green I'm OK reachable. tsc clean, build passes.
+
+**Known minor polish:** the framed I'm OK button can wrap its label on the narrowest phones; functional, cosmetic only.
