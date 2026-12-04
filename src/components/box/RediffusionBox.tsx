@@ -16,27 +16,8 @@ import "./box.css";
 
 const KNOB_ANGLES = [-50, 0, 50];
 
-// Authored play / pause glyphs. One consistent weight, drawn to fill the same
-// optical box so the Listen control doesn't jump when it toggles. No emoji:
-// the state must read instantly for an elderly user (senior-ux + craft floor).
-function PlayGlyph() {
-  return (
-    <svg className="rb-listen-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M8 5.6 19 12 8 18.4Z" fill="currentColor" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
-    </svg>
-  );
-}
-function PauseGlyph() {
-  return (
-    <svg className="rb-listen-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="6.5" y="5" width="4" height="14" rx="1.4" fill="currentColor" />
-      <rect x="13.5" y="5" width="4" height="14" rx="1.4" fill="currentColor" />
-    </svg>
-  );
-}
-
 export function RediffusionBox({ framed = false }: { framed?: boolean }) {
-  const { channelIndex, nowPlaying, okFeedback, incoming, connecting, ready, checkedInAt, speaking, turnKnob, pressOk, listen } =
+  const { channelIndex, nowPlaying, okFeedback, incoming, connecting, ready, checkedInAt, started, turnKnob, pressOk, start } =
     useDemo();
   const channel = CHANNELS[channelIndex];
   const drag = useRef<{ startAngle: number; moved: boolean } | null>(null);
@@ -110,7 +91,15 @@ export function RediffusionBox({ framed = false }: { framed?: boolean }) {
         <div className="rb-grille-inner">
           <span className={"rb-lamp" + (incoming || connecting || !ready ? " rb-lamp--chime" : "")} aria-hidden="true" />
           <span className="rb-onair">
-            {!ready ? "载入中 Loading…" : connecting ? "连接中 Connecting…" : incoming ? "叮咚 Message" : "播放中 On air"}
+            {!ready
+              ? "载入中 Loading…"
+              : !started
+              ? "按一下 Tap to start"
+              : connecting
+              ? "连接中 Connecting…"
+              : incoming
+              ? "叮咚 Message"
+              : "播放中 On air"}
           </span>
         </div>
       </div>
@@ -153,16 +142,6 @@ export function RediffusionBox({ framed = false }: { framed?: boolean }) {
             <>
               <span className="rb-now-zh">{nowPlaying.titleZh}</span>
               <span className="rb-now-en">{nowPlaying.titleEn}</span>
-              <button
-                type="button"
-                className={"rb-listen" + (speaking ? " rb-listen--playing" : "")}
-                onClick={listen}
-                aria-pressed={speaking}
-                aria-label={speaking ? "Pause. 暂停。" : "Listen again in Cantonese. 再听一次。"}
-              >
-                {speaking ? <PauseGlyph /> : <PlayGlyph />}
-                <span className="rb-listen-text">{speaking ? "暂停 Pause" : "听 Listen"}</span>
-              </button>
             </>
           )}
         </div>
@@ -177,6 +156,16 @@ export function RediffusionBox({ framed = false }: { framed?: boolean }) {
           <span className="rb-ok-en">I&apos;m OK</span>
         </button>
       </div>
+
+      {/* One unlock tap. Real Rediffusion played on its own; browsers need a
+          single gesture to allow sound, so the whole box is the start control
+          until it's playing. Big, bilingual, no dead end (senior-ux.md). */}
+      {ready && !started ? (
+        <button type="button" className="rb-start" onClick={start} aria-label="Tap to start. 按一下开始。">
+          <span className="rb-start-zh">按一下开始</span>
+          <span className="rb-start-en">Tap to start</span>
+        </button>
+      ) : null}
     </div>
   );
 }

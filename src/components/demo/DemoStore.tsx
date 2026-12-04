@@ -23,7 +23,7 @@ import {
   type ChannelId,
 } from "@/lib/mock/data";
 import { playChime, playClick, playOk, playTuneIn } from "@/lib/audio/sfx";
-import { playScript, toggle, stop as stopSpeaking, onVoiceState } from "@/lib/broadcast/tts";
+import { playScript, toggle, stop as stopSpeaking, onVoiceState, onEnded } from "@/lib/broadcast/tts";
 
 const DEMO_PAIRING_ID = "demo";
 const DEMO_DIALECT = "cantonese" as const;
@@ -73,6 +73,9 @@ export interface DemoState {
   sending: boolean;
   /** True while audio is actually playing (drives the Listen play/pause toggle). */
   speaking: boolean;
+  /** True once the listener has done the one unlock tap, after which the box
+   *  plays continuously (real Rediffusion never went silent). */
+  started: boolean;
   /** Last dialect result we can replay with the Listen button. */
   lastSpoken: { scriptZh: string; id?: string } | null;
 }
@@ -85,6 +88,7 @@ interface DemoApi extends DemoState {
   pressOk: () => void;
   sendMessage: (english: string) => void;
   listen: () => void;
+  start: () => void;
   setVoiceOn: (on: boolean) => void;
 }
 
@@ -125,6 +129,7 @@ export function DemoProvider({
     ready: false,
     sending: false,
     speaking: false,
+    started: false,
     lastSpoken: { scriptZh: NEWS[0].scriptZh, id: NEWS[0].id },
   });
   const stateRef = useRef(state);
@@ -303,6 +308,38 @@ export function DemoProvider({
     toggle(script, DEMO_DIALECT, id);
   }, []);
 
+  /** The one unlock tap on the box. Begins continuous playback of the current
+   *  item; audio is now unlocked for the rest of the session (iOS/Chrome gate).
+   *  Real Rediffusion played on its own — after this tap, so does the box. */
+  const start = useCallback(() => {
+    if (stateRef.current.started) return;
+    setState((s) => ({ ...s, started: true }));
+    const s = stateRef.current;
+    const ch = CHANNELS[s.channelIndex].id;
+    const items = itemsFor(ch, s);
+    const cur = items[s.itemIndex[ch] % items.length];
+    if (cur) speak(cur.scriptZh, 0, cur.id);
+  }, [speak]);
+
+  // Continuous play: when a clip finishes, advance to the next item on the same
+  // channel and keep playing, so the box never falls silent (a real wired
+  // loudspeaker, not a tap-to-play app). Only after the unlock tap, and paused
+  // while a live news/message fetch is in flight so we don't talk over it.
+  useEffect(
+    () =>
+      onEnded(() => {
+        const s = stateRef.current;
+        if (!s.started || !s.voiceOn || s.connecting || s.sending) return;
+        const ch = CHANNELS[s.channelIndex].id;
+        const items = itemsFor(ch, s);
+        if (items.length === 0) return;
+        const nextItem = (s.itemIndex[ch] + 1) % items.length;
+        setState((cs) => ({ ...cs, itemIndex: { ...cs.itemIndex, [ch]: nextItem } }));
+        speak(items[nextItem].scriptZh, 600, items[nextItem].id);
+      }),
+    [speak],
+  );
+
   const setVoiceOn = useCallback((on: boolean) => {
     if (!on) stopSpeaking();
     setState((s) => ({ ...s, voiceOn: on }));
@@ -320,9 +357,10 @@ export function DemoProvider({
       pressOk,
       sendMessage,
       listen,
+      start,
       setVoiceOn,
     };
-  }, [state, turnKnob, tuneInNews, pressOk, sendMessage, listen, setVoiceOn]);
+  }, [state, turnKnob, tuneInNews, pressOk, sendMessage, listen, start, setVoiceOn]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

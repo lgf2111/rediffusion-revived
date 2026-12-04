@@ -10,11 +10,13 @@
 import type { Dialect } from "@/lib/broadcast/types";
 
 type Listener = (playing: boolean) => void;
+type EndListener = () => void;
 
 let audioEl: HTMLAudioElement | null = null;
 let currentUrl: string | null = null; // object URL to revoke (live tts only)
 let currentKey: string | null = null;
 const listeners = new Set<Listener>();
+const endListeners = new Set<EndListener>();
 
 // Ids that have a committed static clip in public/audio/. Keep in sync with
 // scripts/pregenerate-audio.mjs.
@@ -34,6 +36,12 @@ function emit(playing: boolean) {
 export function onVoiceState(l: Listener): () => void {
   listeners.add(l);
   return () => listeners.delete(l);
+}
+/** Fires when a clip plays all the way to its end (not on pause/stop), so the
+ *  box can auto-advance to the next item and keep the station playing. */
+export function onEnded(l: EndListener): () => void {
+  endListeners.add(l);
+  return () => endListeners.delete(l);
 }
 export function isSpeaking(): boolean {
   if (audioEl && !audioEl.paused) return true;
@@ -78,6 +86,7 @@ function play(el: HTMLAudioElement, key: string) {
   el.onended = () => {
     emit(false);
     teardownAudio();
+    endListeners.forEach((l) => l());
   };
   el.onplay = () => emit(true);
   el.onpause = () => emit(isSpeaking());
@@ -132,7 +141,10 @@ function speakWebSpeech(text: string, dialect: Dialect): void {
   u.voice = voice;
   u.lang = voice.lang;
   u.rate = 0.9;
-  u.onend = () => emit(false);
+  u.onend = () => {
+    emit(false);
+    endListeners.forEach((l) => l());
+  };
   u.onerror = () => emit(false);
   s.speak(u);
   emit(true);
