@@ -48,8 +48,8 @@ Live Hokkien voice on-device (currently pre-generated), real push alerts for mis
 ---
 
 ## Required submission fields
-- **Public GitHub repo:** <add URL> (MIT license visible in About; `/.kiro` committed)
-- **Working app URL:** <add deploy URL> — demo mode needs no login
+- **Public GitHub repo:** https://github.com/lgf2111/rediffusion-revived (MIT license visible in About; `/.kiro` committed)
+- **Working app URL:** https://rediffusion-revived.vercel.app — demo mode, no login
 - **Demo video (<3 min, public YouTube):** <add URL> — script in docs/VIDEO_SCRIPT.md
 - **How Kiro was used:** see docs/KIRO_USAGE.md (paste the summary section)
 - **Blog post URL:** <add after publishing docs/BLOG_POST.md>

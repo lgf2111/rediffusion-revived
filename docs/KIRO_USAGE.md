@@ -240,3 +240,11 @@ Evidence lives in the commit history (one commit per completed task) and in the 
 **What:** User wants a hosted URL so judges use the app without building it, and the real-phone tap issue traced to serving a dev server. Chose **Vercel** over GitHub Pages / Cloudflare Pages because the app has server-side API routes (`/api/broadcast`, `/api/tts`, `/api/checkin`, `/api/pairing`) that need the `GEMINI_API_KEY` secret — static hosts can't run them. Kept Next.js (the framework was never the problem; Vercel runs it natively).
 
 **Done:** pushed the repo public to https://github.com/lgf2111/rediffusion-revived (verified no secrets tracked; `.env.local` gitignored). Verified a clean-from-scratch `npm run build` passes so the Vercel build can't fail. Deploy path: import the repo at vercel.com/new, set `GEMINI_API_KEY`, deploy → public URL. Decided against rewriting in another stack (would discard a working, tested app to solve a deploy problem deploy already solves).
+
+## 2026-12-04 17:22 SGT · Live deployment verified end-to-end
+
+**Feature:** device testing (WebKit/Safari engine) against the deployed site
+
+**What:** App is live at **https://rediffusion-revived.vercel.app** (repo https://github.com/lgf2111/rediffusion-revived). Smoke-tested production: all pages 200; `/api/broadcast` returns a live Cantonese broadcast (model `gemini-3.1-flash-lite`) — confirms `GEMINI_API_KEY` is set on Vercel; `/api/tts` returns a valid 24kHz WAV; `/api/checkin` works (waiting → ok).
+
+**The key result:** the user's "can't tap anything on mobile" bug is GONE on the production URL. Verified in Playwright **WebKit** (Safari's engine) with touch on the live site: tapping 中文 flipped the UI label EN→中文, the box I'm OK button taps, and the Grandchild tab reveals the family composer. This proves the earlier failure was the Next **dev server** being served to the phone, not the app — a production deploy fixes it. Recorded the live URL + repo in `docs/SUBMISSION.md`.
