@@ -541,3 +541,11 @@ Scripts follow `dialect-voice.md`: written Cantonese (係/唔/嘅/咗), warm sto
 **Verified:** `npx hyperframes check` → 0 errors, 0 warnings after the audio edits. Box sound signal confirmed (mean_volume −19.3 dB, not silence). Thumbnail reviewed: `video/renders/thumbnail-devpost.png`, 1800×1200, 884 KB (< 5 MB limit). Final delivery render (captions + box sound + fixed timing) kicked off in the background. Files: `video/index.html`, `video/assets/audio/box-wakeup.mp3`.
 
 **Devpost fields drafted:** name "Rediffusion Revived"; elevator pitch (167 chars) "Dialect-speaking seniors lost radio in 1979. Rediffusion Revived is an AI radio box that reads the day's news, plays family messages, and checks in on Ah Ma, all in her own dialect."
+
+## 2026-12-05 02:30 SGT · Preview MCP caught and verified a broken box icon
+
+**Feature:** preview/browser MCP (preview_open, preview_resize to portrait, preview_snapshot)
+
+**What it caught:** the person flagged the box's "rotate to landscape" portrait screen as looking bad. Confirmed in-browser: the old SVG drew the phone upright with a jagged, disconnected arrowhead path (d="M2.2 6.2 3.4 9.6 6.8 8.4") that read as a broken scribble, not a rotation hint. Replaced it with a tilted phone plus a clean arc-and-arrowhead rotation arrow, then resized the preview to 480x800 portrait (the screen only renders in portrait) and snapshotted to confirm it now reads clearly.
+
+**Verified:** `npx tsc --noEmit` clean; portrait snapshot reviewed (browser-screenshot-localhost-mx9a6cf2-2732b0cd.png). Commit 214985e. File: src/app/box/page.tsx. Note: the box is landscape-first, so this fallback only appears when the device is held portrait.
