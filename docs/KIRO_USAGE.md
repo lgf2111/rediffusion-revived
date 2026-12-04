@@ -467,3 +467,13 @@ Scripts follow `dialect-voice.md`: written Cantonese (係/唔/嘅/咗), warm sto
 **Decision:** stop hand-authoring glyph paths (wrong tool, slow, unreliable, and can't cover the dynamic Chinese headlines anyway). Pivot to a retro display font for the Latin wordmark + a vintage engraved text *treatment* (dark fill + bright lower bevel) that also ages the live content. `Nameplate.tsx` left unwired and uncommitted pending that pivot.
 
 **Evidence:** render previews `/tmp/fontsample/plate.png` (bad hanzi) and `/tmp/fontsample/plate2.png` (reversed S); draft `src/components/box/Nameplate.tsx` (not imported anywhere, box unchanged). No commit — broken artifact deliberately not committed.
+
+## 2026-12-04 23:41 SGT · Vintage box typography: slab serif + engraved brass (fileMatch steering)
+
+**Feature:** fileMatch steering (`senior-ux.md`, loads on `src/components/box/**`) + self-hosted legacy-safe fonts for the Chrome 55 box
+
+**What:** The box English was Oswald (modern condensed sans), which read "appy", not "1960s wireless set". After a failed hand-lettered SVG attempt (logged 23:00), switched the box display voice to a self-hosted warm slab serif (Zilla Slab, Latin) plus a serif-CJK stack (Noto Serif / Songti, graceful sans fallback), and added an engraved-brass text treatment (dark cut + bright lower bevel) to the nameplate. Reads like an old set while staying legible per senior-ux.md (text ≥ 32px kept, bilingual labels kept, high contrast).
+
+**Legacy-safe:** fonts self-hosted as static woff2 (4 files: Zilla Slab 500/600 × latin/latin-ext), same pattern as Oswald, because the real box phone is Chrome 55 (no variable fonts, no runtime Google Fonts). Chinese uses the device CJK stack; on the old Samsung it falls back to sans with no broken glyphs.
+
+**Verified:** rendered the box with Playwright at 2× and reviewed both states (start + playing) — `docs/screenshots/font-preview/box-zillaslab-start.png`, `box-zillaslab-playing.png`; user approved the look. `npx tsc --noEmit` clean; `npx vitest run` 27 passed (6 files). Files: `src/app/globals.css`, `src/components/box/box.css`, `public/fonts/zilla-slab-*.woff2`.
