@@ -622,3 +622,9 @@ Fixed four reviewer-reported defects in the demo video, each verified rather tha
 - **Narration line n5** rewritten to "It just plays, like the old radio. She only listens. No app, no menus." to state how it works for the listener; regenerated and Whisper-verified clean.
 
 Evidence: `npx hyperframes check` passes (0 errors); full-audio Whisper transcript clean; frames extracted at t=50/91/100s confirm the fixes. Render: `video/renders/final.mp4`. Commit `ad00499`.
+
+## 2026-12-05 (SGT) — Subtitle sync fix + real-phone bezel, verified with Whisper word timings
+
+- **Whisper word-level transcript** of the rendered 160s audio (`hyperframes transcribe`) gave the true spoken start of each narration line. Compared against each scene's caption timeline, this caught two faults: s1 showed an orphan Cantonese weather caption with no matching voiceover (the 0:08 mismatch the reviewer flagged), and s3/s4/s7/s8 split one spoken line into two caption halves where the second half fired 7-8s into the scene, long after the ~4s voice line finished (the "always late" feeling).
+- **Fix:** removed the orphan s1 caption; retimed the split captions to the measured word starts so the second half appears within 2-4s while the voice is still on it. Reshaped the s6 phone bezel from 640x860 (tablet-ish, 0.74) to 490x970 (true phone, ~0.49) matching the 880x1800 recording.
+- Evidence: `npx hyperframes check` 0 errors; frames at t=8s (s1 now shows "For sixty years..."), t=110.5s (s7 "tells them she's okay" on time), and s6 snapshot (phone-shaped). Render: `video/renders/final.mp4`.
