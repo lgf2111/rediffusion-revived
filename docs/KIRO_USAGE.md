@@ -168,3 +168,19 @@ Kiro surfaces used: **Kiro (agentic IDE harness)**. More will be added as they a
 - `npx tsc --noEmit` clean; `npm run build` passes (all routes prerender). No page errors in the console during the e2e run.
 
 **Didn't touch:** pipeline logic in `src/lib/broadcast/{llm,prompt,news}.ts`; `GEMINI_API_KEY` stays in `.env.local` (never printed/committed).
+
+---
+
+# SUMMARY — How Kiro was used (paste this into Devpost)
+
+**Rediffusion Revived was built end-to-end inside Kiro.** Here is how each feature was used, genuinely and with evidence in this repo's history.
+
+- **Spec-driven development vs vibe coding.** The visual mockup was vibe-coded (fast for finding the look). The MVP logic was then built from **specs** in `.kiro/specs/` (`broadcast-pipeline`, `check-in-alerts`, `family-pairing`) with EARS-style requirements. The honest takeaway: vibes for the look, specs for the sharp edges. Specs made the check-in and pairing logic correct where vibe code would have shipped boundary bugs.
+- **Property-based testing (fast-check).** Used exactly where edge cases hide: check-in status flips at the deadline boundary and alerts fire once per missed day; pairing codes are confusable-free and round-trip through messy human input; the dialect prompt always carries its length cap and both-script instruction. 16 tests, 12 of them property-based.
+- **Steering.** Always-on docs (product, tech, structure, win-plan) plus two that load only for matching files: `senior-ux.md` (box UI rules) and `dialect-voice.md` (how to write Cantonese/Hokkien, never invent advisory facts). Loading them conditionally kept every other turn lean.
+- **Agent hooks.** `block-secrets` (PreToolUse) blocks any write containing an API key — verified it rejects a fake key and allows `.env.local`; `typecheck-on-save`; `tests-after-task`; `senior-ux-review` on box components; a Stop hook that keeps `docs/KIRO_USAGE.md` current.
+- **Device testing.** Kiro drove `adb` against the real 2016 Samsung (Android 5.1.1, Chrome 55) in hour one, discovering it can't open modern HTTPS (missing ISRG Root X1) and lacks modern CSS/JS — which forced the legacy-safe box build before any time was wasted.
+- **The Impeccable design skill (on the strongest model).** Used to refine the box from "AI slop" to a period-authentic Rediffusion set: real display font, true material textures, composed palette, themed browser surfaces — all kept within Chrome-55-safe CSS and the senior-UX rules.
+- **Resilience as a habit.** Every external step degrades without crashing: Gemini model fallback chain → mock; live RSS → canned headlines; TTS → text-only.
+
+Evidence lives in the commit history (one commit per completed task) and in the dated entries above.
