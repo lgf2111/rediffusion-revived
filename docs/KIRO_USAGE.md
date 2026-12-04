@@ -290,3 +290,11 @@ Evidence lives in the commit history (one commit per completed task) and in the 
 **Senior-UX hook (PostFileSave on `src/components/box/**`):** still exactly two primary controls (knob + I'm OK), bilingual labels, ZH/EN ≥32px on dial/now-playing/Listen/OK, lamp + press feedback, reduced-motion-gated animations (including the new rotate-icon spin), no menus/text input — no new violations. Preserved the `ready`/`connecting` loading state and instant local-news Listen.
 
 **Verified (Playwright):** WebKit touch at 844×390 — knob, I'm OK and Listen visible and tappable; knob tap changes channel (新闻→讲古); Listen toggles 听⇄暂停; I'm OK confirms 已报平安. Portrait 390×844 — rotate hint visible (请打横睇), cabinet hidden. All PASS (`scripts/verify-landscape.mjs`). `tsc --noEmit` clean; prod build passes. Shots: `docs/screenshots/landscape-box-800x480.png`, `landscape-demo-1440x900.png`, `landscape-demo-844x390.png`, `landscape-demo-boxframe-844x390.png`, `landscape-box-portrait-390x844.png`.
+
+## 2026-12-04 18:05 SGT · Authentic landscape box + PWA (from user research)
+
+**Feature:** external research (user-supplied source) applied to the product; PWA
+
+**What:** User shared skymedia.com.sg's Rediffusion history; it confirms the real set was a horizontal wooden box with a single knob. Acted on it: (1) added a PWA manifest (`display: fullscreen`, `orientation: landscape`) + icons so an installed box app opens landscape; (2) relaid the box out as an authentic horizontal cabinet (grille across the upper cabinet, control deck below: knob · now-playing/Listen · red I'm OK) on Opus 5.5; (3) a portrait "请打横睇 Rotate to landscape" hint for browsers where orientation can't be forced.
+
+**Verified:** WebKit touch PASS (knob/OK/Listen tappable in landscape, Listen toggles 听⇄暂停, rotate hint shows in portrait); tsc clean; build passes. Commits `6c802a3` (box), PWA plumbing earlier. Screenshots `docs/screenshots/landscape-*.png`.
