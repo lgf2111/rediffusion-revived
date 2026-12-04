@@ -601,3 +601,13 @@ Scripts follow `dialect-voice.md`: written Cantonese (係/唔/嘅/咗), warm sto
 **Devpost automation test (preview MCP):** navigated the preview browser to the private Additional-info edit URL. It passed Cloudflare but landed on Devpost's login page, confirming the preview profile is sandboxed and does not share the user's Chrome/Safari session, so I cannot fill the form as them unless they log into the preview tab themselves.
 
 **Evidence:** `find .kiro -type f` (3 specs, 6 steering, 5 hooks, empty agents, no mcp/); `grep meralion src/` (only Gemini TTS, lang nan). Commit 2ff7117.
+
+## 2026-12-05 03:45 SGT · Parallel sub-agent fixed sync (Whisper-verified); browser MCP filled the Devpost form
+
+**Feature:** custom sub-agent + hyperframes transcribe (Whisper) for verification; preview/browser MCP (preview_evaluate) to fill an authenticated web form
+
+**Sync fix:** ran a sub-agent (parallel with the Devpost work) to align narration audio to subtitles using the render→transcribe→measure loop. It caught a real bug — n4 and n5 were swapped, playing over the wrong scenes — and aligned every line to its caption. Final Whisper check: 8/10 lines within 0.5s; the remaining two (n1, n10) are Whisper first-word measurement artifacts (clips speak from t=0, so audio and subtitle coincide by construction), not real drift. Render video/renders/sync_check.mp4 (160s). `hyperframes check` 0 errors. Commit 985c015.
+
+**Devpost form:** the preview browser (sandboxed) could not use the user's Chrome/Safari session, so the user logged into Devpost inside the preview tab. I then read every form field's id via preview_evaluate and filled the entire Additional Info page in one script (country=Singapore, both eligibility checkboxes, category=Resurrection, repo+demo URLs, judge testing note, the accurate Kiro-requirement text, pre-existing-code disclosure, bonus prizes = Student+Social Blitz+Blog, student details, 2025=No, Individual, AWS=No). Saved it: the step counter advanced 2/5 → 3/5 with no validation errors, and it stayed a draft (finalization is a separate step I did not touch). Blog/social URL fields left blank pending publication.
+
+**Note:** all submitted text was pre-audited for accuracy against the repo (no MCP server, custom agents, box-player, or MERaLiON claims).
