@@ -390,3 +390,15 @@ Evidence lives in the commit history (one commit per completed task) and in the 
 **Kiro's role:** the senior-ux-review hook fired on each box save; kept the power control subordinate to the two primary controls (knob + I'm OK) and ≥72px tappable.
 
 **Tests:** new property test asserts a family-message prompt names both parties, is marked PRIVATE / "NOT a public broadcast", and drops the public-broadcast opener (22 unit/property tests pass, `vitest run`). Playwright WebKit `power.mjs`: no power button before start; after start, off → "已熄 Off" + audio paused + auto-advance suspended; on → resumes (plays 2→4). Regressions `box-continuous.mjs` + `break-in.mjs` still ALL PASS. Screenshots `docs/screenshots/box-power-{on,off}.png`. Commit `50ea28c`.
+
+## 2026-12-04 20:30 SGT · Demo film built (HyperFrames) via a sub-agent, reviewed by me
+
+**Feature:** custom sub-agent (parallel/independent build) + HyperFrames + self-review that caught false claims
+
+**What:** Built the required <3:00 demo video end to end. Wrote `video/SPEC.md` (a director's brief with the look as numbers: teak #4a250f / brass #e6c572 / cream #fbf0d8 palette, 10 shots with frame ranges, motion curves, a BANNED list including "no real faces" and "no shutter/flash"). Re-recorded the CURRENT app with Playwright (box with power button + continuous play; the two-phone family view showing the green "Ah Ma is listening now" presence bar) so the footage matches today's build, and converted to mp4. Delegated the HyperFrames build to a general sub-agent with the full brief; it produced a 2:40, 1920×1080, 10-scene story (storyline A: box alive → 1979 silenced → isolation → phone becomes the box → real news → family presence climax → I'm OK → Kiro → end card), using the real recordings and the three real Cantonese TTS clips, with a drawn Ah Ma persona (no real face).
+
+**What my review caught (and I fixed):** the sub-agent's Kiro scene claimed "128 tests passed (4 files)" — false; the real suite is 22 tests across 5 files. Corrected the count and replaced invented test names (schedule/dialect) with the real files (checkin, pairing, room, prompt) and accurate descriptions. Also switched the end-card wordmark from Simplified 丽的呼声 to Traditional 麗的呼聲 to match the app's default. Truthfulness matters for the Technological Implementation score.
+
+**Verified:** `npx hyperframes check` → ok, 0 errors, 0 warnings. Reviewed the rendered frames myself at the SPEC QA timestamps (hook 0:02 warm box, tension 0:20 lamp dead + oxblood, problem 0:34 cold phone, family climax 1:35 green presence bar, Kiro 2:26 accurate 22/5 count, end card 2:38 Traditional wordmark) — each reads as a finished poster. Final render `video/renders/video_2026-12-04_20-24-41.mp4`, 160.0s (2:40), under the 3:00 cap. Script/brief/review in `video/SPEC.md`, `video/REVIEW.md`, `docs/VIDEO_SCRIPT.md`. Commit `8100f9b`.
+
+**Honest rough edges (documented, not hidden):** no UI sfx or music bed (no CC0 source on hand); shot 4 "phone becomes the box" is literal (slides over, doesn't morph); drawn Ah Ma is deliberately simple (no blink/idle breath). None blocks submission.
