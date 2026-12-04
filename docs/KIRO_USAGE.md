@@ -549,3 +549,13 @@ Scripts follow `dialect-voice.md`: written Cantonese (係/唔/嘅/咗), warm sto
 **What it caught:** the person flagged the box's "rotate to landscape" portrait screen as looking bad. Confirmed in-browser: the old SVG drew the phone upright with a jagged, disconnected arrowhead path (d="M2.2 6.2 3.4 9.6 6.8 8.4") that read as a broken scribble, not a rotation hint. Replaced it with a tilted phone plus a clean arc-and-arrowhead rotation arrow, then resized the preview to 480x800 portrait (the screen only renders in portrait) and snapshotted to confirm it now reads clearly.
 
 **Verified:** `npx tsc --noEmit` clean; portrait snapshot reviewed (browser-screenshot-localhost-mx9a6cf2-2732b0cd.png). Commit 214985e. File: src/app/box/page.tsx. Note: the box is landscape-first, so this fallback only appears when the device is held portrait.
+
+## 2026-12-05 02:55 SGT · Fixed video dead-air (missing music bed) and s1 caption sync
+
+**Feature:** media-use skill (HeyGen catalog via resolve) + HyperFrames render/check + a verified silence check
+
+**What it caught:** the person said the video had too much silence and that the opening "For sixty years..." narration showed a different subtitle. Two root causes found: (1) NARRATION.md promised a music bed "throughout" but none was ever in the timeline, so the gaps between the (now shorter) narration lines were pure silence; (2) in s1 the Cantonese weather caption showed 0-6.3s while the "For sixty years" voiceover played at t=2s, so audio and caption disagreed.
+
+**Fix:** resolved a warm nostalgic instrumental via `media-use resolve --type bgm` (.media/audio/bgm/bgm_001.wav, 82s), looped it to 160s and ducked to ~-30 dB mean into assets/audio/bed.mp3 on its own track; reordered s1 so the narrator caption leads at ~1.4s (synced to n1) and the weather demo follows.
+
+**Verified:** `npx hyperframes check` passed (0 errors). `ffmpeg silencedetect` on the final render found **no silence gap longer than 2s** anywhere, confirming the bed fills the dead air. Final render video/renders/video_2026-12-05_01-59-28.mp4 (37.6 MB, 160s, video+audio). Commits 7be4b22 (fix), repo pushed. Also surfaced the live URLs from docs/SUBMISSION.md: repo https://github.com/lgf2111/rediffusion-revived, app https://rediffusion-revived.vercel.app (both 200).
