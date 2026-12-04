@@ -232,3 +232,11 @@ Evidence lives in the commit history (one commit per completed task) and in the 
 **What:** User reported that on their real phone (Safari AND Brave) they could scroll but tap nothing — including the EN/中文 toggle — while the same build taps fine on the Mac. Reproduced across engines: launched Playwright **WebKit** (Safari's engine) with touch emulation and loaded the app over the **Tailscale IP** the phone uses. Found all JS chunks return 200 with no failed requests or page errors, and taps worked in-emulator — so the code is sound. The remaining difference from the phone was the **Next dev server's HMR websocket**, which can hang hydration on a remote host while localhost is unaffected.
 
 **What it saved:** avoided thrashing the UI code for a non-code problem. Fix: switched from `next dev` to a **production server** (`npm run build` + `next start -H 0.0.0.0`), which has no HMR. Verified over the Tailscale IP in WebKit: tapping 中文 changed the Tune-in label "▶ 收听新闻 Tune in to live news" → "▶ 收听新闻 收听实时新闻", proving hydration + handlers run. No app-code change this turn; this is an infra/serving fix. Awaiting the user's real-phone retry to confirm.
+
+## 2026-12-04 17:35 SGT · Hosting for judges (GitHub + Vercel)
+
+**Feature:** project packaging / deploy readiness (not a code change)
+
+**What:** User wants a hosted URL so judges use the app without building it, and the real-phone tap issue traced to serving a dev server. Chose **Vercel** over GitHub Pages / Cloudflare Pages because the app has server-side API routes (`/api/broadcast`, `/api/tts`, `/api/checkin`, `/api/pairing`) that need the `GEMINI_API_KEY` secret — static hosts can't run them. Kept Next.js (the framework was never the problem; Vercel runs it natively).
+
+**Done:** pushed the repo public to https://github.com/lgf2111/rediffusion-revived (verified no secrets tracked; `.env.local` gitignored). Verified a clean-from-scratch `npm run build` passes so the Vercel build can't fail. Deploy path: import the repo at vercel.com/new, set `GEMINI_API_KEY`, deploy → public URL. Decided against rewriting in another stack (would discard a working, tested app to solve a deploy problem deploy already solves).
