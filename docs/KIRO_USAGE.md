@@ -52,3 +52,11 @@ Kiro surfaces used: **Kiro (agentic IDE harness)**. More will be added as they a
 **Real-device proof:** served over USB (`adb reverse tcp:3000 tcp:3000`) and opened `http://localhost:3000/box` in **Chrome 55 on the Samsung Galaxy J1 (Android 5.1.1)**. The box renders correctly on the actual filming device — see `docs/screenshots/box-on-samsung-real.png`. This confirms the legacy-CSS approach forced by the earlier device test. (Interactive JS on the box is not expected to run in Chrome 55; the MVP will drive box state from the server, so the screen only needs to render HTML/CSS.)
 
 **Commit:** `49e2165` feat: vibe-coded mockup (box, family, side-by-side demo mode).
+
+## 2026-12-04 15:25 SGT · Device testing informed a hardware decision
+
+**Feature:** Kiro reading real-device facts via `adb` (continued)
+
+**What:** User asked to flash the box phone to "the latest Android." Kiro used the specs it had already read from the device (SM-J111F, Android 5.1.1, 1 GB RAM / ~45 MB free, 32-bit armeabi-v7a) to assess feasibility instead of guessing: no official update exists; the only unofficial ROM for this model reaches Android 7.1 (LineageOS 14.1, hobbyist build) and newer LineageOS needs 3–4 GB RAM; flashing risks bricking the one device the demo and video depend on.
+
+**What it saved:** steered away from a high-risk, ~2–3 hour flash with ~14 h left on the clock. Grounded the recommendation in measured facts, and reused the earlier real-device render proof (`docs/screenshots/box-on-samsung-real.png`) to show the phone already works as the filming prop unmodified. No code change this turn.
