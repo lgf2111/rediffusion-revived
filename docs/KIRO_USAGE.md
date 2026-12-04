@@ -344,3 +344,13 @@ Evidence lives in the commit history (one commit per completed task) and in the 
 **What:** User questioned the two-character abbreviation on the icon. Confirmed 丽的 is the accepted colloquial short name (呼声 alone is not), so it wasn't wrong — but removed the ambiguity by fitting the full brand **麗的呼聲** (Traditional, matching the new site default) on the icon apron, shrinking the dial window to make room. Regenerated 192/512/apple-touch-icon.
 
 **Verified:** `public/icon-512.png` shows all four characters legibly with the dial + knob intact. Commit `129d7c2`.
+
+## 2026-12-04 19:05 SGT · Family messages signal instead of interrupting
+
+**Feature:** responding to user design decision; senior-ux-review hook on the box
+
+**What:** Original flow only played a family message if Ah Ma manually tuned to Family — she'd never hear it. First tried an auto break-in (interrupt + return). User decided interruption is wrong for an elderly listener and specified a signal-and-queue model: a new message raises a **periodic signal** (chime every 20s + pulsing amber Family tick + grille prompt "叮咚 家人有新留言 · 转去「家人」") while she keeps hearing her current channel; she tunes to Family **when she wants**, it plays, and that **clears the queue** (signal stops). A manual knob turn is respected throughout — no forced switch.
+
+**Kiro's role:** the senior-ux-review PostFileSave hook fired on each box edit; the "no interruption / she stays in control / two controls only" shape of the final design is exactly what that rule pushes toward (the signal is a passive cue, not a third control).
+
+**Verified (Playwright WebKit, 1280×900 so box + family both visible):** `break-in.mjs` — sending a message does NOT switch channel or auto-play; Family tick pulses and grille shows the prompt while she's on News; turning the knob to Family plays the message (plays 2 → 6) and clears the signal (`.rb-tick--alert` count 0). tsc clean, build passes. Screenshot `docs/screenshots/box-new-message-signal.png`. Commit `59180ce`.
