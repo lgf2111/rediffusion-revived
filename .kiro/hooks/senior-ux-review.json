@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Senior UX review on box component save",
+      "trigger": "PostFileSave",
+      "description": "Checks every saved box component against the senior UX steering rules.",
+      "matcher": "src/components/box/.*\\.tsx$",
+      "action": {
+        "type": "agent",
+        "prompt": "A Rediffusion box component was just saved. Review it against .kiro/steering/senior-ux.md: no menus or text input, at most two controls (knob and I'm OK button), tap targets >= 72px (main button >= 160px), text >= 32px with bilingual labels, sound + visual feedback, no dead ends, prefers-reduced-motion respected. Fix any violations, and if you fixed something notable, log it in docs/KIRO_USAGE.md under the hook's name."
+      }
+    }
+  ]
+}

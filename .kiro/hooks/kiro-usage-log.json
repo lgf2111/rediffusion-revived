@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Keep the Kiro usage log current",
+      "trigger": "Stop",
+      "description": "Makes Kiro append to docs/KIRO_USAGE.md after meaningful work so the hackathon write-up is captured as we go.",
+      "action": {
+        "type": "agent",
+        "prompt": "Before ending this turn: if this turn used a Kiro feature in a meaningful way (spec, steering, hook firing or catching something, MCP, custom agent, property-based test, device testing, powers, Crew), append a dated SGT entry to docs/KIRO_USAGE.md with the feature, what it did, what it caught or saved, and evidence (file paths, commit hash, test output). Skip if nothing new happened. Also commit completed work if it is uncommitted."
+      }
+    }
+  ]
+}

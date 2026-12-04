@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run tests after spec task",
+      "trigger": "PostTaskExec",
+      "description": "Runs the Vitest suite, including fast-check property tests, after each completed spec task.",
+      "action": {
+        "type": "command",
+        "command": "[ -f package.json ] && npx --no-install vitest run --reporter=dot 2>&1 | tail -30 || true",
+        "timeout": 180
+      }
+    }
+  ]
+}

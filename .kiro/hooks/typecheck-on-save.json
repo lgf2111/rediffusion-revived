@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Typecheck on save",
+      "trigger": "PostFileSave",
+      "description": "Runs the TypeScript compiler after saving a .ts/.tsx file so type errors surface immediately.",
+      "matcher": "\\.(ts|tsx)$",
+      "action": {
+        "type": "command",
+        "command": "[ -f tsconfig.json ] && npx --no-install tsc --noEmit --pretty false 2>&1 | head -40 || true",
+        "timeout": 90
+      }
+    }
+  ]
+}
