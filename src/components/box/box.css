@@ -1,0 +1,424 @@
+/*
+ * Rediffusion box. Plain CSS on purpose: the real box phone runs Chrome 55.
+ * Allowed: flexbox (margins, no gap), hex/rgba, px/%/vh, border-radius,
+ * box-shadow, linear/radial/repeating gradients, transforms, simple keyframes.
+ * Not allowed: grid, gap, aspect-ratio, clamp(), inset, :is/:where, @layer,
+ * oklch, nesting, conic gradients.
+ *
+ * Sized for the phone's CSS viewport: 480x800 physical px at DPR 1.5
+ * = 320x533 CSS px (about 320x453 under the browser toolbar).
+ */
+
+.rb-page {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #1a0f08;
+  display: -webkit-box;
+  display: flex;
+  -webkit-box-pack: center;
+  justify-content: center;
+}
+
+.rb-box {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  height: 100vh;
+  min-height: 440px;
+  overflow: hidden;
+  padding: 10px 12px 12px 12px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  display: flex;
+  flex-direction: column;
+  font-family: "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Droid Sans Fallback", sans-serif;
+  color: #fff4dc;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  /* Wood grain: fine streaks over a warm teak base. */
+  background-color: #6b3a1c;
+  background-image:
+    repeating-linear-gradient(93deg, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 7px, rgba(40, 18, 6, 0.18) 8px, rgba(0, 0, 0, 0) 11px),
+    repeating-linear-gradient(88deg, rgba(255, 210, 150, 0.06) 0px, rgba(255, 210, 150, 0) 23px, rgba(255, 210, 150, 0.08) 31px),
+    linear-gradient(180deg, #7a4423 0%, #5e3118 55%, #4a250f 100%);
+  box-shadow: inset 0 0 0 3px #3a1d0b, inset 0 0 40px rgba(0, 0, 0, 0.55);
+  border-radius: 14px;
+}
+
+.rb-box--framed {
+  height: 100%;
+  min-height: 0;
+  max-width: none;
+  border-radius: 0;
+}
+
+/* Brass name plate (decorative brand, not an instruction). */
+.rb-plate {
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  display: -webkit-box;
+  display: flex;
+  -webkit-box-pack: center;
+  justify-content: center;
+  -webkit-box-align: center;
+  align-items: center;
+  height: 36px;
+  margin: 0 14px 8px 14px;
+  white-space: nowrap;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #f3d891 0%, #c9a14a 45%, #9c7425 100%);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  color: #3a2408;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.6);
+}
+
+.rb-plate-text {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: bold;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+.rb-plate-zh {
+  margin-left: 8px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+/* Woven cloth speaker grille. */
+.rb-grille {
+  -webkit-box-flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  border: 3px solid #3a1d0b;
+  background-color: #8c6a45;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(60, 35, 15, 0.35) 0px, rgba(60, 35, 15, 0.35) 1px, rgba(0, 0, 0, 0) 1px, rgba(0, 0, 0, 0) 4px),
+    repeating-linear-gradient(90deg, rgba(255, 230, 190, 0.18) 0px, rgba(255, 230, 190, 0.18) 1px, rgba(0, 0, 0, 0) 1px, rgba(0, 0, 0, 0) 4px),
+    radial-gradient(ellipse at 50% 40%, #a7835a 0%, #7d5b38 70%, #5e4127 100%);
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.55);
+  display: -webkit-box;
+  display: flex;
+  -webkit-box-pack: center;
+  justify-content: center;
+  -webkit-box-align: center;
+  align-items: center;
+}
+
+.rb-grille-inner {
+  display: -webkit-box;
+  display: flex;
+  -webkit-box-align: center;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 30px;
+  background: rgba(30, 14, 4, 0.72);
+}
+
+.rb-lamp {
+  display: block;
+  width: 26px;
+  height: 26px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff3b0 0%, #ffb400 45%, #c25a00 100%);
+  box-shadow: 0 0 12px 4px rgba(255, 170, 40, 0.75);
+  -webkit-animation: rb-lamp 2.4s ease-in-out infinite;
+  animation: rb-lamp 2.4s ease-in-out infinite;
+}
+
+.rb-lamp--chime {
+  background: radial-gradient(circle at 40% 35%, #ffffff 0%, #ffd36b 40%, #e07800 100%);
+  box-shadow: 0 0 22px 10px rgba(255, 200, 80, 0.9);
+}
+
+@-webkit-keyframes rb-lamp {
+  0% { box-shadow: 0 0 10px 3px rgba(255, 170, 40, 0.6); }
+  50% { box-shadow: 0 0 18px 7px rgba(255, 170, 40, 0.9); }
+  100% { box-shadow: 0 0 10px 3px rgba(255, 170, 40, 0.6); }
+}
+@keyframes rb-lamp {
+  0% { box-shadow: 0 0 10px 3px rgba(255, 170, 40, 0.6); }
+  50% { box-shadow: 0 0 18px 7px rgba(255, 170, 40, 0.9); }
+  100% { box-shadow: 0 0 10px 3px rgba(255, 170, 40, 0.6); }
+}
+
+.rb-onair {
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: bold;
+  color: #ffe7b0;
+  white-space: nowrap;
+}
+
+/* While the OK confirmation is showing, the grille goes quiet so the
+   two-line confirmation never squeezes the controls off a small screen. */
+.rb-box--ok .rb-grille-inner {
+  display: none;
+}
+
+/* Dial window: shows the current channel in big type. */
+.rb-dial {
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  margin-bottom: 8px;
+  padding: 4px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #d9b35c 0%, #8f6a22 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.rb-dial-glass {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  display: flex;
+  flex-direction: column;
+  -webkit-box-align: center;
+  align-items: center;
+  padding: 4px 8px 6px 8px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #fff6dc 0%, #f1dfae 100%);
+  box-shadow: inset 0 2px 6px rgba(80, 50, 10, 0.45);
+  color: #2a1606;
+}
+
+.rb-dial-label {
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.rb-dial-ticks {
+  display: -webkit-box;
+  display: flex;
+  margin-top: 2px;
+}
+
+.rb-tick {
+  display: block;
+  width: 34px;
+  height: 6px;
+  margin: 0 5px;
+  border-radius: 3px;
+  background: #c9b07a;
+}
+
+.rb-tick--on {
+  background: #c0392b;
+  box-shadow: 0 0 6px rgba(192, 57, 43, 0.8);
+}
+
+/* Now playing. */
+.rb-now {
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  display: flex;
+  flex-direction: column;
+  -webkit-box-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  justify-content: center;
+  min-height: 84px;
+  margin-bottom: 8px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  background: rgba(20, 9, 2, 0.6);
+  text-align: center;
+}
+
+.rb-now-zh,
+.rb-now-en {
+  display: block;
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: bold;
+}
+
+.rb-now-zh {
+  color: #fff4dc;
+}
+
+.rb-now-en {
+  color: #ffd98a;
+}
+
+.rb-now--ok {
+  background: rgba(20, 70, 30, 0.85);
+  box-shadow: 0 0 16px rgba(90, 220, 120, 0.6);
+}
+
+.rb-now--ok .rb-now-en {
+  font-size: 32px;
+  color: #d6ffd9;
+}
+
+/* Controls row: knob + big button. */
+.rb-controls {
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  display: -webkit-box;
+  display: flex;
+  -webkit-box-align: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.rb-knob-wrap {
+  display: -webkit-box;
+  display: flex;
+  -webkit-box-pack: center;
+  justify-content: center;
+  width: 116px;
+}
+
+.rb-knob {
+  display: block;
+  width: 108px;
+  height: 108px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  touch-action: none;
+  background: radial-gradient(circle at 50% 50%, #3a1d0b 0%, #2a1406 70%, #1a0c03 100%);
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.6), inset 0 0 0 4px #2a1406;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+
+.rb-knob-face {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 92px;
+  height: 92px;
+  margin: 8px;
+  border-radius: 50%;
+  border: 5px dotted #7a5a1c;
+  background: radial-gradient(circle at 35% 30%, #fff0b8 0%, #e0b85a 30%, #a87b26 70%, #6e4c12 100%);
+  box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.4), 0 2px 3px rgba(0, 0, 0, 0.5);
+  -webkit-transition: -webkit-transform 0.25s ease-out;
+  transition: transform 0.25s ease-out;
+}
+
+.rb-knob-pointer {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 8px;
+  height: 28px;
+  margin-left: -4px;
+  border-radius: 4px;
+  background: #3a1d0b;
+  box-shadow: 0 1px 0 rgba(255, 240, 200, 0.6);
+}
+
+.rb-knob:focus,
+.rb-ok:focus {
+  outline: none;
+}
+
+.rb-knob:focus-visible,
+.rb-ok:focus-visible {
+  outline: 4px solid #ffe7b0;
+  outline-offset: 3px;
+}
+
+.rb-ok {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  display: flex;
+  flex-direction: column;
+  -webkit-box-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  justify-content: center;
+  width: 164px;
+  height: 164px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  border: 6px solid #f3d891;
+  cursor: pointer;
+  color: #ffffff;
+  font-family: inherit;
+  background: radial-gradient(circle at 40% 30%, #ff8a6b 0%, #d8352a 50%, #9c1c14 100%);
+  box-shadow: 0 8px 14px rgba(0, 0, 0, 0.6), inset 0 -6px 12px rgba(0, 0, 0, 0.35);
+  -webkit-transition: -webkit-transform 0.1s, box-shadow 0.3s;
+  transition: transform 0.1s, box-shadow 0.3s;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+
+.rb-ok:active {
+  -webkit-transform: scale(0.96);
+  transform: scale(0.96);
+}
+
+.rb-ok-zh {
+  display: block;
+  font-size: 38px;
+  line-height: 1.1;
+  font-weight: bold;
+  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.4);
+}
+
+.rb-ok-en {
+  display: block;
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: bold;
+  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.4);
+}
+
+.rb-ok--done {
+  border-color: #b9f5c0;
+}
+
+.rb-ok--lit {
+  background: radial-gradient(circle at 40% 30%, #a8ffb5 0%, #2fae4a 50%, #16692a 100%);
+  box-shadow: 0 0 30px 10px rgba(120, 255, 150, 0.7), 0 8px 14px rgba(0, 0, 0, 0.6);
+}
+
+/* Bigger screens showing the box full-page (tablets, 480-wide CSS viewports). */
+@media (min-width: 440px) and (min-height: 700px) {
+  .rb-page .rb-box { padding: 16px 18px 18px 18px; }
+  .rb-page .rb-plate { height: 48px; }
+  .rb-page .rb-plate-text { font-size: 22px; }
+  .rb-page .rb-plate-zh { font-size: 24px; }
+  .rb-page .rb-onair { font-size: 36px; }
+  .rb-page .rb-dial-label { font-size: 44px; }
+  .rb-page .rb-now { min-height: 120px; }
+  .rb-page .rb-now-zh { font-size: 40px; }
+  .rb-page .rb-now-en { font-size: 36px; }
+  .rb-page .rb-knob { width: 140px; height: 140px; }
+  .rb-page .rb-knob-face { width: 120px; height: 120px; margin: 10px; }
+  .rb-page .rb-knob-wrap { width: 150px; }
+  .rb-page .rb-ok { width: 210px; height: 210px; }
+  .rb-page .rb-ok-zh { font-size: 48px; }
+  .rb-page .rb-ok-en { font-size: 38px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-lamp { -webkit-animation: none; animation: none; }
+  .rb-knob-face, .rb-ok { -webkit-transition: none; transition: none; }
+}
+
+/* Chrome 55 ignores Tailwind's @layer preflight, so reset the body here. */
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
