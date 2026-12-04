@@ -6,7 +6,7 @@ import { useDemo } from "@/components/demo/DemoStore";
 
 /** Box on the left, family phone on the right, one shared state. */
 export function DemoStage() {
-  const { nowPlaying, voiceOn, setVoiceOn, okFeedback } = useDemo();
+  const { nowPlaying, voiceOn, setVoiceOn, okFeedback, connecting, tuneInNews } = useDemo();
 
   return (
     <div className="flex flex-col items-center gap-10 lg:flex-row lg:items-start lg:justify-center">
@@ -27,11 +27,31 @@ export function DemoStage() {
         </div>
         <div className="mt-4 w-[340px] rounded-xl bg-black/40 p-3 text-sm ring-1 ring-amber-200/10" aria-live="polite">
           <p className="text-[11px] uppercase tracking-wider text-brass-300">What Ah Ma hears 佢听到嘅</p>
-          <p className="mt-1 text-amber-50">{okFeedback ? "收到！我同屋企人讲咗，你今日好好。" : nowPlaying.scriptZh}</p>
-          <p className="mt-1 text-amber-100/60">
-            {okFeedback ? "Got it! I've told the family you're fine today." : nowPlaying.scriptEn}
-          </p>
-          <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs text-amber-100/70">
+          {connecting ? (
+            <p className="mt-1 flex items-center gap-2 text-amber-50">
+              <span
+                className="motion-safe-anim inline-block h-2.5 w-2.5 rounded-full bg-lamp"
+                style={{ animation: "lamp-glow 1.1s ease-in-out infinite" }}
+              />
+              连接中…正在为阿嫲准备今日新闻 Connecting — fetching today&apos;s news in Cantonese…
+            </p>
+          ) : (
+            <>
+              <p className="mt-1 text-amber-50">{okFeedback ? "收到！我同屋企人讲咗，你今日好好。" : nowPlaying.scriptZh}</p>
+              <p className="mt-1 text-amber-100/60">
+                {okFeedback ? "Got it! I've told the family you're fine today." : nowPlaying.scriptEn}
+              </p>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={tuneInNews}
+            disabled={connecting}
+            className="mt-3 inline-flex items-center gap-2 rounded-full bg-brass-500/20 px-4 py-2 text-sm font-medium text-brass-200 ring-1 ring-brass-400/40 transition hover:bg-brass-500/30 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {connecting ? "连接中… Connecting…" : "▶ 收听新闻 Tune in to live news"}
+          </button>
+          <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs text-amber-100/70">
             <input type="checkbox" checked={voiceOn} onChange={(e) => setVoiceOn(e.target.checked)} />
             Speak in Cantonese (uses your browser&apos;s zh-HK voice if it has one)
           </label>

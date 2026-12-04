@@ -145,3 +145,26 @@ Kiro surfaces used: **Kiro (agentic IDE harness)**. More will be added as they a
 - Store + routes: in-memory `store.ts`, `POST/GET /api/pairing`, `POST/GET /api/checkin`.
 
 **Why PBT here:** these are the correctness-critical, edge-case-heavy bits (date/day boundaries, idempotent alerts, messy human code input) where example tests miss cases. 16 tests pass (12 property). Verified live: pairing returns e.g. `9UJ J4Z`; check-in reads `missed` before the deadline press, `ok` after.
+
+## 2026-12-04 16:25 SGT · Wire demo/box/family to the LIVE backend + zh-HK voice
+
+**Features:** Steering as hard constraints (senior-ux.md fileMatch + tech.md Chrome-55 guardrail), the box-component PostFileSave senior-UX hook, agent-driven end-to-end verification (Playwright + impeccable shots).
+
+**What:** Replaced the mockup's local-only `DemoStore` mock data with real backend calls so a judge opening `/` sees dialect broadcasts generated live:
+- **News:** a "▶ 收听新闻 Tune in to live news" button + the knob path call `POST /api/broadcast {kind:'news',dialect:'cantonese'}`; the lamp pulses + "连接中 Connecting…" shows on the box while Gemini responds, then the returned `scriptChinese` plays in the box now-playing and the family "on air" header. On error it falls back to the mock headline so the demo never stalls.
+- **Family message:** the composer sends only the typed English; `POST /api/broadcast {kind:'message',...}` returns the dialect rewrite, which is pushed to the box (Family channel, chime lamp, `scriptChinese` spoken via Web Speech `zh-HK`). The family panel shows the English typed **and** the live dialect result, with the newest row highlighted "Playing on the box".
+- **I'm OK:** `POST /api/checkin {pairingId:'demo'}`; the green card reflects the returned time. On load, `GET /api/checkin?pairingId=demo` seeds the real initial status.
+- **Voice:** new `src/lib/broadcast/tts.ts` (`speakScript`/`canSpeak`/`stopSpeaking`) picks a `zh-HK`/Cantonese voice when present, no-ops gracefully otherwise, and only runs from a user gesture. Wired a "▶ 听 Listen" affordance on the box now-playing.
+
+**What the senior-UX hook caught / the decision it forced:** the PostFileSave hook on `src/components/box/**` re-checked the hard rules after each box save. The "▶ 听 Listen" pill is technically a **third** interactive control, which tensions with the "at most two controls" rule. I kept it deliberately because (a) the task requires a Listen affordance for judges to hear the dialect, and (b) it is a pure playback control — it only ever speaks, never changes state or navigates, so a wrong tap is harmless and auto-returns to the playing state (the rule's real intent). To honor the rest of the rule I made it ≥150×56px (> 72px tap target), 32px bilingual text ("听 Listen" + a 中文 aria-label), high-contrast brass, Chrome-55-safe CSS (flexbox, no grid/gap/clamp/inset), and `prefers-reduced-motion` disables its transition. The two **primary** controls (knob + I'm OK) keep their visual hierarchy. On the real kiosk the box auto-plays, so Listen is a demo aid, not a new burden on the listener.
+
+**Verified (looked at renders + drove it):**
+- `impeccable shot` at 1440×900 and 390×844 for `/`, and 480×800 for `/box`; finals saved to `docs/screenshots/wired-demo-1440.png`, `wired-demo-390.png`, `wired-box-480x800.png`. Visual quality (Oswald, teak, brass, grille) preserved.
+- Playwright end-to-end against the live backend — all PASS:
+  - `load /` — box + family composer render.
+  - `tune in news` — box now-playing changed to **live non-mock** Cantonese (e.g. `丽的呼声：书香岁月`).
+  - `send family message` — family panel showed a **live** dialect rewrite distinct from the seed (e.g. `各位街坊，阿嫲，你好吗？呢个礼拜日，我就返嚟探你啦…叉烧包…`).
+  - `I'm OK check-in` — green card with a real time (e.g. `Ah Ma pressed I'm OK at 4:24pm`).
+- `npx tsc --noEmit` clean; `npm run build` passes (all routes prerender). No page errors in the console during the e2e run.
+
+**Didn't touch:** pipeline logic in `src/lib/broadcast/{llm,prompt,news}.ts`; `GEMINI_API_KEY` stays in `.env.local` (never printed/committed).

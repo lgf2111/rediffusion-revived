@@ -70,19 +70,16 @@ const CHANNEL_ICON: Record<string, (p: IconProps) => React.ReactElement> = {
 };
 
 export function FamilyApp() {
-  const { checkedInAt, channel, nowPlaying, sendMessage, messages } = useDemo();
+  const { checkedInAt, channel, nowPlaying, sendMessage, sending, messages } = useDemo();
   const [text, setText] = useState("");
-  const [sentFlash, setSentFlash] = useState(false);
   const preview = mockDialectPreview(text);
-  const currentChannel = CHANNELS.find((c) => c.id === channel)!;
   const NowIcon = CHANNEL_ICON[channel];
 
   function send() {
-    if (!preview) return;
-    sendMessage(text.trim(), preview);
+    const english = text.trim();
+    if (!english) return;
+    sendMessage(english);
     setText("");
-    setSentFlash(true);
-    setTimeout(() => setSentFlash(false), 2500);
   }
 
   return (
@@ -163,7 +160,7 @@ export function FamilyApp() {
           {preview && (
             <div className="mt-4 rounded-xl bg-teak-900 p-3 text-amber-50">
               <p className="text-[11px] font-medium uppercase tracking-wider text-brass-300">
-                Preview · Cantonese 广东话 (mock)
+                Preview · {LISTENER.dialect} (the box speaks the AI version)
               </p>
               <p className="mt-1.5 text-lg leading-snug">{preview}</p>
             </div>
@@ -171,11 +168,11 @@ export function FamilyApp() {
           <button
             type="button"
             onClick={send}
-            disabled={!preview}
+            disabled={!text.trim() || sending}
             className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-red-700 py-3 font-semibold text-white shadow-sm transition hover:bg-red-800 disabled:cursor-not-allowed disabled:bg-amber-100 disabled:text-amber-800/70"
           >
             <IconSend className="h-5 w-5" />
-            {sentFlash ? "Sent! Playing on the box…" : "Send to " + LISTENER.nameEn + "'s radio"}
+            {sending ? "Rewriting in " + LISTENER.dialect + "…" : "Send to " + LISTENER.nameEn + "'s radio"}
           </button>
         </section>
 
@@ -186,13 +183,26 @@ export function FamilyApp() {
             On the Family channel 家人
           </h2>
           <ul className="mt-3 divide-y divide-stone-100">
-            {messages.slice(0, 3).map((m) => (
-              <li key={m.id} className="py-2.5 first:pt-0 last:pb-0">
+            {messages.slice(0, 3).map((m, i) => (
+              <li
+                key={m.id}
+                className={
+                  "py-2.5 first:pt-0 last:pb-0" +
+                  (i === 0 ? " -mx-1 rounded-xl bg-amber-50/70 px-2 py-3 ring-1 ring-amber-200" : "")
+                }
+              >
                 <p className="text-sm">
                   <span className="font-semibold text-stone-800">{m.from}:</span>{" "}
                   <span className="text-stone-700">{m.scriptEn}</span>
                 </p>
-                <p className="mt-0.5 text-sm text-amber-800/80">{m.scriptZh}</p>
+                <p className={"mt-0.5 " + (i === 0 ? "text-base font-medium leading-snug text-amber-900" : "text-sm text-amber-800/80")}>
+                  {m.scriptZh}
+                </p>
+                {i === 0 && (
+                  <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-amber-700">
+                    Playing on the box · {LISTENER.dialect}
+                  </p>
+                )}
               </li>
             ))}
           </ul>

@@ -372,6 +372,56 @@
   color: #f0c878;
 }
 
+/* Listen affordance: replay the current script in dialect. A playback control,
+   not a menu or setting — it only ever speaks, never changes state, so a wrong
+   tap is harmless (senior-ux.md). Brass pill, big bilingual label. */
+.rb-listen {
+  display: -webkit-box;
+  display: flex;
+  -webkit-box-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  justify-content: center;
+  min-width: 150px;
+  min-height: 56px;
+  margin-top: 10px;
+  padding: 6px 22px;
+  border: 3px solid #e6c572;
+  border-radius: 30px;
+  cursor: pointer;
+  font-family: "Oswald", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.5px;
+  color: #2a1606;
+  background-image: linear-gradient(177deg, #fbe9b4 0%, #e6c572 36%, #b98a34 100%);
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.5),
+    0 1px 0 rgba(255, 250, 224, 0.7);
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  -webkit-transition: -webkit-transform 0.1s;
+  transition: transform 0.1s;
+}
+
+.rb-listen:active {
+  -webkit-transform: scale(0.96);
+  transform: scale(0.96);
+}
+
+.rb-listen:focus {
+  outline: none;
+}
+
+.rb-listen:focus-visible {
+  outline: 4px solid #ffe7b0;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-listen { -webkit-transition: none; transition: none; }
+}
+
 .rb-now--ok {
   background-image: linear-gradient(180deg, rgba(23, 74, 36, 0.9) 0%, rgba(15, 54, 26, 0.92) 100%);
   box-shadow:

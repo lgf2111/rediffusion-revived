@@ -1,7 +1,14 @@
 "use client";
 
-// Shared in-tab state for the mockup: the box and the family phone read and
-// write the same store, so demo mode works without pairing two devices.
+// Shared in-tab state for demo mode: the box and the family phone read and
+// write the same store, so a judge can try everything side by side without
+// pairing two devices.
+//
+// This store runs on the LIVE backend. Tuning to News and sending a family
+// message both call POST /api/broadcast, which rewrites a real SG headline (or
+// the typed English) into dialect with Gemini. The I'm OK button calls
+// /api/checkin. Every call falls back to the local mock data on error, so the
+// demo never looks broken in front of judges.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -11,42 +18,82 @@ import {
   OK_CONFIRMATION_ZH,
   STORIES,
   SENDER,
+  mockDialectPreview,
   type Broadcast,
   type ChannelId,
 } from "@/lib/mock/data";
-import { playChime, playClick, playOk, playTuneIn, speakCantonese, stopSpeaking } from "@/lib/audio/sfx";
+import { playChime, playClick, playOk, playTuneIn } from "@/lib/audio/sfx";
+import { speakScript, stopSpeaking } from "@/lib/broadcast/tts";
+
+const DEMO_PAIRING_ID = "demo";
+const DEMO_DIALECT = "cantonese" as const;
+
+/** Shape returned by POST /api/broadcast. */
+interface ApiBroadcast {
+  id: string;
+  channel: ChannelId;
+  title: string;
+  scriptChinese: string;
+  scriptEnglish: string;
+  model?: string;
+}
+
+/** Adapt a live API broadcast to the local box/family render shape. */
+function fromApi(b: ApiBroadcast, englishOverride?: string): Broadcast {
+  // The API title is "丽的呼声 - <topic>"; the box has room for the topic only.
+  const topicZh = b.title.includes(" - ") ? b.title.split(" - ").slice(1).join(" - ") : b.title;
+  return {
+    id: b.id,
+    channel: b.channel,
+    titleZh: topicZh || (b.channel === "family" ? SENDER.nameZh + "留言" : "新闻"),
+    titleEn: b.channel === "family" ? "From " + SENDER.nameEn : "Live news",
+    scriptZh: b.scriptChinese,
+    scriptEn: englishOverride ?? b.scriptEnglish,
+    from: b.channel === "family" ? SENDER.nameEn : undefined,
+  };
+}
 
 export interface DemoState {
   channelIndex: number;
   /** Item index within each channel. */
   itemIndex: Record<ChannelId, number>;
   messages: Broadcast[];
+  /** Live news item, once tuned in (overrides the mock NEWS[0]). */
+  liveNews: Broadcast | null;
   checkedInAt: string | null;
   /** Feedback banners on the box (auto-clear). */
   okFeedback: boolean;
   incoming: boolean;
   voiceOn: boolean;
+  /** Waiting on the live news broadcast (lamp pulse + "Connecting…"). */
+  connecting: boolean;
+  /** Waiting on the live family-message rewrite. */
+  sending: boolean;
+  /** Last dialect result we can replay with the Listen button. */
+  lastSpoken: { scriptZh: string } | null;
 }
 
 interface DemoApi extends DemoState {
   channel: ChannelId;
   nowPlaying: Broadcast;
   turnKnob: (dir?: 1 | -1) => void;
+  tuneInNews: () => void;
   pressOk: () => void;
-  sendMessage: (english: string, dialect: string) => void;
+  sendMessage: (english: string) => void;
+  listen: () => void;
   setVoiceOn: (on: boolean) => void;
-  resetCheckIn: () => void;
 }
 
 const Ctx = createContext<DemoApi | null>(null);
 
-function itemsFor(channel: ChannelId, messages: Broadcast[]): Broadcast[] {
-  if (channel === "news") return NEWS;
+function itemsFor(channel: ChannelId, state: DemoState): Broadcast[] {
+  if (channel === "news") return state.liveNews ? [state.liveNews, ...NEWS] : NEWS;
   if (channel === "stories") return STORIES;
-  return messages;
+  return state.messages;
 }
 
-function formatTime(d: Date): string {
+function formatTime(iso: string | Date): string {
+  const d = typeof iso === "string" ? new Date(iso) : iso;
   let h = d.getHours();
   const m = d.getMinutes();
   const ampm = h >= 12 ? "pm" : "am";
@@ -65,10 +112,14 @@ export function DemoProvider({
     channelIndex: 0,
     itemIndex: { news: 0, stories: 0, family: 0 },
     messages: FAMILY_MESSAGES,
+    liveNews: null,
     checkedInAt: initialCheckedInAt,
     okFeedback: false,
     incoming: false,
     voiceOn: true,
+    connecting: false,
+    sending: false,
+    lastSpoken: null,
   });
   const stateRef = useRef(state);
   useEffect(() => {
@@ -89,10 +140,27 @@ export function DemoProvider({
     };
   }, []);
 
-  const speak = useCallback((text: string, delay = 350) => {
+  // Seed the real initial check-in status from the backend.
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/checkin?pairingId=" + DEMO_PAIRING_ID)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { status?: string; at?: string } | null) => {
+        if (cancelled || !d || !d.at) return;
+        if (d.status === "ok") setState((s) => ({ ...s, checkedInAt: formatTime(d.at!) }));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /** Speak a dialect script (remembering it for the Listen button). */
+  const speak = useCallback((scriptZh: string, delay = 350) => {
+    setState((s) => ({ ...s, lastSpoken: { scriptZh } }));
     if (!stateRef.current.voiceOn) return;
     later("speak", delay, () => {
-      if (!speakCantonese(text)) playTuneIn();
+      if (!speakScript(scriptZh, DEMO_DIALECT)) playTuneIn();
     });
   }, [later]);
 
@@ -102,8 +170,8 @@ export function DemoProvider({
     const n = CHANNELS.length;
     const channelIndex = (s.channelIndex + dir + n) % n;
     const ch = CHANNELS[channelIndex].id;
-    const items = itemsFor(ch, s.messages);
-    // Each visit to a channel moves on to its next item.
+    const items = itemsFor(ch, s);
+    // Each visit to a different channel advances that channel's item.
     const itemIndex = { ...s.itemIndex, [ch]: (s.itemIndex[ch] + (s.channelIndex === channelIndex ? 0 : 1)) % items.length };
     if (ch === "family") itemIndex.family = 0; // newest message first
     const next = { ...s, channelIndex, itemIndex, okFeedback: false, incoming: false };
@@ -112,57 +180,129 @@ export function DemoProvider({
     speak(items[itemIndex[ch]].scriptZh);
   }, [speak]);
 
+  /** Tune to News on the live backend: rewrite a real SG headline to dialect. */
+  const tuneInNews = useCallback(() => {
+    playClick();
+    if (stateRef.current.connecting) return;
+    // Switch to the News channel and show the connecting state.
+    setState((s) => ({
+      ...s,
+      channelIndex: 0,
+      itemIndex: { ...s.itemIndex, news: 0 },
+      okFeedback: false,
+      incoming: false,
+      connecting: true,
+    }));
+    playTuneIn();
+    fetch("/api/broadcast", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ kind: "news", dialect: DEMO_DIALECT }),
+    })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("broadcast " + r.status))))
+      .then((d: ApiBroadcast) => {
+        const live = fromApi({ ...d, channel: "news" });
+        setState((s) => ({ ...s, liveNews: live, itemIndex: { ...s.itemIndex, news: 0 }, connecting: false }));
+        speak(live.scriptZh, 300);
+      })
+      .catch(() => {
+        // Fall back to the mock headline so the demo never stalls.
+        setState((s) => ({ ...s, connecting: false }));
+        speak(NEWS[0].scriptZh, 300);
+      });
+  }, [speak]);
+
   const pressOk = useCallback(() => {
     playOk();
+    // Optimistic local time; corrected by the backend response below.
     setState((s) => ({ ...s, okFeedback: true, checkedInAt: formatTime(new Date()) }));
     speak(OK_CONFIRMATION_ZH, 700);
     later("ok", 5000, () => setState((s) => ({ ...s, okFeedback: false })));
+    fetch("/api/checkin", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ pairingId: DEMO_PAIRING_ID }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { at?: string } | null) => {
+        if (d && d.at) setState((s) => ({ ...s, checkedInAt: formatTime(d.at!) }));
+      })
+      .catch(() => {});
   }, [later, speak]);
 
-  const sendMessage = useCallback((english: string, dialect: string) => {
-    const msg: Broadcast = {
-      id: "msg-" + Date.now(),
-      channel: "family",
-      from: SENDER.nameEn,
-      titleZh: SENDER.nameZh + "留言",
-      titleEn: "From " + SENDER.nameEn,
-      scriptZh: dialect,
-      scriptEn: english,
-    };
-    playChime();
-    setState((s) => ({
-      ...s,
-      messages: [msg, ...s.messages],
-      channelIndex: 2,
-      itemIndex: { ...s.itemIndex, family: 0 },
-      incoming: true,
-      okFeedback: false,
-    }));
-    speak(dialect, 1700);
-    later("incoming", 6000, () => setState((s) => ({ ...s, incoming: false })));
+  /** Send a family message: rewrite the English to dialect on the backend. */
+  const sendMessage = useCallback((english: string) => {
+    const text = english.trim();
+    if (!text || stateRef.current.sending) return;
+    setState((s) => ({ ...s, sending: true }));
+    fetch("/api/broadcast", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ kind: "message", dialect: DEMO_DIALECT, text }),
+    })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("broadcast " + r.status))))
+      .then((d: ApiBroadcast) => pushMessage(fromApi({ ...d, channel: "family" }, text)))
+      .catch(() => {
+        // Fall back to the local mock rewrite so the box still plays something.
+        const msg = fromApi(
+          {
+            id: "msg-" + Date.now(),
+            channel: "family",
+            title: SENDER.nameZh + "留言",
+            scriptChinese: mockDialectPreview(text),
+            scriptEnglish: text,
+          },
+          text,
+        );
+        pushMessage(msg);
+      });
+
+    function pushMessage(msg: Broadcast) {
+      playChime();
+      setState((s) => ({
+        ...s,
+        messages: [msg, ...s.messages],
+        channelIndex: 2,
+        itemIndex: { ...s.itemIndex, family: 0 },
+        incoming: true,
+        okFeedback: false,
+        sending: false,
+      }));
+      speak(msg.scriptZh, 1700);
+      later("incoming", 6000, () => setState((s) => ({ ...s, incoming: false })));
+    }
   }, [later, speak]);
+
+  /** Replay the current now-playing script (Listen affordance on the box). */
+  const listen = useCallback(() => {
+    const s = stateRef.current;
+    const ch = CHANNELS[s.channelIndex].id;
+    const items = itemsFor(ch, s);
+    const script = s.lastSpoken?.scriptZh ?? items[s.itemIndex[ch] % items.length]?.scriptZh;
+    if (!script) return;
+    if (!speakScript(script, DEMO_DIALECT)) playTuneIn();
+  }, []);
 
   const setVoiceOn = useCallback((on: boolean) => {
     if (!on) stopSpeaking();
     setState((s) => ({ ...s, voiceOn: on }));
   }, []);
 
-  const resetCheckIn = useCallback(() => setState((s) => ({ ...s, checkedInAt: null })), []);
-
   const api = useMemo<DemoApi>(() => {
     const channel = CHANNELS[state.channelIndex].id;
-    const items = itemsFor(channel, state.messages);
+    const items = itemsFor(channel, state);
     return {
       ...state,
       channel,
       nowPlaying: items[state.itemIndex[channel] % items.length],
       turnKnob,
+      tuneInNews,
       pressOk,
       sendMessage,
+      listen,
       setVoiceOn,
-      resetCheckIn,
     };
-  }, [state, turnKnob, pressOk, sendMessage, setVoiceOn, resetCheckIn]);
+  }, [state, turnKnob, tuneInNews, pressOk, sendMessage, listen, setVoiceOn]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

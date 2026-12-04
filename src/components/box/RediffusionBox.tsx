@@ -12,7 +12,8 @@ import "./box.css";
 const KNOB_ANGLES = [-50, 0, 50];
 
 export function RediffusionBox({ framed = false }: { framed?: boolean }) {
-  const { channelIndex, nowPlaying, okFeedback, incoming, checkedInAt, turnKnob, pressOk } = useDemo();
+  const { channelIndex, nowPlaying, okFeedback, incoming, connecting, checkedInAt, turnKnob, pressOk, listen } =
+    useDemo();
   const channel = CHANNELS[channelIndex];
   const drag = useRef<{ startAngle: number; moved: boolean } | null>(null);
   const knobRef = useRef<HTMLButtonElement>(null);
@@ -67,9 +68,9 @@ export function RediffusionBox({ framed = false }: { framed?: boolean }) {
 
       <div className="rb-grille">
         <div className="rb-grille-inner">
-          <span className={"rb-lamp" + (incoming ? " rb-lamp--chime" : "")} aria-hidden="true" />
+          <span className={"rb-lamp" + (incoming || connecting ? " rb-lamp--chime" : "")} aria-hidden="true" />
           <span className="rb-onair">
-            {incoming ? "叮咚 Message" : "播放中 On air"}
+            {connecting ? "连接中 Connecting…" : incoming ? "叮咚 Message" : "播放中 On air"}
           </span>
         </div>
       </div>
@@ -97,6 +98,14 @@ export function RediffusionBox({ framed = false }: { framed?: boolean }) {
           <>
             <span className="rb-now-zh">{nowPlaying.titleZh}</span>
             <span className="rb-now-en">{nowPlaying.titleEn}</span>
+            <button
+              type="button"
+              className="rb-listen"
+              onClick={listen}
+              aria-label="Listen again in Cantonese. 再听一次。"
+            >
+              <span aria-hidden="true">▶</span> 听 Listen
+            </button>
           </>
         )}
       </div>
