@@ -134,3 +134,14 @@ Kiro surfaces used: **Kiro (agentic IDE harness)**. More will be added as they a
 **Verified (looked at the render):** screenshots `docs/screenshots/refined-*.png` at real sizes. Then click-tested the live demo in a real browser: pressing "I'm OK" sets `rb-ok--lit` + the 已报平安 confirmation; twisting the knob changes channel (新闻 News → 讲古 Stories). tsc clean, `npm run build` passes, Impeccable detector returns `[]`. Commit `202af59`.
 
 **Note:** security-flagged skill used as design guidance only (no arbitrary commands/fetches). Per shared user memory, the demo video will use a **drawn persona** for "Ah Ma", not a real face.
+
+## 2026-12-04 16:16 SGT · Spec-driven MVP: check-in + pairing (PBT-heavy)
+
+**Features:** Spec-driven development + property-based testing
+
+**What:** Wrote two more specs (`check-in-alerts`, `family-pairing`) and implemented the pure logic with fast-check:
+- `src/lib/checkin/status.ts`: `checkInStatus(lastCheckIn, deadline, now)` → ok/waiting/missed on the listener's local day, and `shouldAlert` (fire once per missed day). Property tests assert: same-day check-in ⇒ always `ok`; with no check-in the status flips exactly at the deadline boundary; never `ok` without a check-in; alerts only on `missed` and never twice for the same day.
+- `src/lib/pairing/code.ts`: 6-char codes from an unambiguous alphabet (no 0/O/1/I/L for elderly/family readability). Property tests assert: generated codes are always valid and confusable-free; `parse` is case-insensitive and ignores spaces/dashes; `format(parse(x))` round-trips; wrong length / bad chars are rejected.
+- Store + routes: in-memory `store.ts`, `POST/GET /api/pairing`, `POST/GET /api/checkin`.
+
+**Why PBT here:** these are the correctness-critical, edge-case-heavy bits (date/day boundaries, idempotent alerts, messy human code input) where example tests miss cases. 16 tests pass (12 property). Verified live: pairing returns e.g. `9UJ J4Z`; check-in reads `missed` before the deadline press, `ok` after.
