@@ -316,3 +316,23 @@ Evidence lives in the commit history (one commit per completed task) and in the 
 **Fix:** render the framed box at a fixed 760×489 design size and scale it to the frame width via a `ResizeObserver`-driven `--rb-scale` transform (whole cabinet always visible, never cropped; Chrome-55-safe). Verified with Playwright **WebKit at 390×844 portrait**: knob, brand plate, Listen, and I'm OK are all FULLY VISIBLE (inside the 390 width) and I'm OK taps. Screenshot `docs/screenshots/FIXED-portrait-box.png`. tsc clean, build passes.
 
 **Process note (from user):** all UI verification must run at the portrait mobile viewport judges use, not just landscape/desktop.
+
+## 2026-12-04 18:30 SGT · Box plays continuously like the real Rediffusion (no Listen button)
+
+**Feature:** senior-UX hook + product fidelity; responding to user feedback
+
+**What:** User questioned why the box had a per-item Listen/play button — a real wired Rediffusion loudspeaker had no such control; it just played on its own, and senior-ux.md allows at most two controls (knob + I'm OK). Removed the Listen button entirely (markup, glyph components, CSS). Added a single "按一下开始 / Tap to start" unlock overlay (browsers need one gesture to allow sound), after which the box auto-advances through the current channel's items when each clip ends, so it never falls silent — a continuous station, not a tap-to-play app.
+
+**Kiro's role:** the senior-ux-review PostFileSave hook fired on every box save and kept flagging the two-control rule, which is exactly the violation the Listen button was; the change brings the box back to knob + I'm OK only.
+
+**Verified (Playwright WebKit, mobile landscape — the box orientation):** `box-continuous.mjs` — no `.rb-listen` exists; exactly one knob + one I'm OK; Tap-to-start overlay present before start and gone after; playback starts on the unlock tap; after a clip's `ended` fires the box auto-advances (plays 1 → 5 across items); I'm OK fully on screen. tsc clean, build passes. Screenshots `docs/screenshots/box-landscape-playing.png`. Commit `5d0b6fa`.
+
+## 2026-12-04 18:35 SGT · Default chrome language = Traditional Chinese; bolder PWA icon
+
+**Feature:** audience fit + design polish; responding to user feedback (home-screen screenshot)
+
+**What (language):** User asked to default the language to suit dialect-first elderly. Defaulted the chrome to Traditional Chinese (繁體) — the script Singapore seniors grew up reading and the conventional written form of Cantonese. Added a converted `brand` string so the gold wordmark reads 麗的呼聲 (Traditional) instead of the hardcoded Simplified 丽的呼声; EN and 简体 remain one tap away for phone-native family.
+
+**What (icon):** The installed PWA tile showed a plain brown "R" because no `apple-touch-icon` was set (iOS ignores the manifest icon). Redrew the icon bolder — lit amber dial with sound bars, prominent brass knob, legible 丽的 — so it reads when shrunk to a home-screen tile, generated 192/512 + a 180px `apple-touch-icon`, and wired `icons` + `appleWebApp` metadata in layout.
+
+**Verified (Playwright WebKit, iPhone 13):** fresh load (no localStorage) shows 繁體 active and "阿嫲的麗的呼聲收音機" / wordmark 麗的呼聲 in Traditional; `apple-touch-icon.png` serves 200 image/png. tsc clean, build passes. Screenshots `docs/screenshots/landing-default-lang.png`, `public/icon-512.png`. Commit `86e81df`.
