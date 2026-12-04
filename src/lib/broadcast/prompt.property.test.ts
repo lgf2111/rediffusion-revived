@@ -35,6 +35,28 @@ describe("buildPrompt (property-based)", () => {
       }),
     );
   });
+
+  it("a family message is addressed one-to-one to the named listener, not a public broadcast", () => {
+    fc.assert(
+      fc.property(
+        fc.string({ minLength: 1 }),
+        fc.constantFrom(...dialects),
+        (text, dialect) => {
+          const p = buildPrompt(
+            { title: text, kind: "message", fromName: "阿伟", toName: "阿嫲" },
+            dialect,
+          );
+          // names both parties and marks it private
+          expect(p).toContain("阿伟");
+          expect(p).toContain("阿嫲");
+          expect(p).toContain("PRIVATE");
+          expect(p).toContain("NOT a public broadcast");
+          // the public broadcast opener must NOT be the instruction here
+          expect(p).not.toContain("radio storyteller speaking to an elderly");
+        },
+      ),
+    );
+  });
 });
 
 describe("parseScript (property-based: round-trip)", () => {

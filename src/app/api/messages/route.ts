@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { addMessage, messagesSince, safeRoom } from "@/lib/store/room";
 import { rewriteToDialect } from "@/lib/broadcast/llm";
 import { mockRewrite } from "@/lib/broadcast/mock";
+import { SENDER, LISTENER } from "@/lib/mock/data";
 import type { Dialect } from "@/lib/broadcast/types";
 
 
@@ -16,7 +17,7 @@ export async function GET(req: NextRequest) {
 // POST /api/messages — family sends an English message; we rewrite it to dialect
 // and queue it for the box in this room.
 export async function POST(req: NextRequest) {
-  let body: { room?: string; text?: string; dialect?: string };
+  let body: { room?: string; text?: string; dialect?: string; from?: string };
   try {
     body = await req.json();
   } catch {
@@ -27,8 +28,12 @@ export async function POST(req: NextRequest) {
   if (!text) return NextResponse.json({ error: "empty message" }, { status: 400 });
   const dialect: Dialect = body.dialect === "hokkien" ? "hokkien" : "cantonese";
 
-  const script = await rewriteToDialect({ title: text }, dialect).catch(() =>
-    mockRewrite({ title: text }, dialect),
+  const from = typeof body.from === "string" && body.from.trim() ? body.from.trim() : SENDER.nameZh;
+  const script = await rewriteToDialect(
+    { title: text, kind: "message", fromName: from, toName: LISTENER.nameZh },
+    dialect,
+  ).catch(() =>
+    mockRewrite({ title: text, kind: "message", fromName: from, toName: LISTENER.nameZh }, dialect),
   );
 
   const stored = await addMessage(room, {

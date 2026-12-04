@@ -23,7 +23,7 @@ import {
   type ChannelId,
 } from "@/lib/mock/data";
 import { playChime, playClick, playOk, playTuneIn } from "@/lib/audio/sfx";
-import { playScript, toggle, stop as stopSpeaking, onVoiceState, onEnded } from "@/lib/broadcast/tts";
+import { playScript, toggle, pause as pauseSpeaking, stop as stopSpeaking, onVoiceState, onEnded } from "@/lib/broadcast/tts";
 
 const DEMO_PAIRING_ID = "demo";
 const DEMO_DIALECT = "cantonese" as const;
@@ -76,6 +76,9 @@ export interface DemoState {
   /** True once the listener has done the one unlock tap, after which the box
    *  plays continuously (real Rediffusion never went silent). */
   started: boolean;
+  /** Radio power. Off = paused and silent (auto-advance suspended) until the
+   *  listener powers it back on. Default on. */
+  powerOn: boolean;
   /** Last dialect result we can replay with the Listen button. */
   lastSpoken: { scriptZh: string; id?: string } | null;
 }
@@ -94,6 +97,7 @@ interface DemoApi extends DemoState {
   sendMessage: (english: string) => void;
   listen: () => void;
   start: () => void;
+  togglePower: () => void;
   setVoiceOn: (on: boolean) => void;
 }
 
@@ -155,6 +159,7 @@ export function DemoProvider({
     sending: false,
     speaking: false,
     started: false,
+    powerOn: true,
     lastSpoken: { scriptZh: NEWS[0].scriptZh, id: NEWS[0].id },
   });
   const stateRef = useRef(state);
@@ -228,7 +233,7 @@ export function DemoProvider({
   /** Speak a dialect script (remembering it for the Listen button). */
   const speak = useCallback((scriptZh: string, delay = 350, id?: string) => {
     setState((s) => ({ ...s, lastSpoken: { scriptZh, id } }));
-    if (!stateRef.current.voiceOn) return;
+    if (!stateRef.current.voiceOn || !stateRef.current.powerOn) return;
     later("speak", delay, () => {
       playScript(scriptZh, DEMO_DIALECT, id);
     });
@@ -384,6 +389,24 @@ export function DemoProvider({
     if (cur) speak(cur.scriptZh, 0, cur.id);
   }, [speak]);
 
+  /** Power button: pause the radio (silent, auto-advance suspended) or power it
+   *  back on and resume the current item. Non-destructive — a real radio switch. */
+  const togglePower = useCallback(() => {
+    const next = !stateRef.current.powerOn;
+    stateRef.current = { ...stateRef.current, powerOn: next }; // so speak() sees it now
+    setState((s) => ({ ...s, powerOn: next }));
+    if (!next) {
+      pauseSpeaking();
+      return;
+    }
+    // Powered back on: resume playing the current item.
+    const s = stateRef.current;
+    const ch = CHANNELS[s.channelIndex].id;
+    const items = itemsFor(ch, s);
+    const cur = items[s.itemIndex[ch] % items.length];
+    if (s.started && cur) speak(cur.scriptZh, 150, cur.id);
+  }, [speak]);
+
   // Continuous play: when a clip finishes, advance to the next item on the same
   // channel and keep playing, so the box never falls silent (a real wired
   // loudspeaker, not a tap-to-play app). Only after the unlock tap, and paused
@@ -392,7 +415,7 @@ export function DemoProvider({
     () =>
       onEnded(() => {
         const s = stateRef.current;
-        if (!s.started || !s.voiceOn || s.connecting || s.sending) return;
+        if (!s.started || !s.voiceOn || !s.powerOn || s.connecting || s.sending) return;
 
         const ch = CHANNELS[s.channelIndex].id;
         const items = itemsFor(ch, s);
@@ -497,9 +520,10 @@ export function DemoProvider({
       sendMessage,
       listen,
       start,
+      togglePower,
       setVoiceOn,
     };
-  }, [state, unheard, boxListening, boxLastSeen, turnKnob, tuneInNews, pressOk, sendMessage, listen, start, setVoiceOn]);
+  }, [state, unheard, boxListening, boxLastSeen, turnKnob, tuneInNews, pressOk, sendMessage, listen, start, togglePower, setVoiceOn]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

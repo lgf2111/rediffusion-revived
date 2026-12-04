@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { rewriteToDialect } from "@/lib/broadcast/llm";
 import { fetchHeadlines } from "@/lib/broadcast/news";
 import { Broadcast, Channel, Dialect, SourceItem } from "@/lib/broadcast/types";
+import { SENDER, LISTENER } from "@/lib/mock/data";
 
 function isDialect(v: unknown): v is Dialect {
   return v === "cantonese" || v === "hokkien";
@@ -24,7 +25,7 @@ export async function POST(req: NextRequest) {
   if (kind === "message") {
     const text = (body.text ?? "").trim();
     if (!text) return NextResponse.json({ error: "message text required" }, { status: 400 });
-    source = { title: text };
+    source = { title: text, kind: "message", fromName: SENDER.nameZh, toName: LISTENER.nameZh };
     channel = "family";
   } else {
     const headlines = await fetchHeadlines(1);

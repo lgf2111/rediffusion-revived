@@ -17,7 +17,7 @@ import "./box.css";
 const KNOB_ANGLES = [-50, 0, 50];
 
 export function RediffusionBox({ framed = false }: { framed?: boolean }) {
-  const { channelIndex, nowPlaying, okFeedback, incoming, connecting, ready, checkedInAt, started, unheard, turnKnob, pressOk, start } =
+  const { channelIndex, nowPlaying, okFeedback, incoming, connecting, ready, checkedInAt, started, unheard, powerOn, turnKnob, pressOk, start, togglePower } =
     useDemo();
   const channel = CHANNELS[channelIndex];
   const drag = useRef<{ startAngle: number; moved: boolean } | null>(null);
@@ -71,6 +71,20 @@ export function RediffusionBox({ framed = false }: { framed?: boolean }) {
         <div className="rb-plate">
           <span className="rb-plate-text">REDIFFUSION</span>
           <span className="rb-plate-zh">丽的呼声</span>
+          {started ? (
+            <button
+              type="button"
+              className={"rb-power" + (powerOn ? " rb-power--on" : "")}
+              onClick={togglePower}
+              aria-pressed={powerOn}
+              aria-label={powerOn ? "Power. Turn the radio off. 熄收音机。" : "Power. Turn the radio on. 开收音机。"}
+            >
+              <svg className="rb-power-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none">
+                <path d="M12 3.5V11" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+                <path d="M6.6 6.8a7.5 7.5 0 1 0 10.8 0" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+              </svg>
+            </button>
+          ) : null}
         </div>
         <div className="rb-dial" aria-live="polite">
           <div className="rb-dial-glass">
@@ -97,7 +111,7 @@ export function RediffusionBox({ framed = false }: { framed?: boolean }) {
       <div className="rb-grille">
         <div className="rb-grille-inner">
           <span
-            className={"rb-lamp" + (incoming || connecting || !ready || (started && unheard > 0 && channel.id !== "family") ? " rb-lamp--chime" : "")}
+            className={"rb-lamp" + (powerOn && (incoming || connecting || !ready || (started && unheard > 0 && channel.id !== "family")) ? " rb-lamp--chime" : "") + (!powerOn ? " rb-lamp--off" : "")}
             aria-hidden="true"
           />
           <span className="rb-onair">
@@ -105,6 +119,8 @@ export function RediffusionBox({ framed = false }: { framed?: boolean }) {
               ? "载入中 Loading…"
               : !started
               ? "按一下 Tap to start"
+              : !powerOn
+              ? "已熄 Off"
               : connecting
               ? "连接中 Connecting…"
               : unheard > 0 && channel.id !== "family"

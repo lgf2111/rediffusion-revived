@@ -838,3 +838,62 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .rb-start { -webkit-animation: none; animation: none; }
 }
+
+/* Power switch on the brand plate. A real radio's on/off, not a primary control:
+   small but with a >=72px tap area (senior-ux), obvious glow when on, dim when
+   off. Pausing is non-destructive and reversible. */
+.rb-power {
+  position: relative;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  margin-left: 14px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: -webkit-box;
+  display: flex;
+  -webkit-box-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  justify-content: center;
+  border: 2px solid rgba(60, 38, 10, 0.5);
+  border-radius: 50%;
+  cursor: pointer;
+  color: #5c3c12;
+  background-image: linear-gradient(177deg, #f2dca0 0%, #c69a46 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 220, 0.6), 0 1px 2px rgba(0, 0, 0, 0.4);
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+/* Enlarge the touch target to >=72px without enlarging the visual switch. */
+.rb-power:after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 72px;
+  height: 72px;
+  -webkit-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+}
+.rb-power-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+.rb-power--on {
+  color: #2a1606;
+  background-image: linear-gradient(177deg, #ffe39a 0%, #e8a62a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 220, 0.7),
+    0 0 10px rgba(240, 170, 30, 0.75),
+    0 1px 2px rgba(0, 0, 0, 0.4);
+}
+.rb-power:active { -webkit-transform: scale(0.94); transform: scale(0.94); }
+.rb-power:focus { outline: none; }
+.rb-power:focus-visible { outline: 4px solid #ffe7b0; outline-offset: 3px; }
+
+/* Powered off: the lamp goes dark. */
+.rb-lamp--off {
+  background: #3a2a18 !important;
+  box-shadow: none !important;
+}
