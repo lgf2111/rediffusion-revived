@@ -32,7 +32,7 @@ const LINES = [
   ["n6", "Family send a message from their phone. Ah Ma hears it in dialect."],
   ["n7", "One big button tells them she's okay."],
   ["n8", "In a country growing older, her language is back on the shelf."],
-  ["n9", "Built with Kiro. Specs, steering, hooks, and property tests."],
+  ["n9", "Built with Kee-roh. Specs, steering, hooks, and property tests."],
   ["n10", "Rediffusion, revived."],
 ];
 

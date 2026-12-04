@@ -14,12 +14,12 @@
     .s4-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
     /* the real box web app, seated in the drawn teak recess, the screen that ignites */
     #s4-screen {
-      position: absolute; left: 616px; top: 392px; width: 688px; height: 344px;
+      position: absolute; left: 600px; top: 343px; width: 720px; height: 441px;
       border-radius: 10px; overflow: hidden; z-index: 15;
       box-shadow: 0 10px 40px rgba(0,0,0,0.6);
     }
     #s4-screen img {
-      display: block; width: 100%; height: 100%; object-fit: cover;
+      display: block; width: 100%; height: 100%; object-fit: fill;
       /* starts dark/cold, ignites to warm as it seats */
       filter: brightness(0.12) saturate(0.5);
     }
@@ -80,9 +80,9 @@
         line(1560,820,1510,900,62,"rgba(251,240,216,0.3)",2);
 
         // the brown Rediffusion cabinet (teak) that frames the real screen, LANDSCAPE
-        const fx=560, fy=360, fw=800, fh=430;
+        const fx=560, fy=308, fw=800, fh=510;
         rect(fx,fy,fw,fh,24,100,stroke,5,"rgba(74,37,15,0.92)"); // outer teak frame
-        rect(fx+40,fy+28,fw-80,fh-60,12,101,"rgba(251,240,216,0.45)",3,"rgba(28,16,8,0.0)"); // recess outline around the real screen
+        rect(fx+30,fy+27,fw-60,fh-54,12,101,"rgba(251,240,216,0.45)",3,"rgba(28,16,8,0.0)"); // recess outline around the real screen
       }
 
       const tl = gsap.timeline({ paused: true });
