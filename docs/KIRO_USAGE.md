@@ -579,3 +579,13 @@ Scripts follow `dialect-voice.md`: written Cantonese (係/唔/嘅/咗), warm sto
 **Verification note:** did not trust the sub-agent's prose report (it flagged a visible cursor and that the box was on the Stories channel). Rendered the full video and read frames at t=95s (family) and t=116s (I'm OK): both show genuine UI, not blank panels; caveats confirmed cosmetic. `npx hyperframes check` 0 errors.
 
 **Evidence:** video/assets/video/family-send.mp4 (26s, 1520x2240), video/assets/video/box-imok.mp4 (16s, 2560x1440); compositions/s6-family.html, s7-heart.html. Render video/renders/video_2026-12-05_02-36-31.mp4 (37.9 MB, 160s). Commit 5deb914.
+
+## 2026-12-05 03:08 SGT · Whisper (hyperframes transcribe) proved the narration/subtitle drift
+
+**Feature:** hyperframes transcribe (Whisper ASR) for word-level timing verification
+
+**What it caught:** the person insisted the narration was still not aligned to the subtitles and told me to verify with Whisper instead of eyeballing. Transcribed each of the 10 narration clips (voice onset ~0.0-0.12s, tight) and then transcribed the full rendered audio track and matched each line's first spoken word against its subtitle fade-in time. Result proved real drift: n6 +5.5s, n8 +3.7s, n7 +3.2s, n10 +3.0s, n2 +2.2s, n4 +2.1s, n1 -1.7s. Root cause: captions and audio were authored independently, and several captions fade in seconds into their scene while the audio sits near the scene boundary, so naively shifting audio earlier would push it before its scene starts. Correct fix is to align each scene's caption fade-in to the Whisper-measured audio and re-verify.
+
+**Also this turn:** box-wakeup sound now carries a spoken Cantonese station sign-on (麗的呼聲，廣播開始) mixed over the valve hum, not just static (per the person's request). Wrote all Devpost copy-paste fields to docs/DEVPOST_SUBMISSION.md. The 1:03 "read this aloud" text the person saw was from an older render; confirmed absent in the current render by extracting the t=63s frame.
+
+**Evidence:** Whisper transcript /tmp/transcript.json; drift table in this session. Commit 57feded (voiced box sound + submission doc). Sync not yet corrected; proceeding to align captions to Whisper timings and re-verify before presenting.
