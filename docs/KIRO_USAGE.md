@@ -611,3 +611,14 @@ Scripts follow `dialect-voice.md`: written Cantonese (係/唔/嘅/咗), warm sto
 **Devpost form:** the preview browser (sandboxed) could not use the user's Chrome/Safari session, so the user logged into Devpost inside the preview tab. I then read every form field's id via preview_evaluate and filled the entire Additional Info page in one script (country=Singapore, both eligibility checkboxes, category=Resurrection, repo+demo URLs, judge testing note, the accurate Kiro-requirement text, pre-existing-code disclosure, bonus prizes = Student+Social Blitz+Blog, student details, 2025=No, Individual, AWS=No). Saved it: the step counter advanced 2/5 → 3/5 with no validation errors, and it stayed a draft (finalization is a separate step I did not touch). Blog/social URL fields left blank pending publication.
 
 **Note:** all submitted text was pre-audited for accuracy against the repo (no MCP server, custom agents, box-player, or MERaLiON claims).
+
+## 2026-12-05 — Demo video defect fixes, verified with Whisper + Playwright MCP
+
+Fixed four reviewer-reported defects in the demo video, each verified rather than assumed:
+
+- **Leaked TTS style prompt removed.** Transcribing each audio asset individually with Whisper (`hyperframes transcribe`) isolated the leak to `news-weather.mp3` and `ok-confirm.mp3`, which still carried the old spoken style direction ("Read this aloud in Cantonese... elderly radio storyteller tone"). Regenerated both clips text-only via Gemini TTS. A full-render Whisper pass on the 160s audio confirms the phrase is gone (transcript contains only the narration).
+- **Box button is now a real screenshot.** Captured `/box` in its live "On air" state via Playwright/preview MCP (dev badge hidden), cropped to the cabinet recess, replacing the old screenshot where the I'm-OK button was clipped.
+- **Family scene reframed to a phone.** Re-recorded `/family` at a 440px phone viewport via preview MCP, driving the type -> live dialect preview -> send -> now-playing flow, so the phone bezel fills edge to edge with no tablet-width white margins.
+- **Narration line n5** rewritten to "It just plays, like the old radio. She only listens. No app, no menus." to state how it works for the listener; regenerated and Whisper-verified clean.
+
+Evidence: `npx hyperframes check` passes (0 errors); full-audio Whisper transcript clean; frames extracted at t=50/91/100s confirm the fixes. Render: `video/renders/final.mp4`.

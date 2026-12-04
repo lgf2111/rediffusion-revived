@@ -27,3 +27,4 @@ video/.hyperframes/
 video/.thumbnails/
 video/.waveform-cache/
 docs/video-assets/clips/*.webm
+video/renders/

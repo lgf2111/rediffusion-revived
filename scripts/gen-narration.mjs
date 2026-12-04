@@ -28,7 +28,7 @@ const LINES = [
   ["n2", "Then, in nineteen seventy-nine, the dialect voices went quiet."],
   ["n3", "The seniors who think in Cantonese and Hokkien were left behind. By the radio, and by the apps that replaced it."],
   ["n4", "So we brought the box back. An old phone, on Ah Ma's shelf."],
-  ["n5", "It reads the day's news aloud, in her own language."],
+  ["n5", "It just plays, like the old radio. She only listens. No app, no menus."],
   ["n6", "Family send a message from their phone. Ah Ma hears it in dialect."],
   ["n7", "One big button tells them she's okay."],
   ["n8", "In a country growing older, her language is back on the shelf."],
