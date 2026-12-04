@@ -201,20 +201,23 @@
         data-fade-out="0.4"
       ></audio>
 
-      <!-- Period valve-radio wake-up (synthesized, no rights): the box ignites in s4 (t=42). -->
+      <!-- Period valve-radio wake-up (synthesized, no rights): plays as the radio glows
+           to life in s1 (~7s) and again as the box ignites in s4 (~42s). -->
+      <audio id="a-wakeup1" class="clip" src="assets/audio/box-wakeup.mp3" data-start="6.5" data-duration="4" data-track-index="1" data-volume="0.85" data-fade-out="0.8"></audio>
       <audio id="a-wakeup" class="clip" src="assets/audio/box-wakeup.mp3" data-start="42.4" data-duration="4" data-track-index="1" data-volume="0.8" data-fade-out="0.8"></audio>
 
-      <!-- English narration (warm storyteller). Sits in the gaps; never over the dialect clips. Durations are the real clip lengths. -->
-      <audio id="n1"  class="clip" src="assets/voice/n1.wav"  data-start="2"     data-duration="4.12" data-track-index="2" data-volume="0.95" data-fade-out="0.3"></audio>
-      <audio id="n2"  class="clip" src="assets/voice/n2.wav"  data-start="15"    data-duration="4.63" data-track-index="2" data-volume="0.95" data-fade-out="0.3"></audio>
-      <audio id="n3"  class="clip" src="assets/voice/n3.wav"  data-start="28"    data-duration="6.67" data-track-index="2" data-volume="0.95" data-fade-out="0.3"></audio>
-      <audio id="n4"  class="clip" src="assets/voice/n4.wav"  data-start="46.6"  data-duration="4.24" data-track-index="2" data-volume="0.95" data-fade-out="0.3"></audio>
-      <audio id="n5"  class="clip" src="assets/voice/n5.wav"  data-start="52"    data-duration="3.52" data-track-index="2" data-volume="0.95" data-fade-out="0.3"></audio>
-      <audio id="n6"  class="clip" src="assets/voice/n6.wav"  data-start="83.5"  data-duration="4.1"  data-track-index="2" data-volume="0.95" data-fade-out="0.3"></audio>
-      <audio id="n7"  class="clip" src="assets/voice/n7.wav"  data-start="101.2" data-duration="2.79" data-track-index="2" data-volume="0.95" data-fade-out="0.3"></audio>
-      <audio id="n8"  class="clip" src="assets/voice/n8.wav"  data-start="124"   data-duration="3.48" data-track-index="2" data-volume="0.95" data-fade-out="0.3"></audio>
-      <audio id="n9"  class="clip" src="assets/voice/n9.wav"  data-start="140"   data-duration="5.55" data-track-index="2" data-volume="0.95" data-fade-out="0.3"></audio>
-      <audio id="n10" class="clip" src="assets/voice/n10.wav" data-start="153"   data-duration="1.73" data-track-index="2" data-volume="0.95" data-fade-out="0.3"></audio>
+      <!-- English narration. Each start is synced to when its caption fades in on screen
+           (scene global start + caption local fade). Durations are the real clip lengths. -->
+      <audio id="n1"  class="clip" src="assets/voice/n1.wav"  data-start="1.9"   data-duration="4.12" data-track-index="2" data-volume="1" data-fade-out="0.3"></audio>
+      <audio id="n2"  class="clip" src="assets/voice/n2.wav"  data-start="15.2"  data-duration="4.63" data-track-index="2" data-volume="1" data-fade-out="0.3"></audio>
+      <audio id="n3"  class="clip" src="assets/voice/n3.wav"  data-start="26.6"  data-duration="6.67" data-track-index="2" data-volume="1" data-fade-out="0.3"></audio>
+      <audio id="n4"  class="clip" src="assets/voice/n4.wav"  data-start="49.6"  data-duration="4.24" data-track-index="2" data-volume="1" data-fade-out="0.3"></audio>
+      <audio id="n5"  class="clip" src="assets/voice/n5.wav"  data-start="42.6"  data-duration="3.52" data-track-index="2" data-volume="1" data-fade-out="0.3"></audio>
+      <audio id="n6"  class="clip" src="assets/voice/n6.wav"  data-start="82"    data-duration="4.1"  data-track-index="2" data-volume="1" data-fade-out="0.3"></audio>
+      <audio id="n7"  class="clip" src="assets/voice/n7.wav"  data-start="108.6" data-duration="2.79" data-track-index="2" data-volume="1" data-fade-out="0.3"></audio>
+      <audio id="n8"  class="clip" src="assets/voice/n8.wav"  data-start="124.6" data-duration="3.48" data-track-index="2" data-volume="1" data-fade-out="0.3"></audio>
+      <audio id="n9"  class="clip" src="assets/voice/n9.wav"  data-start="140.8" data-duration="5.55" data-track-index="2" data-volume="1" data-fade-out="0.3"></audio>
+      <audio id="n10" class="clip" src="assets/voice/n10.wav" data-start="152.6" data-duration="1.73" data-track-index="2" data-volume="1" data-fade-out="0.3"></audio>
     </div>
     <script>
       const tl = gsap.timeline({ paused: true });
