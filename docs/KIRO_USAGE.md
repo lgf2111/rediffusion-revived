@@ -366,3 +366,15 @@ Evidence lives in the commit history (one commit per completed task) and in the 
 **Property test (fast-check):** `src/lib/store/room.property.test.ts` — message seqs strictly increase; a box polling by `since` sees each message exactly once and never replays; presence flips exactly at the 30s window boundary; `safeRoom` always yields a safe non-empty id. 21 tests pass (`vitest run`).
 
 **Multi-device test (Playwright WebKit, two browser contexts = two phones):** `two-phone.mjs` — family shows box OFF before start; flips to LISTENING after Ah Ma starts it; a message sent from the family phone reaches the box on the other context as the signal and plays when she tunes to Family (plays 13→14). Single-tab regression (`box-continuous.mjs`, `break-in.mjs`) still ALL PASS. Commit `07c9c1d`.
+
+## 2026-12-04 19:35 SGT · Two-phone mode: fixed Blob read-after-write race (caught on the LIVE deploy)
+
+**Feature:** device testing against production caught a consistency bug the local tests couldn't
+
+**What it caught:** The first two-phone design kept one JSON blob per room and did read-modify-write. It passed every local test (in-memory path) and the localhost Playwright run, but testing the **live Vercel deploy** showed sequential family messages silently dropping — the 2nd/3rd send overwrote the 1st's slot and later reads returned stale data (Vercel Blob is CDN-cached object storage, eventually consistent on reads, not a database). A cache-bust query param didn't help (edge caches by pathname).
+
+**Fix:** switched to **append-only immutable message blobs** (`rooms/<room>/msgs/<seq>-<rand>.json`, seq = creation ms) read via `list()`, which returns the authoritative set with no overwrite race; presence stays a single small heartbeat blob where a few seconds of staleness is harmless (30s window). Documented the remaining limit as a `shortcut:` in `room.ts`.
+
+**Verified on LIVE production (https://rediffusion-revived.vercel.app):** three sequential sends all persist in order; presence round-trips; two-context Playwright (`two-phone-live.mjs`) passes all 5 checks against prod (family sees OFF→LISTENING, message crosses devices, box plays on tune). 21 unit/property tests still pass. Commits `6049b48`, `774936d`.
+
+**Lesson logged:** a backend that passes in-memory tests can still be wrong on the real platform — verifying against the deployed environment, not just localhost, is what caught it.
