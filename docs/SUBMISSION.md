@@ -70,7 +70,7 @@ Live Hokkien voice on-device (currently pre-generated), real push alerts for mis
 - **Pre-existing code disclosure:** None. Scaffolded fresh with create-next-app during the submission period; all app code written during the hackathon. Uses standard libraries (Next.js, fast-check, fast-xml-parser, opencc-js, @vercel/blob) and the public MERaLiON Hokkien TTS model. The demo video was produced with the HyperFrames toolkit (HTML-to-video) and a Kiro sub-agent; its scenes, SVG illustration and timeline are original to this project.
 
 ## Student prize fields (fill before submitting)
-- LinkedIn: <...>
-- Student email: <...>
-- Year & degree: <...>
-- School: <...>
+- LinkedIn: https://www.linkedin.com/in/lee-guan-feng
+- Student email: 2603062@sit.singaporetech.edu.sg
+- Year & degree: 2026, Degree in Infocomm Technology (Major in Software Engineering)
+- School: Singapore Institute of Technology
