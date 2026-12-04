@@ -1,0 +1,181 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(120% 90% at 32% 42%, #6a3a1b 0%, #4a250f 55%, #371a0a 100%);
+      font-family: "Oswald", sans-serif;
+    }
+    #s2-grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.1;
+      background: repeating-linear-gradient(90deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.5) 1px, rgba(0,0,0,0) 3px, rgba(0,0,0,0) 9px);
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+    /* desaturating overlay that fades in as the room goes cold */
+    #s2-desat {
+      position: absolute;
+      inset: 0;
+      background: #3a3a42;
+      mix-blend-mode: saturation;
+      opacity: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+    #s2-cold {
+      position: absolute;
+      inset: 0;
+      background: #11151c;
+      opacity: 0;
+      z-index: 21;
+      pointer-events: none;
+    }
+    #s2-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(120% 100% at 50% 45%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.65) 100%);
+      z-index: 40;
+    }
+    #s2-stage { position: absolute; inset: 0; }
+    .s2-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #s2-title {
+      position: absolute;
+      left: 50%;
+      top: 300px;
+      transform: translateX(-50%);
+      width: 1500px;
+      text-align: center;
+      z-index: 45;
+    }
+    #s2-year {
+      font-family: "Oswald", sans-serif;
+      font-weight: 600;
+      font-size: 120px;
+      letter-spacing: -0.01em;
+      color: #fbf0d8;
+      line-height: 1;
+      text-shadow: 0 4px 18px rgba(0,0,0,0.6);
+    }
+    #s2-zh {
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 54px;
+      color: #fbf0d8;
+      margin-top: 18px;
+      text-shadow: 0 4px 18px rgba(0,0,0,0.6);
+    }
+    #s2-zh .ox { color: #b4241c; }
+    #s2-en {
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 42px;
+      color: #e6c572;
+      margin-top: 8px;
+      text-shadow: 0 4px 18px rgba(0,0,0,0.6);
+    }
+    #s2-en .ox { color: #b4241c; }
+  </style>
+
+  <div id="root" data-composition-id="s2-tension" data-width="1920" data-height="1080" data-layout-allow-overflow>
+    <div id="s2-grain"></div>
+    <div id="s2-stage" class="clip" data-start="0" data-duration="12" data-track-index="0">
+      <svg id="s2-draw" class="s2-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice"></svg>
+    </div>
+    <div id="s2-desat"></div>
+    <div id="s2-cold"></div>
+
+    <div id="s2-title" class="clip" data-start="1.2" data-duration="10.8" data-track-index="1" data-track-kind="captions">
+      <div id="s2-year">1979</div>
+      <div id="s2-zh">讲方言的声音<span class="ox">静</span>了下来</div>
+      <div id="s2-en">The dialect voices went <span class="ox">quiet</span>.</div>
+    </div>
+
+    <div id="s2-vignette"></div>
+  </div>
+
+  <script>
+    (function () {
+      const NS = "http://www.w3.org/2000/svg";
+      const svg = document.getElementById("s2-draw");
+      function jit(seed, i, amp) {
+        const x = Math.sin((seed * 12.9898 + i * 78.233)) * 43758.5453;
+        const f = x - Math.floor(x);
+        return (f - 0.5) * 2 * amp;
+      }
+      function draw(frameSeed, lamp) {
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        const stroke = "#fbf0d8", sw = 3;
+        function line(x1,y1,x2,y2,i,col,w){const el=document.createElementNS(NS,"line");el.setAttribute("x1",x1+jit(frameSeed,i,1.4));el.setAttribute("y1",y1+jit(frameSeed,i+1,1.4));el.setAttribute("x2",x2+jit(frameSeed,i+2,1.4));el.setAttribute("y2",y2+jit(frameSeed,i+3,1.4));el.setAttribute("stroke",col||stroke);el.setAttribute("stroke-width",w||sw);el.setAttribute("stroke-linecap","round");svg.appendChild(el);}
+        function poly(pts,i,col,w,fill){const el=document.createElementNS(NS,"polygon");el.setAttribute("points",pts.map((p,k)=>(p[0]+jit(frameSeed,i+k,1.3))+","+(p[1]+jit(frameSeed,i+k+50,1.3))).join(" "));el.setAttribute("stroke",col||stroke);el.setAttribute("stroke-width",w||sw);el.setAttribute("fill",fill||"none");el.setAttribute("stroke-linejoin","round");svg.appendChild(el);}
+        function circ(cx,cy,r,i,col,w,fill){const el=document.createElementNS(NS,"circle");el.setAttribute("cx",cx+jit(frameSeed,i,1.0));el.setAttribute("cy",cy+jit(frameSeed,i+1,1.0));el.setAttribute("r",r);el.setAttribute("stroke",col||stroke);el.setAttribute("stroke-width",w||sw);el.setAttribute("fill",fill||"none");svg.appendChild(el);}
+        function rect(x,y,w,h,rx,i,col,sww,fill){const el=document.createElementNS(NS,"rect");el.setAttribute("x",x+jit(frameSeed,i,1.0));el.setAttribute("y",y+jit(frameSeed,i+1,1.0));el.setAttribute("width",w);el.setAttribute("height",h);if(rx)el.setAttribute("rx",rx);el.setAttribute("stroke",col||stroke);el.setAttribute("stroke-width",sww||sw);el.setAttribute("fill",fill||"none");svg.appendChild(el);}
+
+        rect(150,150,420,460,8,1,stroke,3,"rgba(255,230,180,0.03)");
+        line(360,150,360,610,7,stroke,2);
+        for(let k=0;k<7;k++){const yy=185+k*60;line(165,yy,350,yy+8,10+k,"rgba(251,240,216,0.5)",2);line(372,yy,558,yy+8,30+k,"rgba(251,240,216,0.5)",2);}
+        line(0,860,1920,860,60,"rgba(251,240,216,0.45)",2);
+
+        const sx=760,sy=760;
+        poly([[sx,sy],[sx+300,sy],[sx+270,sy+150],[sx+30,sy+150]],70,stroke,3,"rgba(90,48,22,0.5)");
+        for(let k=0;k<4;k++)line(sx+20+k*70,sy,sx+40+k*70,sy+150,80+k,"rgba(251,240,216,0.4)",2);
+        line(sx+40,sy+150,sx+20,sy+260,90,stroke,3);
+        line(sx+260,sy+150,sx+280,sy+260,91,stroke,3);
+
+        const bx=740,by=560,bw=340,bh=210;
+        rect(bx,by,bw,bh,14,100,stroke,4,"rgba(74,37,15,0.85)");
+        rect(bx+95,by+28,180,120,8,110,"rgba(251,240,216,0.7)",2,"rgba(40,22,10,0.6)");
+        for(let k=0;k<9;k++)line(bx+100,by+40+k*12,bx+270,by+40+k*12,120+k,"rgba(251,240,216,0.22)",1.5);
+        circ(bx+46,by+150,30,130,"#e6c572",4,"rgba(230,197,114,0.25)");
+        line(bx+46,by+150,bx+46,by+126,134,"#e6c572",3);
+        // lamp: dies from amber to cold grey (lamp 1 = alive amber, 0 = dead grey)
+        const lel=document.createElementNS(NS,"circle");
+        lel.setAttribute("cx",bx+300);lel.setAttribute("cy",by+150);lel.setAttribute("r",14);
+        const alive="230,197,114", dead="120,124,130";
+        const mix=(a,b)=>a.split(",").map((v,i)=>Math.round(+v*lamp + +b.split(",")[i]*(1-lamp))).join(",");
+        lel.setAttribute("fill","rgba("+mix(alive,dead)+","+(0.3+0.6*lamp)+")");
+        lel.setAttribute("stroke","rgb("+mix(alive,dead)+")");lel.setAttribute("stroke-width",2);
+        svg.appendChild(lel);
+
+        // Ah Ma (same pose)
+        const ax=1320,ay=560;
+        poly([[ax-90,ay+320],[ax-70,ay+110],[ax+70,ay+110],[ax+95,ay+320]],200,stroke,3,"rgba(180,36,28,0.12)");
+        line(ax-70,ay+150,ax+70,ay+150,205,"rgba(251,240,216,0.5)",2);
+        line(ax-70,ay+150,ax-150,ay+120,206,stroke,3);
+        line(ax-150,ay+120,ax-235,ay+45,207,stroke,3);
+        circ(ax-250,ay+35,13,208,stroke,3,"rgba(251,240,216,0.1)");
+        line(ax,ay+70,ax,ay+110,210,stroke,3);
+        circ(ax,ay,70,212,stroke,3,"rgba(251,240,216,0.05)");
+        circ(ax+4,ay-62,34,214,"rgba(251,240,216,0.9)",3,"rgba(251,240,216,0.3)");
+        line(ax-28,ay-6,ax-12,ay-6,216,stroke,3);
+        line(ax+12,ay-6,ax+28,ay-6,217,stroke,3);
+        // mouth goes flat/down as it fades
+        const mel=document.createElementNS(NS,"path");
+        mel.setAttribute("d","M "+(ax-24)+" "+(ay+30)+" Q "+ax+" "+(ay+30+ (lamp-0.5)*20)+" "+(ax+24)+" "+(ay+30));
+        mel.setAttribute("stroke",stroke);mel.setAttribute("stroke-width",3);mel.setAttribute("fill","none");mel.setAttribute("stroke-linecap","round");
+        svg.appendChild(mel);
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const proxy = { t: 0, lamp: 1 };
+      // lamp death: starts alive, dies between ~2.5s and ~6s
+      tl.to(proxy, { lamp: 0, duration: 3.5, ease: "power2.inOut" }, 2.5);
+      tl.to(proxy, { t: 12, duration: 12, ease: "none", onUpdate: function(){ draw(Math.floor(proxy.t*12), proxy.lamp); } }, 0);
+      // room desaturates + cools as lamp dies
+      tl.fromTo("#s2-desat", { opacity: 0 }, { opacity: 0.85, duration: 4, ease: "power2.inOut" }, 2.2);
+      tl.fromTo("#s2-cold", { opacity: 0 }, { opacity: 0.4, duration: 4, ease: "power2.inOut" }, 2.5);
+      // very slight push-in
+      tl.fromTo("#s2-stage", { scale: 1, transformOrigin: "46% 55%" }, { scale: 1.03, duration: 12, ease: "power2.inOut" }, 0);
+      // title: year then lines, land still
+      tl.set("#s2-title", { opacity: 0 }, 0);
+      tl.to("#s2-title", { opacity: 1, duration: 0.35, ease: "power2.out" }, 1.2);
+      tl.to("#s2-title", { opacity: 0, duration: 0.25, ease: "power2.in" }, 11.5);
+
+      draw(0, 1);
+      window.__timelines["s2-tension"] = tl;
+      tl.seek(0);
+    })();
+  </script>
+</template>

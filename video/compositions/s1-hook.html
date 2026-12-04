@@ -1,0 +1,277 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(120% 90% at 32% 42%, #6a3a1b 0%, #4a250f 55%, #371a0a 100%);
+      font-family: "Oswald", sans-serif;
+    }
+    /* vertical wood-grain streak noise at low opacity over the ground */
+    #s1-grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.1;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0.5) 1px,
+        rgba(0, 0, 0, 0) 3px,
+        rgba(0, 0, 0, 0) 9px
+      );
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+    #s1-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(120% 100% at 50% 45%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%);
+      opacity: 0.8;
+      z-index: 40;
+    }
+    #s1-stage {
+      position: absolute;
+      inset: 0;
+    }
+    .s1-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    /* warm lamp glow, the one allowed gradient */
+    #s1-lampglow {
+      position: absolute;
+      left: 46.5%;
+      top: 58%;
+      width: 360px;
+      height: 360px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(230, 197, 114, 0.45) 0%, rgba(230, 197, 114, 0.12) 45%, rgba(230, 197, 114, 0) 70%);
+      z-index: 15;
+      pointer-events: none;
+    }
+    /* subtitle plate */
+    #s1-caps {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 120px;
+      display: flex;
+      justify-content: center;
+      z-index: 45;
+    }
+    .s1-cap {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 1400px;
+      text-align: center;
+    }
+    .s1-plate {
+      display: inline-block;
+      padding: 16px 34px;
+      background: rgba(39, 20, 9, 0.82);
+      border-radius: 10px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    }
+    .s1-dialect {
+      font-family: "EB Garamond", Georgia, serif;
+      color: #e6c572;
+      font-size: 40px;
+      line-height: 1.2;
+      display: block;
+    }
+    .s1-en {
+      font-family: "EB Garamond", Georgia, serif;
+      color: #fbf0d8;
+      font-size: 34px;
+      line-height: 1.25;
+      display: block;
+      margin-top: 6px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s1-hook" data-width="1920" data-height="1080" data-layout-allow-overflow>
+    <div id="s1-grain"></div>
+
+    <div id="s1-stage" class="clip" data-start="0" data-duration="14" data-track-index="0">
+      <!-- drawn 1960s flat + box + Ah Ma, redrawn ~12x/s (boil) -->
+      <svg id="s1-draw" class="s1-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice"></svg>
+      <div id="s1-lampglow"></div>
+    </div>
+
+    <div id="s1-caps" class="clip" data-start="0.5" data-duration="13.5" data-track-index="1" data-track-kind="captions">
+      <div id="s1-cap1" class="s1-cap">
+        <span class="s1-plate">
+          <span class="s1-dialect">今日天氣，有雷雨，出門記得帶遮</span>
+          <span class="s1-en">For sixty years this little box spoke to Singapore</span>
+        </span>
+      </div>
+      <div id="s1-cap2" class="s1-cap">
+        <span class="s1-plate">
+          <span class="s1-en">the news, the weather, old stories, in her own dialect.</span>
+        </span>
+      </div>
+    </div>
+
+    <div id="s1-vignette"></div>
+  </div>
+
+  <script>
+    (function () {
+      const NS = "http://www.w3.org/2000/svg";
+      const svg = document.getElementById("s1-draw");
+
+      // seeded jitter so lines "boil": value depends only on Math.floor(t*12) and index
+      function jit(seed, i, amp) {
+        const x = Math.sin((seed * 12.9898 + i * 78.233) * 1.0) * 43758.5453;
+        const f = x - Math.floor(x); // 0..1
+        return (f - 0.5) * 2 * amp;
+      }
+
+      // build a boiled path/line: original coords + per-frame jitter
+      function P(d) { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); return p; }
+
+      // the flat: window with louvre shutters (left), warm wall, rattan stool, the box, Ah Ma
+      // We re-render strokes each frame with jitter. Keep geometry in functions of (jx) offsets.
+      function draw(frameSeed, lamp) {
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+        const stroke = "#fbf0d8";
+        const sw = 3;
+        function line(x1, y1, x2, y2, i, col, w) {
+          const el = document.createElementNS(NS, "line");
+          el.setAttribute("x1", x1 + jit(frameSeed, i, 1.4));
+          el.setAttribute("y1", y1 + jit(frameSeed, i + 1, 1.4));
+          el.setAttribute("x2", x2 + jit(frameSeed, i + 2, 1.4));
+          el.setAttribute("y2", y2 + jit(frameSeed, i + 3, 1.4));
+          el.setAttribute("stroke", col || stroke);
+          el.setAttribute("stroke-width", w || sw);
+          el.setAttribute("stroke-linecap", "round");
+          svg.appendChild(el);
+        }
+        function poly(pts, i, col, w, fill) {
+          const el = document.createElementNS(NS, "polygon");
+          el.setAttribute("points", pts.map((p, k) => (p[0] + jit(frameSeed, i + k, 1.3)) + "," + (p[1] + jit(frameSeed, i + k + 50, 1.3))).join(" "));
+          el.setAttribute("stroke", col || stroke);
+          el.setAttribute("stroke-width", w || sw);
+          el.setAttribute("fill", fill || "none");
+          el.setAttribute("stroke-linejoin", "round");
+          svg.appendChild(el);
+        }
+        function circ(cx, cy, r, i, col, w, fill) {
+          const el = document.createElementNS(NS, "circle");
+          el.setAttribute("cx", cx + jit(frameSeed, i, 1.0));
+          el.setAttribute("cy", cy + jit(frameSeed, i + 1, 1.0));
+          el.setAttribute("r", r);
+          el.setAttribute("stroke", col || stroke);
+          el.setAttribute("stroke-width", w || sw);
+          el.setAttribute("fill", fill || "none");
+          svg.appendChild(el);
+        }
+        function rect(x, y, w, h, rx, i, col, sww, fill) {
+          const el = document.createElementNS(NS, "rect");
+          el.setAttribute("x", x + jit(frameSeed, i, 1.0));
+          el.setAttribute("y", y + jit(frameSeed, i + 1, 1.0));
+          el.setAttribute("width", w);
+          el.setAttribute("height", h);
+          if (rx) el.setAttribute("rx", rx);
+          el.setAttribute("stroke", col || stroke);
+          el.setAttribute("stroke-width", sww || sw);
+          el.setAttribute("fill", fill || "none");
+          svg.appendChild(el);
+        }
+
+        // --- window with louvre shutters, upper left ---
+        rect(150, 150, 420, 460, 8, 1, stroke, 3, "rgba(255,230,180,0.05)");
+        line(360, 150, 360, 610, 7, stroke, 2); // center mullion
+        for (let k = 0; k < 7; k++) {
+          const yy = 185 + k * 60;
+          line(165, yy, 350, yy + 8, 10 + k, "rgba(251,240,216,0.55)", 2); // left louvres
+          line(372, yy, 558, yy + 8, 30 + k, "rgba(251,240,216,0.55)", 2); // right louvres
+        }
+
+        // --- floor line ---
+        line(0, 860, 1920, 860, 60, "rgba(251,240,216,0.5)", 2);
+
+        // --- rattan stool under the box ---
+        const sx = 760, sy = 760;
+        poly([[sx, sy], [sx + 300, sy], [sx + 270, sy + 150], [sx + 30, sy + 150]], 70, stroke, 3, "rgba(90,48,22,0.5)");
+        for (let k = 0; k < 4; k++) line(sx + 20 + k * 70, sy, sx + 40 + k * 70, sy + 150, 80 + k, "rgba(251,240,216,0.4)", 2);
+        line(sx + 40, sy + 150, sx + 20, sy + 260, 90, stroke, 3); // legs
+        line(sx + 260, sy + 150, sx + 280, sy + 260, 91, stroke, 3);
+
+        // --- the Rediffusion box (teak cabinet, grille, knob left, lamp, red button right) ---
+        const bx = 740, by = 560, bw = 340, bh = 210;
+        rect(bx, by, bw, bh, 14, 100, stroke, 4, "rgba(74,37,15,0.85)"); // cabinet
+        rect(bx + 95, by + 28, 180, 120, 8, 110, "rgba(251,240,216,0.7)", 2, "rgba(40,22,10,0.6)"); // cloth grille
+        for (let k = 0; k < 9; k++) line(bx + 100, by + 40 + k * 12, bx + 270, by + 40 + k * 12, 120 + k, "rgba(251,240,216,0.25)", 1.5); // grille lines
+        // brass knob lower-left
+        circ(bx + 46, by + 150, 30, 130, "#e6c572", 4, "rgba(230,197,114,0.3)");
+        line(bx + 46, by + 150, bx + 46, by + 126, 134, "#e6c572", 3);
+        // amber lamp (intensity = lamp 0..1)
+        const lampR = 14;
+        const lel = document.createElementNS(NS, "circle");
+        lel.setAttribute("cx", bx + 300); lel.setAttribute("cy", by + 150); lel.setAttribute("r", lampR);
+        lel.setAttribute("fill", "rgba(230,197,114," + (0.25 + 0.75 * lamp) + ")");
+        lel.setAttribute("stroke", "#e6c572"); lel.setAttribute("stroke-width", 2);
+        svg.appendChild(lel);
+
+        // --- Ah Ma: drawn persona, seated on the right, one hand near the box ---
+        const ax = 1320, ay = 560; // head center
+        // body/blouse (cheongsam-ish)
+        poly([[ax - 90, ay + 320], [ax - 70, ay + 110], [ax + 70, ay + 110], [ax + 95, ay + 320]], 200, stroke, 3, "rgba(180,36,28,0.18)");
+        line(ax - 70, ay + 150, ax + 70, ay + 150, 205, "rgba(251,240,216,0.5)", 2); // collar
+        // arm reaching toward the box (rests on the cabinet's right top edge)
+        line(ax - 70, ay + 150, ax - 150, ay + 120, 206, stroke, 3);
+        line(ax - 150, ay + 120, ax - 235, ay + 45, 207, stroke, 3); // forearm to cabinet edge
+        circ(ax - 250, ay + 35, 13, 208, stroke, 3, "rgba(251,240,216,0.15)"); // hand on cabinet
+        // neck + head
+        line(ax, ay + 70, ax, ay + 110, 210, stroke, 3);
+        circ(ax, ay, 70, 212, stroke, 3, "rgba(251,240,216,0.08)"); // round kind face
+        // silver bun
+        circ(ax + 4, ay - 62, 34, 214, "rgba(251,240,216,0.9)", 3, "rgba(251,240,216,0.35)");
+        // calm eyes + slight smile
+        line(ax - 28, ay - 6, ax - 12, ay - 6, 216, stroke, 3);
+        line(ax + 12, ay - 6, ax + 28, ay - 6, 217, stroke, 3);
+        const smile = P("M " + (ax - 24) + " " + (ay + 26) + " Q " + ax + " " + (ay + 44) + " " + (ax + 24) + " " + (ay + 26));
+        smile.setAttribute("stroke", stroke); smile.setAttribute("stroke-width", 3); smile.setAttribute("fill", "none"); smile.setAttribute("stroke-linecap", "round");
+        svg.appendChild(smile);
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const proxy = { t: 0, lamp: 0 };
+      // lamp warms up over first ~1.2s (enter power2.out), then holds
+      tl.to(proxy, { lamp: 1, duration: 1.2, ease: "power2.out" }, 0);
+      // drive the boil + draw from timeline time
+      tl.to(proxy, {
+        t: 14, duration: 14, ease: "none",
+        onUpdate: function () {
+          draw(Math.floor(proxy.t * 12), proxy.lamp);
+        }
+      }, 0);
+
+      // 3% slow push-in on the stage over the shot
+      tl.fromTo("#s1-stage", { scale: 1, transformOrigin: "46% 55%" }, { scale: 1.03, duration: 14, ease: "power2.inOut" }, 0);
+
+      // captions: cap1 holds, then cap2
+      tl.set("#s1-cap1", { opacity: 0 }, 0);
+      tl.set("#s1-cap2", { opacity: 0 }, 0);
+      tl.to("#s1-cap1", { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.0);
+      tl.to("#s1-cap1", { opacity: 0, duration: 0.25, ease: "power2.in" }, 6.3);
+      tl.set("#s1-cap1", { visibility: "hidden" }, 6.6);
+      tl.to("#s1-cap2", { opacity: 1, duration: 0.3, ease: "power2.out" }, 6.9);
+      tl.to("#s1-cap2", { opacity: 0, duration: 0.25, ease: "power2.in" }, 13.1);
+      tl.set("#s1-cap2", { visibility: "hidden" }, 13.4);
+
+      draw(0, 0);
+      window.__timelines["s1-hook"] = tl;
+      tl.seek(0);
+    })();
+  </script>
+</template>

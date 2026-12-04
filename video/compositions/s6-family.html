@@ -1,0 +1,107 @@
+<template>
+  <style>
+    #root {
+      position: absolute; inset: 0; overflow: hidden;
+      background: radial-gradient(120% 90% at 50% 46%, #3a2213 0%, #27160c 62%, #170e07 100%);
+      font-family: "Oswald", sans-serif;
+    }
+    #s6-grain {
+      position: absolute; inset: 0; opacity: 0.1;
+      background: repeating-linear-gradient(90deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.5) 1px, rgba(0,0,0,0) 3px, rgba(0,0,0,0) 9px);
+      mix-blend-mode: multiply; pointer-events: none; z-index: 30;
+    }
+    /* portrait phone footage sits right; a drawn presence callout sits left */
+    #s6-frame {
+      position: absolute; left: 1180px; top: 50%; transform: translateY(-50%);
+      width: 640px; height: 820px;
+      border: 16px solid #1b1b1e; border-radius: 42px;
+      box-shadow: 0 0 0 3px rgba(251,240,216,0.3), 0 18px 60px rgba(0,0,0,0.6);
+      background: #0c0c0e; z-index: 5;
+    }
+    #s6-video {
+      position: absolute; left: 1180px; top: 50%; transform: translateY(-50%);
+      width: 612px; height: 792px; object-fit: cover;
+      border-radius: 30px; z-index: 6;
+    }
+    /* left-side message/label block */
+    #s6-left { position: absolute; left: 110px; top: 190px; width: 920px; z-index: 20; }
+    #s6-title { font-family: "Oswald", sans-serif; font-weight: 600; font-size: 56px; color: #e6c572; letter-spacing: 0.01em; }
+    #s6-title .sub { display:block; font-family: "EB Garamond", Georgia, serif; font-size: 30px; color: #fbf0d8; opacity: 0.85; margin-top: 2px; font-weight: 400; }
+    /* green presence bar — the hero */
+    #s6-presence {
+      margin-top: 46px; display: inline-block; padding: 18px 28px;
+      background: rgba(32,86,54,0.92); border: 2px solid #4bbf7a; border-radius: 14px;
+      box-shadow: 0 0 36px rgba(75,191,122,0.45);
+    }
+    #s6-presence .dot { display:inline-block; width: 16px; height: 16px; border-radius: 50%; background: #4bbf7a; margin-right: 12px; vertical-align: middle; }
+    #s6-presence .zh { font-family: "EB Garamond", Georgia, serif; font-size: 34px; color: #d8f3e2; vertical-align: middle; }
+    #s6-presence .en { display:block; font-family: "EB Garamond", Georgia, serif; font-size: 28px; color: #a9dcc0; margin-top: 4px; margin-left: 28px; }
+    /* typed message bubble */
+    #s6-msg {
+      margin-top: 40px; max-width: 760px; padding: 22px 28px;
+      background: rgba(251,240,216,0.1); border-left: 5px solid #e6c572; border-radius: 12px;
+    }
+    #s6-msg .en { font-family: "EB Garamond", Georgia, serif; font-size: 36px; color: #fbf0d8; line-height: 1.3; }
+    #s6-caps { position: absolute; left: 0; right: 0; bottom: 56px; z-index: 45; }
+    .s6-cap { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 1500px; text-align: center; }
+    .s6-plate { display:inline-block; padding: 14px 32px; background: rgba(39,20,9,0.86); border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.55); }
+    .s6-dialect { font-family: "EB Garamond", Georgia, serif; color: #e6c572; font-size: 40px; line-height: 1.2; display:block; }
+    .s6-en { font-family: "EB Garamond", Georgia, serif; color: #fbf0d8; font-size: 34px; line-height: 1.25; display:block; margin-top: 4px; }
+  </style>
+
+  <div id="root" data-composition-id="s6-family" data-width="1920" data-height="1080">
+    <div id="s6-frame"></div>
+    <video id="s6-video" class="clip" muted playsinline
+           src="assets/video/two-phone.mp4"
+           data-start="0" data-duration="26" data-media-start="2.0" data-playback-rate="0.55"
+           data-track-index="0"></video>
+    <div id="s6-grain"></div>
+
+    <div id="s6-left" class="clip" data-start="0.3" data-duration="25.5" data-track-index="1">
+      <div id="s6-title-in">
+        <div id="s6-title">家人 &middot; FAMILY<span class="sub">her grandson types in English &mdash; the box tells her in dialect</span></div>
+      </div>
+      <div id="s6-presence-in">
+        <div id="s6-presence">
+          <span class="dot"></span><span class="zh">阿嫲正在听收音机</span>
+          <span class="en">Ah Ma is listening now</span>
+        </div>
+      </div>
+      <div id="s6-msg-in">
+        <div id="s6-msg"><span class="en">&ldquo;Ah Ma, I&rsquo;ll visit this Sunday with the kids.&rdquo;</span></div>
+      </div>
+    </div>
+
+    <div id="s6-caps" class="clip" data-start="11.5" data-duration="14.5" data-track-index="2" data-track-kind="captions">
+      <div id="s6-cap1" class="s6-cap">
+        <span class="s6-plate">
+          <span class="s6-dialect">阿嫲，今個禮拜日我帶啲細路返嚟睇你</span>
+          <span class="s6-en">The box speaks it: &ldquo;Ah Ma, I&rsquo;ll visit this Sunday with the kids.&rdquo;</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // title in
+      tl.fromTo("#s6-title-in", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.3);
+      // the green presence bar lights (the hero) — a gentle pop then settle
+      tl.set("#s6-presence-in", { opacity: 0, scale: 0.9, transformOrigin: "0% 50%" }, 0);
+      tl.to("#s6-presence-in", { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.5)" }, 2.2);
+      // message bubble arrives after she is shown listening
+      tl.set("#s6-msg-in", { opacity: 0, y: 14 }, 0);
+      tl.to("#s6-msg-in", { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 8.5);
+
+      // dialect caption when the message is spoken by the box
+      tl.set("#s6-cap1", { opacity: 0 }, 0);
+      tl.to("#s6-cap1", { opacity: 1, duration: 0.3, ease: "power2.out" }, 11.5);
+      tl.to("#s6-cap1", { opacity: 0, duration: 0.25, ease: "power2.in" }, 25.3);
+      tl.set("#s6-cap1", { visibility: "hidden" }, 25.6);
+
+      window.__timelines["s6-family"] = tl;
+      tl.seek(0);
+    })();
+  </script>
+</template>

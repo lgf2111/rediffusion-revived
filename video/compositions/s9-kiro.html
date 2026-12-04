@@ -1,0 +1,103 @@
+<template>
+  <style>
+    #root {
+      position: absolute; inset: 0; overflow: hidden;
+      background: radial-gradient(120% 90% at 50% 46%, #3a2213 0%, #27160c 62%, #170e07 100%);
+      font-family: "Oswald", sans-serif;
+    }
+    #s9-grain {
+      position: absolute; inset: 0; opacity: 0.1;
+      background: repeating-linear-gradient(90deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.5) 1px, rgba(0,0,0,0) 3px, rgba(0,0,0,0) 9px);
+      mix-blend-mode: multiply; pointer-events: none; z-index: 30;
+    }
+    #s9-title {
+      position: absolute; left: 50%; top: 90px; transform: translateX(-50%);
+      font-family: "Oswald", sans-serif; font-weight: 600; font-size: 58px; color: #e6c572;
+      z-index: 20; text-align: center;
+    }
+    .s9-card {
+      position: absolute; background: rgba(20,13,7,0.94);
+      border: 1px solid rgba(230,197,114,0.4); border-radius: 14px;
+      box-shadow: 0 14px 44px rgba(0,0,0,0.55);
+      font-family: "JetBrains Mono", monospace; padding: 26px 30px;
+    }
+    #s9-tree { left: 150px; top: 250px; width: 800px; height: 560px; }
+    #s9-tree .bar { color: #8f8f96; font-size: 22px; margin-bottom: 14px; }
+    #s9-tree .ln { font-size: 27px; line-height: 1.52; color: #e9dcc2; white-space: pre; }
+    #s9-tree .dir { color: #e6c572; }
+    #s9-tree .tag { color: #9fb6c9; }
+    #s9-tests { left: 1010px; top: 250px; width: 720px; height: 560px; }
+    #s9-tests .bar { color: #8f8f96; font-size: 22px; margin-bottom: 16px; }
+    #s9-tests .t { font-size: 25px; line-height: 1.7; color: #e9dcc2; white-space: pre; }
+    #s9-tests .ok { color: #4bbf7a; }
+    #s9-tests .pass { color: #4bbf7a; font-size: 27px; margin-top: 14px; display:block; }
+    #s9-caps { position: absolute; left: 0; right: 0; bottom: 70px; z-index: 45; }
+    .s9-cap { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 1600px; text-align: center; }
+    .s9-plate { display:inline-block; padding: 14px 32px; background: rgba(39,20,9,0.86); border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.55); }
+    .s9-en { font-family: "EB Garamond", Georgia, serif; color: #fbf0d8; font-size: 40px; line-height: 1.25; display:block; }
+    .s9-en b { color: #e6c572; font-weight: 600; }
+  </style>
+
+  <div id="root" data-composition-id="s9-kiro" data-width="1920" data-height="1080">
+    <div id="s9-title-wrap" class="clip" data-start="0.2" data-duration="11.8" data-track-index="1">
+      <div id="s9-title">Built with Kiro</div>
+    </div>
+
+    <div id="s9-tree-wrap" class="clip" data-start="0.6" data-duration="11.4" data-track-index="2">
+      <div id="s9-tree" class="s9-card">
+        <div class="bar">&#9679;&#9679;&#9679;&nbsp;&nbsp;.kiro/</div>
+        <div class="ln"><span class="dir">specs/</span></div>
+        <div class="ln">  broadcast-pipeline/  <span class="tag">req &middot; design &middot; tasks</span></div>
+        <div class="ln">  check-in-alerts/     <span class="tag">req &middot; design &middot; tasks</span></div>
+        <div class="ln">  family-pairing/      <span class="tag">req &middot; design &middot; tasks</span></div>
+        <div class="ln"><span class="dir">hooks/</span></div>
+        <div class="ln">  typecheck-on-save   block-secrets</div>
+        <div class="ln">  tests-after-task    senior-ux-review</div>
+        <div class="ln"><span class="dir">steering/</span></div>
+        <div class="ln">  product · tech · structure</div>
+        <div class="ln">  dialect-voice · senior-ux</div>
+      </div>
+    </div>
+
+    <div id="s9-tests-wrap" class="clip" data-start="1.2" data-duration="10.8" data-track-index="3">
+      <div id="s9-tests" class="s9-card">
+        <div class="bar">&#9679;&#9679;&#9679;&nbsp;&nbsp;vitest &mdash; property tests</div>
+        <div class="t" id="s9-t1"><span class="ok">&check;</span> checkin.property    deadline never in the past</div>
+        <div class="t" id="s9-t2"><span class="ok">&check;</span> pairing.property    codes are unique, 6 chars</div>
+        <div class="t" id="s9-t3"><span class="ok">&check;</span> room.property       each message seen once</div>
+        <div class="t" id="s9-t4"><span class="ok">&check;</span> prompt.property     message stays personal</div>
+        <span class="pass" id="s9-pass">Test Files  5 passed (5) &nbsp; Tests  22 passed (22)</span>
+      </div>
+    </div>
+
+    <div id="s9-grain"></div>
+
+    <div id="s9-caps" class="clip" data-start="0.8" data-duration="11.2" data-track-index="4" data-track-kind="captions">
+      <div id="s9-cap1" class="s9-cap">
+        <span class="s9-plate"><span class="s9-en">Built with Kiro &mdash; <b>spec-driven</b>, agent hooks, steering, property tests.</span></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s9-title", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.2);
+      tl.fromTo("#s9-tree", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }, 0.6);
+      tl.fromTo("#s9-tests", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }, 1.2);
+      // tests tick in one by one, then the pass line pops
+      ["#s9-t1","#s9-t2","#s9-t3","#s9-t4"].forEach(function (s, i) {
+        tl.fromTo(s, { opacity: 0.15 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 2.2 + i*0.5);
+      });
+      tl.fromTo("#s9-pass", { opacity: 0, scale: 0.92, transformOrigin: "0% 50%" }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, 4.6);
+
+      tl.set("#s9-cap1", { opacity: 0 }, 0);
+      tl.to("#s9-cap1", { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.8);
+      tl.to("#s9-cap1", { opacity: 0, duration: 0.25, ease: "power2.in" }, 11.3);
+      tl.set("#s9-cap1", { visibility: "hidden" }, 11.6);
+
+      window.__timelines["s9-kiro"] = tl;
+      tl.seek(0);
+    })();
+  </script>
+</template>

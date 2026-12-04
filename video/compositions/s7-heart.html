@@ -1,0 +1,163 @@
+<template>
+  <style>
+    #root {
+      position: absolute; inset: 0; overflow: hidden;
+      background: radial-gradient(120% 90% at 42% 48%, #3a2213 0%, #27160c 60%, #170e07 100%);
+      font-family: "Oswald", sans-serif;
+    }
+    #s7-grain {
+      position: absolute; inset: 0; opacity: 0.1;
+      background: repeating-linear-gradient(90deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.5) 1px, rgba(0,0,0,0) 3px, rgba(0,0,0,0) 9px);
+      mix-blend-mode: multiply; pointer-events: none; z-index: 30;
+    }
+    #s7-stage { position: absolute; inset: 0; }
+    .s7-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    /* glow behind the button; hue shifts red->green via two stacked glows */
+    #s7-glow-red {
+      position: absolute; left: 50%; top: 50%; width: 520px; height: 520px; transform: translate(-50%,-50%);
+      border-radius: 50%; background: radial-gradient(circle, rgba(180,36,28,0.5) 0%, rgba(180,36,28,0) 68%);
+      z-index: 13; pointer-events: none;
+    }
+    #s7-glow-green {
+      position: absolute; left: 50%; top: 50%; width: 560px; height: 560px; transform: translate(-50%,-50%);
+      border-radius: 50%; background: radial-gradient(circle, rgba(75,191,122,0.55) 0%, rgba(75,191,122,0) 68%);
+      z-index: 14; opacity: 0; pointer-events: none;
+    }
+    #s7-vignette {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(120% 100% at 50% 45%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.6) 100%);
+      z-index: 40;
+    }
+    #s7-caps { position: absolute; left: 0; right: 0; bottom: 110px; z-index: 45; }
+    .s7-cap { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 1500px; text-align: center; }
+    .s7-plate { display:inline-block; padding: 16px 34px; background: rgba(39,20,9,0.84); border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.5); }
+    .s7-en { font-family: "EB Garamond", Georgia, serif; color: #fbf0d8; font-size: 42px; line-height: 1.25; display:block; }
+  </style>
+
+  <div id="root" data-composition-id="s7-heart" data-width="1920" data-height="1080" data-layout-allow-overflow>
+    <div id="s7-grain"></div>
+    <div id="s7-stage" class="clip" data-start="0" data-duration="16" data-track-index="0">
+      <div id="s7-glow-red"></div>
+      <div id="s7-glow-green"></div>
+      <svg id="s7-draw" class="s7-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice"></svg>
+    </div>
+
+    <div id="s7-caps" class="clip" data-start="0.6" data-duration="15.4" data-track-index="1" data-track-kind="captions">
+      <div id="s7-cap1" class="s7-cap">
+        <span class="s7-plate"><span class="s7-en">Every morning, one button tells the family she&rsquo;s OK.</span></span>
+      </div>
+      <div id="s7-cap2" class="s7-cap">
+        <span class="s7-plate"><span class="s7-en">If she doesn&rsquo;t, they&rsquo;ll know.</span></span>
+      </div>
+    </div>
+
+    <div id="s7-vignette"></div>
+  </div>
+
+  <script>
+    (function () {
+      const NS = "http://www.w3.org/2000/svg";
+      const svg = document.getElementById("s7-draw");
+      function jit(seed,i,amp){const x=Math.sin((seed*12.9898+i*78.233))*43758.5453;const f=x-Math.floor(x);return (f-0.5)*2*amp;}
+      // press: 0 (hand away) .. 1 (pressed) ; ok: 0 red .. 1 green+已报平安
+      function draw(frameSeed, press, ok) {
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        const stroke="#fbf0d8", sw=3;
+        function line(x1,y1,x2,y2,i,col,w){const el=document.createElementNS(NS,"line");el.setAttribute("x1",x1+jit(frameSeed,i,1.3));el.setAttribute("y1",y1+jit(frameSeed,i+1,1.3));el.setAttribute("x2",x2+jit(frameSeed,i+2,1.3));el.setAttribute("y2",y2+jit(frameSeed,i+3,1.3));el.setAttribute("stroke",col||stroke);el.setAttribute("stroke-width",w||sw);el.setAttribute("stroke-linecap","round");svg.appendChild(el);}
+        function poly(pts,i,col,w,fill){const el=document.createElementNS(NS,"polygon");el.setAttribute("points",pts.map((p,k)=>(p[0]+jit(frameSeed,i+k,1.2))+","+(p[1]+jit(frameSeed,i+k+50,1.2))).join(" "));el.setAttribute("stroke",col||stroke);el.setAttribute("stroke-width",w||sw);el.setAttribute("fill",fill||"none");el.setAttribute("stroke-linejoin","round");svg.appendChild(el);}
+        function circ(cx,cy,r,i,col,w,fill){const el=document.createElementNS(NS,"circle");el.setAttribute("cx",cx);el.setAttribute("cy",cy);el.setAttribute("r",r);el.setAttribute("stroke",col||stroke);el.setAttribute("stroke-width",w||sw);el.setAttribute("fill",fill||"none");svg.appendChild(el);}
+
+        // Ah Ma on the left, reaching toward the big button at center
+        const ax=470, ay=430;
+        poly([[ax-110,ay+380],[ax-85,ay+120],[ax+85,ay+120],[ax+120,ay+380]],200,stroke,3,"rgba(180,36,28,0.16)");
+        line(ax-85,ay+160,ax+85,ay+160,205,"rgba(251,240,216,0.5)",2);
+        line(ax,ay+78,ax,ay+120,210,stroke,3);
+        circ(ax,ay,72,211,stroke,3,"rgba(251,240,216,0.06)");
+        circ(ax+4,ay-64,34,212,"rgba(251,240,216,0.85)",3,"rgba(251,240,216,0.3)");
+        // calm eyes; smile grows once OK
+        line(ax-30,ay-6,ax-12,ay-6,214,stroke,3);
+        line(ax+12,ay-6,ax+30,ay-6,215,stroke,3);
+        const sm=document.createElementNS(NS,"path");
+        const smileDepth = 20 + ok*22;
+        sm.setAttribute("d","M "+(ax-26)+" "+(ay+28)+" Q "+ax+" "+(ay+28+smileDepth)+" "+(ax+26)+" "+(ay+28));
+        sm.setAttribute("stroke",stroke);sm.setAttribute("stroke-width",3);sm.setAttribute("fill","none");sm.setAttribute("stroke-linecap","round");svg.appendChild(sm);
+
+        // the big round button at center, red -> green
+        const btnX=960, btnY=560, btnR=150;
+        const r=Math.round(180*(1-ok)+75*ok), g=Math.round(36*(1-ok)+191*ok), b=Math.round(28*(1-ok)+122*ok);
+        const pressOffset = press*10;
+        const btn=document.createElementNS(NS,"circle");
+        btn.setAttribute("cx",btnX);btn.setAttribute("cy",btnY+pressOffset);btn.setAttribute("r",btnR - press*6);
+        btn.setAttribute("fill","rgb("+r+","+g+","+b+")");btn.setAttribute("stroke","rgba(251,240,216,0.7)");btn.setAttribute("stroke-width",5);
+        svg.appendChild(btn);
+        // button label: 我好好 / I'm OK  -> after ok: 已报平安 / Reported safe
+        const t1=document.createElementNS(NS,"text");
+        t1.setAttribute("x",btnX);t1.setAttribute("y",btnY+pressOffset-6);t1.setAttribute("text-anchor","middle");
+        t1.setAttribute("font-family","EB Garamond, serif");t1.setAttribute("font-size",ok>0.5?46:54);t1.setAttribute("fill","#fbf0d8");
+        t1.textContent = ok>0.5 ? "已报平安" : "我好好";
+        svg.appendChild(t1);
+        const t2=document.createElementNS(NS,"text");
+        t2.setAttribute("x",btnX);t2.setAttribute("y",btnY+pressOffset+42);t2.setAttribute("text-anchor","middle");
+        t2.setAttribute("font-family","Oswald, sans-serif");t2.setAttribute("font-size",34);t2.setAttribute("fill","#fbf0d8");
+        t2.textContent = ok>0.5 ? "Reported safe" : "I'M OK";
+        svg.appendChild(t2);
+        // check mark appears when OK
+        if (ok>0.5){
+          const ck=document.createElementNS(NS,"path");
+          ck.setAttribute("d","M "+(btnX-40)+" "+(btnY+pressOffset-78)+" l 24 24 l 46 -52");
+          ck.setAttribute("stroke","#fbf0d8");ck.setAttribute("stroke-width",8);ck.setAttribute("fill","none");ck.setAttribute("stroke-linecap","round");ck.setAttribute("stroke-linejoin","round");ck.setAttribute("opacity",(ok-0.5)*2);
+          svg.appendChild(ck);
+        }
+
+        // Ah Ma's arm/hand pressing — hand approaches button from the left as press rises
+        const hx = ax+120 + press*(btnX-btnR-ax-120);
+        const hy = ay+150 + press*(btnY-ay-150);
+        line(ax+85,ay+170,hx-10,hy,230,stroke,3);
+        circ(hx,hy,16,231,stroke,3,"rgba(251,240,216,0.12)");
+
+        // family phone on the right showing the tick, lights up when ok
+        const px=1560, py=540, pw=220, ph=380;
+        const pr=document.createElementNS(NS,"rect");
+        pr.setAttribute("x",px-pw/2);pr.setAttribute("y",py-ph/2);pr.setAttribute("width",pw);pr.setAttribute("height",ph);pr.setAttribute("rx",26);
+        pr.setAttribute("fill","rgba(12,12,14,0.95)");pr.setAttribute("stroke","rgba(251,240,216,0.5)");pr.setAttribute("stroke-width",3);
+        svg.appendChild(pr);
+        const ps=document.createElementNS(NS,"rect");
+        ps.setAttribute("x",px-pw/2+12);ps.setAttribute("y",py-ph/2+12);ps.setAttribute("width",pw-24);ps.setAttribute("height",ph-24);ps.setAttribute("rx",16);
+        ps.setAttribute("fill", ok>0.5 ? "rgba(32,86,54,0.95)" : "rgba(30,34,40,0.95)");
+        svg.appendChild(ps);
+        if (ok>0.5){
+          const g2=document.createElementNS(NS,"circle");g2.setAttribute("cx",px);g2.setAttribute("cy",py-70);g2.setAttribute("r",34);g2.setAttribute("fill","#4bbf7a");g2.setAttribute("opacity",(ok-0.5)*2);svg.appendChild(g2);
+          const ck2=document.createElementNS(NS,"path");ck2.setAttribute("d","M "+(px-16)+" "+(py-70)+" l 10 11 l 20 -24");ck2.setAttribute("stroke","#fff");ck2.setAttribute("stroke-width",6);ck2.setAttribute("fill","none");ck2.setAttribute("stroke-linecap","round");ck2.setAttribute("stroke-linejoin","round");ck2.setAttribute("opacity",(ok-0.5)*2);svg.appendChild(ck2);
+          const tt=document.createElementNS(NS,"text");tt.setAttribute("x",px);tt.setAttribute("y",py+4);tt.setAttribute("text-anchor","middle");tt.setAttribute("font-family","EB Garamond, serif");tt.setAttribute("font-size",22);tt.setAttribute("fill","#d8f3e2");tt.setAttribute("opacity",(ok-0.5)*2);tt.textContent="Ah Ma pressed";svg.appendChild(tt);
+          const tt2=document.createElementNS(NS,"text");tt2.setAttribute("x",px);tt2.setAttribute("y",py+34);tt2.setAttribute("text-anchor","middle");tt2.setAttribute("font-family","EB Garamond, serif");tt2.setAttribute("font-size",22);tt2.setAttribute("fill","#d8f3e2");tt2.setAttribute("opacity",(ok-0.5)*2);tt2.textContent="I'm OK · 9:14am";svg.appendChild(tt2);
+        }
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const proxy = { t: 0, press: 0, ok: 0 };
+      // hand reaches and presses ~3.5..5.5s, button flips to green on the press
+      tl.to(proxy, { press: 1, duration: 2.0, ease: "power2.inOut" }, 3.5);
+      tl.to(proxy, { ok: 1, duration: 0.6, ease: "power2.out" }, 5.5);
+      // a tiny release bounce but hand stays in contact with the button
+      tl.to(proxy, { press: 0.9, duration: 0.5, ease: "power2.out" }, 6.0);
+      tl.to(proxy, { t: 16, duration: 16, ease: "none", onUpdate: function(){ draw(Math.floor(proxy.t*12), proxy.press, proxy.ok); } }, 0);
+      // glow swap red -> green on OK
+      tl.fromTo("#s7-glow-red", { opacity: 0.9 }, { opacity: 0, duration: 0.6, ease: "power2.out" }, 5.5);
+      tl.fromTo("#s7-glow-green", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 5.5);
+      tl.fromTo("#s7-stage", { scale: 1, transformOrigin: "50% 52%" }, { scale: 1.03, duration: 16, ease: "power2.inOut" }, 0);
+
+      tl.set("#s7-cap1", { opacity: 0 }, 0);
+      tl.set("#s7-cap2", { opacity: 0 }, 0);
+      tl.to("#s7-cap1", { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.6);
+      tl.to("#s7-cap1", { opacity: 0, duration: 0.25, ease: "power2.in" }, 8.0);
+      tl.set("#s7-cap1", { visibility: "hidden" }, 8.3);
+      tl.to("#s7-cap2", { opacity: 1, duration: 0.3, ease: "power2.out" }, 8.6);
+      tl.to("#s7-cap2", { opacity: 0, duration: 0.25, ease: "power2.in" }, 15.2);
+      tl.set("#s7-cap2", { visibility: "hidden" }, 15.5);
+
+      draw(0, 0, 0);
+      window.__timelines["s7-heart"] = tl;
+      tl.seek(0);
+    })();
+  </script>
+</template>

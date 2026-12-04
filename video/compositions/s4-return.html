@@ -1,0 +1,129 @@
+<template>
+  <style>
+    #root {
+      position: absolute; inset: 0; overflow: hidden;
+      background: radial-gradient(120% 90% at 50% 46%, #3a2213 0%, #27160c 60%, #180f08 100%);
+      font-family: "Oswald", sans-serif;
+    }
+    #s4-grain {
+      position: absolute; inset: 0; opacity: 0.1;
+      background: repeating-linear-gradient(90deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.5) 1px, rgba(0,0,0,0) 3px, rgba(0,0,0,0) 9px);
+      mix-blend-mode: multiply; pointer-events: none;
+    }
+    #s4-stage { position: absolute; inset: 0; }
+    .s4-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    /* warm ignite glow behind the screen */
+    #s4-ignite {
+      position: absolute; left: 50%; top: 48%; width: 760px; height: 540px;
+      transform: translate(-50%,-50%); border-radius: 30px;
+      background: radial-gradient(ellipse, rgba(230,197,114,0.45) 0%, rgba(230,197,114,0.15) 45%, rgba(230,197,114,0) 72%);
+      opacity: 0; z-index: 14; pointer-events: none;
+    }
+    #s4-vignette {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(120% 100% at 50% 45%, rgba(0,0,0,0) 52%, rgba(0,0,0,0.6) 100%);
+      z-index: 40;
+    }
+    #s4-caps { position: absolute; left: 0; right: 0; bottom: 110px; z-index: 45; }
+    .s4-cap { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 1500px; text-align: center; }
+    .s4-plate { display:inline-block; padding: 16px 34px; background: rgba(39,20,9,0.82); border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.5); }
+    .s4-en { font-family: "EB Garamond", Georgia, serif; color: #fbf0d8; font-size: 42px; line-height: 1.25; display:block; }
+    .s4-en b { color: #e6c572; font-weight: 600; }
+  </style>
+
+  <div id="root" data-composition-id="s4-return" data-width="1920" data-height="1080" data-layout-allow-overflow>
+    <div id="s4-grain"></div>
+    <div id="s4-stage" class="clip" data-start="0" data-duration="16" data-track-index="0">
+      <div id="s4-ignite"></div>
+      <svg id="s4-draw" class="s4-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice"></svg>
+    </div>
+
+    <div id="s4-caps" class="clip" data-start="0.6" data-duration="15.4" data-track-index="1" data-track-kind="captions">
+      <div id="s4-cap1" class="s4-cap">
+        <span class="s4-plate"><span class="s4-en"><b>Rediffusion Revived</b> turns any old phone</span></span>
+      </div>
+      <div id="s4-cap2" class="s4-cap">
+        <span class="s4-plate"><span class="s4-en">back into the box &mdash; it just sits on the shelf.</span></span>
+      </div>
+    </div>
+
+    <div id="s4-vignette"></div>
+  </div>
+
+  <script>
+    (function () {
+      const NS = "http://www.w3.org/2000/svg";
+      const svg = document.getElementById("s4-draw");
+      function jit(seed,i,amp){const x=Math.sin((seed*12.9898+i*78.233))*43758.5453;const f=x-Math.floor(x);return (f-0.5)*2*amp;}
+      // slideP: phone slide-in 0..1 ; lit: screen ignite 0..1
+      function draw(frameSeed, slideP, lit) {
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        const stroke="#fbf0d8", sw=3;
+        function line(x1,y1,x2,y2,i,col,w){const el=document.createElementNS(NS,"line");el.setAttribute("x1",x1+jit(frameSeed,i,1.2));el.setAttribute("y1",y1+jit(frameSeed,i+1,1.2));el.setAttribute("x2",x2+jit(frameSeed,i+2,1.2));el.setAttribute("y2",y2+jit(frameSeed,i+3,1.2));el.setAttribute("stroke",col||stroke);el.setAttribute("stroke-width",w||sw);el.setAttribute("stroke-linecap","round");svg.appendChild(el);}
+        function rect(x,y,w,h,rx,i,col,sww,fill){const el=document.createElementNS(NS,"rect");el.setAttribute("x",x+jit(frameSeed,i,1.0));el.setAttribute("y",y+jit(frameSeed,i+1,1.0));el.setAttribute("width",w);el.setAttribute("height",h);if(rx)el.setAttribute("rx",rx);el.setAttribute("stroke",col||stroke);el.setAttribute("stroke-width",sww||sw);el.setAttribute("fill",fill||"none");svg.appendChild(el);}
+        function circ(cx,cy,r,i,col,w,fill){const el=document.createElementNS(NS,"circle");el.setAttribute("cx",cx);el.setAttribute("cy",cy);el.setAttribute("r",r);el.setAttribute("stroke",col||stroke);el.setAttribute("stroke-width",w||sw);el.setAttribute("fill",fill||"none");svg.appendChild(el);}
+
+        // shelf
+        line(360,820,1560,820,60,"rgba(251,240,216,0.45)",2);
+        line(360,820,410,900,61,"rgba(251,240,216,0.3)",2);
+        line(1560,820,1510,900,62,"rgba(251,240,216,0.3)",2);
+
+        // the brown Rediffusion frame (teak cabinet, open front where the phone slots)
+        const fx=680, fy=320, fw=560, fh=500;
+        rect(fx,fy,fw,fh,24,100,stroke,5,"rgba(74,37,15,0.92)"); // outer teak frame
+        rect(fx+40,fy+40,fw-80,fh-150,16,101,"rgba(251,240,216,0.5)",3,"rgba(28,16,8,0.9)"); // screen recess
+        // teak base strip with knob + button (echoes the real box)
+        circ(fx+110,fy+fh-55,30,110,"#e6c572",4,"rgba(230,197,114,0.3)");
+        circ(fx+fw-110,fy+fh-55,34,111,"#b4241c",4,"rgba(180,36,28,0.4)");
+
+        // the phone sliding into the recess from the right
+        const px0 = 1750, px1 = fx + fw/2; // target center x
+        const px = px0 + (px1 - px0) * slideP;
+        const py = fy + 40 + (fh-150)/2;
+        const pw=230, ph=400;
+        // phone body (dark until lit)
+        const body=document.createElementNS(NS,"rect");
+        body.setAttribute("x",px-pw/2);body.setAttribute("y",py-ph/2);body.setAttribute("width",pw);body.setAttribute("height",ph);body.setAttribute("rx",22);
+        body.setAttribute("fill","rgba(20,14,9,0.95)");body.setAttribute("stroke","rgba(251,240,216,0.5)");body.setAttribute("stroke-width",3);
+        svg.appendChild(body);
+        // screen fill: cold-dark -> warm box UI as lit rises
+        const scr=document.createElementNS(NS,"rect");
+        scr.setAttribute("x",px-pw/2+12);scr.setAttribute("y",py-ph/2+12);scr.setAttribute("width",pw-24);scr.setAttribute("height",ph-24);scr.setAttribute("rx",14);
+        scr.setAttribute("fill","rgba("+Math.round(74+ (74)*lit)+","+Math.round(37+90*lit)+","+Math.round(15+60*lit)+","+(0.9)+")");
+        svg.appendChild(scr);
+        if (lit > 0.15) {
+          // box UI appears on the lit screen: grille + amber lamp + red button
+          const gy = py - ph/2 + 70;
+          const grille=document.createElementNS(NS,"rect");
+          grille.setAttribute("x",px-70);grille.setAttribute("y",gy);grille.setAttribute("width",140);grille.setAttribute("height",90);grille.setAttribute("rx",8);
+          grille.setAttribute("fill","rgba(40,22,10,"+lit+")");grille.setAttribute("stroke","rgba(251,240,216,"+(0.6*lit)+")");grille.setAttribute("stroke-width",2);
+          svg.appendChild(grille);
+          for(let k=0;k<6;k++){const l=document.createElementNS(NS,"line");l.setAttribute("x1",px-64);l.setAttribute("y1",gy+12+k*13);l.setAttribute("x2",px+64);l.setAttribute("y2",gy+12+k*13);l.setAttribute("stroke","rgba(251,240,216,"+(0.25*lit)+")");l.setAttribute("stroke-width",1.5);svg.appendChild(l);}
+          const lamp=document.createElementNS(NS,"circle");lamp.setAttribute("cx",px);lamp.setAttribute("cy",gy+150);lamp.setAttribute("r",13);lamp.setAttribute("fill","rgba(230,197,114,"+lit+")");svg.appendChild(lamp);
+          const redb=document.createElementNS(NS,"circle");redb.setAttribute("cx",px);redb.setAttribute("cy",py+ph/2-60);redb.setAttribute("r",30);redb.setAttribute("fill","rgba(180,36,28,"+lit+")");redb.setAttribute("stroke","rgba(251,240,216,"+(0.5*lit)+")");redb.setAttribute("stroke-width",2);svg.appendChild(redb);
+        }
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const proxy = { t: 0, slide: 0, lit: 0 };
+      tl.to(proxy, { slide: 1, duration: 3.0, ease: "power2.inOut" }, 0.6); // phone slides in
+      tl.to(proxy, { lit: 1, duration: 2.0, ease: "power2.out" }, 3.8);     // screen ignites warm
+      tl.to(proxy, { t: 16, duration: 16, ease: "none", onUpdate: function(){ draw(Math.floor(proxy.t*12), proxy.slide, proxy.lit); } }, 0);
+      tl.fromTo("#s4-ignite", { opacity: 0 }, { opacity: 1, duration: 2.0, ease: "power2.out" }, 3.8);
+      tl.fromTo("#s4-stage", { scale: 1, transformOrigin: "50% 48%" }, { scale: 1.04, duration: 16, ease: "power2.inOut" }, 0);
+
+      tl.set("#s4-cap1", { opacity: 0 }, 0);
+      tl.set("#s4-cap2", { opacity: 0 }, 0);
+      tl.to("#s4-cap1", { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.6);
+      tl.to("#s4-cap1", { opacity: 0, duration: 0.25, ease: "power2.in" }, 7.0);
+      tl.set("#s4-cap1", { visibility: "hidden" }, 7.3);
+      tl.to("#s4-cap2", { opacity: 1, duration: 0.3, ease: "power2.out" }, 7.6);
+      tl.to("#s4-cap2", { opacity: 0, duration: 0.25, ease: "power2.in" }, 15.2);
+      tl.set("#s4-cap2", { visibility: "hidden" }, 15.5);
+
+      draw(0, 0, 0);
+      window.__timelines["s4-return"] = tl;
+      tl.seek(0);
+    })();
+  </script>
+</template>
