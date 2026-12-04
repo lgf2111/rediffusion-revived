@@ -559,3 +559,13 @@ Scripts follow `dialect-voice.md`: written Cantonese (係/唔/嘅/咗), warm sto
 **Fix:** resolved a warm nostalgic instrumental via `media-use resolve --type bgm` (.media/audio/bgm/bgm_001.wav, 82s), looped it to 160s and ducked to ~-30 dB mean into assets/audio/bed.mp3 on its own track; reordered s1 so the narrator caption leads at ~1.4s (synced to n1) and the weather demo follows.
 
 **Verified:** `npx hyperframes check` passed (0 errors). `ffmpeg silencedetect` on the final render found **no silence gap longer than 2s** anywhere, confirming the bed fills the dead air. Final render video/renders/video_2026-12-05_01-59-28.mp4 (37.6 MB, 160s, video+audio). Commits 7be4b22 (fix), repo pushed. Also surfaced the live URLs from docs/SUBMISSION.md: repo https://github.com/lgf2111/rediffusion-revived, app https://rediffusion-revived.vercel.app (both 200).
+
+## 2026-12-05 02:20 SGT · Video rebuild foundation: app-identical SFX, hid dev badge (read Next.js docs first)
+
+**Feature:** device testing (adb) + following the workspace AGENTS.md rule to read the installed Next.js docs before config changes
+
+**What:** The person asked for a full video rebuild (real screen recordings replacing the drawn mockups, button-press SFX identical to the webapp, narration synced to subtitles, quieter music, box-wakeup at 0:07, Cantonese end line). Built the foundation: (1) regenerated the app's 5 Web Audio SFX (click, chime, ok, ident, tune-in) as WAV files by transcribing the exact oscillator specs from src/lib/audio/sfx.ts, so the video's button sounds match the live app; (2) hid the Next.js dev badge that was leaking into box screenshots.
+
+**What it caught/respected:** per AGENTS.md ("this is NOT the Next.js you know"), read node_modules/next/dist/docs/.../devIndicators.md before editing next.config.ts rather than guessing the API; confirmed `devIndicators: false` is correct for this version. adb identified the connected device as the SM-J111F box phone (Android 5.1.1), relevant to a separate pending "update my phone" request I paused on (ambiguous; one reading is an irreversible OS flash).
+
+**Verified:** `npx tsc --noEmit` clean. SFX files in video/assets/audio/sfx/ (click/chime/ok/ident.wav). Commit 5228796.
