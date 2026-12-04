@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RediffusionBox } from "@/components/box/RediffusionBox";
 import { FamilyApp } from "@/components/family/FamilyApp";
 import { useDemo } from "@/components/demo/DemoStore";
 import { useLang } from "@/components/i18n/LangProvider";
+
+const BOX_DESIGN_W = 760; // the box renders at this fixed width, then scales to fit
 
 /**
  * Demo stage. On desktop: box and family phone side by side, one shared state.
@@ -16,6 +18,26 @@ export function DemoStage() {
   const { nowPlaying, voiceOn, setVoiceOn, okFeedback, connecting, ready, tuneInNews, incoming } = useDemo();
   const { t } = useLang();
   const [mobileView, setMobileView] = useState<"box" | "family">("box");
+
+  // Scale the fixed-size landscape box to fit its frame width (never crop).
+  const fitRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = fitRef.current;
+    if (!el) return;
+    const inner = el.querySelector<HTMLElement>(".rb-fit-inner");
+    const apply = () => {
+      const scale = el.clientWidth / BOX_DESIGN_W;
+      if (inner) inner.style.setProperty("--rb-scale", String(scale));
+    };
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    window.addEventListener("resize", apply);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", apply);
+    };
+  }, [mobileView]);
 
   return (
     <div>
@@ -69,8 +91,15 @@ export function DemoStage() {
               className="motion-safe-anim pointer-events-none absolute -inset-8 rounded-[48px] bg-[radial-gradient(circle,rgba(255,170,40,0.22),transparent_65%)]"
               style={{ animation: "lamp-glow 4s ease-in-out infinite" }}
             />
-            <div className="relative mx-auto aspect-[560/360] max-h-[62vh] w-full max-w-full overflow-hidden rounded-[28px] border-[10px] border-[#1b120c] bg-black shadow-[0_30px_80px_rgba(0,0,0,0.7)]">
-              <RediffusionBox framed />
+            {/* The box renders at a fixed landscape design size and scales to fit
+                the frame width, so the whole cabinet is always visible (never
+                cropped) on any screen — portrait phones included. */}
+            <div ref={fitRef} className="relative mx-auto aspect-[760/489] w-full max-w-full overflow-hidden rounded-[28px] border-[10px] border-[#1b120c] bg-black shadow-[0_30px_80px_rgba(0,0,0,0.7)]">
+              <div className="rb-fit">
+                <div className="rb-fit-inner">
+                  <RediffusionBox framed />
+                </div>
+              </div>
             </div>
           </div>
           <div className="mt-4 w-full rounded-xl bg-black/40 p-3 text-sm ring-1 ring-amber-200/10" aria-live="polite">

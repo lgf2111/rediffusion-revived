@@ -306,3 +306,13 @@ Evidence lives in the commit history (one commit per completed task) and in the 
 **What:** User wanted the toggle to offer English / 简体字 / 繁体字, not EN/中文. Reworked i18n to three langs (`en`, `cn`, `tw`), made the toggle a 3-segment authored control, and generated **Traditional from the Simplified source at runtime via `opencc-js`** (one Chinese source to maintain, no error-prone hand-translation). Persists in localStorage. Box face stays bilingual (senior-ux).
 
 **Verified (WebKit touch):** all 3 segments present; tagline switches English → 依然讲…收音机 (简体) → 依然講…收音機 (繁體); persists across reload; Traditional contains 機/鄉 and no simplified 机/乡. tsc clean, build passes. Commit pending push.
+
+## 2026-12-04 18:15 SGT · Fixed landscape box clipped on portrait phones
+
+**Feature:** device testing at the REAL viewport (portrait mobile), catching a gap in prior tests
+
+**What:** User's screenshot showed the landscape box crushed/clipped inside the portrait phone frame (新闻 cut, I'm OK button sliced). Root cause: the prior sub-agent verified at a **landscape** viewport (844×390), so it never saw the portrait-phone (390×844) breakage a judge hits. The landscape box's fixed-px internals overflowed the frame and `overflow-hidden` cropped them.
+
+**Fix:** render the framed box at a fixed 760×489 design size and scale it to the frame width via a `ResizeObserver`-driven `--rb-scale` transform (whole cabinet always visible, never cropped; Chrome-55-safe). Verified with Playwright **WebKit at 390×844 portrait**: knob, brand plate, Listen, and I'm OK are all FULLY VISIBLE (inside the 390 width) and I'm OK taps. Screenshot `docs/screenshots/FIXED-portrait-box.png`. tsc clean, build passes.
+
+**Process note (from user):** all UI verification must run at the portrait mobile viewport judges use, not just landscape/desktop.
