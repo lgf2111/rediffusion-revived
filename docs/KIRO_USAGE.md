@@ -224,3 +224,11 @@ Evidence lives in the commit history (one commit per completed task) and in the 
 **Verified:** 5/5 Playwright touch taps PASS (box I'm OK in demo, Family tab switch, family composer, standalone /box, standalone /family). Screenshot `docs/screenshots/mobile-demo-box.png` shows the box fitting a phone with the knob + green I'm OK reachable. tsc clean, build passes.
 
 **Known minor polish:** the framed I'm OK button can wrap its label on the narrowest phones; functional, cosmetic only.
+
+## 2026-12-04 17:20 SGT · Diagnosing a remote-only mobile tap failure
+
+**Feature:** cross-engine device testing (WebKit, not just Chromium) + request-level inspection
+
+**What:** User reported that on their real phone (Safari AND Brave) they could scroll but tap nothing — including the EN/中文 toggle — while the same build taps fine on the Mac. Reproduced across engines: launched Playwright **WebKit** (Safari's engine) with touch emulation and loaded the app over the **Tailscale IP** the phone uses. Found all JS chunks return 200 with no failed requests or page errors, and taps worked in-emulator — so the code is sound. The remaining difference from the phone was the **Next dev server's HMR websocket**, which can hang hydration on a remote host while localhost is unaffected.
+
+**What it saved:** avoided thrashing the UI code for a non-code problem. Fix: switched from `next dev` to a **production server** (`npm run build` + `next start -H 0.0.0.0`), which has no HMR. Verified over the Tailscale IP in WebKit: tapping 中文 changed the Tune-in label "▶ 收听新闻 Tune in to live news" → "▶ 收听新闻 收听实时新闻", proving hydration + handlers run. No app-code change this turn; this is an infra/serving fix. Awaiting the user's real-phone retry to confirm.
