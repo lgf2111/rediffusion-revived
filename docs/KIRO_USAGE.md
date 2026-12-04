@@ -519,3 +519,13 @@ Scripts follow `dialect-voice.md`: written Cantonese (係/唔/嘅/咗), warm sto
 **What it caught:** while tracing a separate bug the person reported — narration audio not matching the burned-in subtitles — confirmed it is real: the 10 voiced narration lines (`scripts/gen-narration.mjs`) and the per-scene English captions in `video/compositions/*.html` were authored as two independent scripts, so audio and caption say different words (e.g. n1 audio "this little brown box spoke Singapore's dialects" vs s1 caption "this little box spoke to Singapore — the news, the weather, old stories"). Flagged for a caption-to-voiceover alignment pass before the final render.
 
 **Evidence:** screenshot `/Users/jeff/.t3/userdata/browser-artifacts/browser-screenshot-localhost-mx98u4ct-35b81b7a.png`; page served 200 with no console errors. Mismatch visible by diffing `scripts/gen-narration.mjs` lines against `grep 's[0-9]-en' video/compositions/*.html`. Family UI (`src/app/globals.css`, `src/components/family/FamilyApp.tsx`) still uncommitted, pending the person's approval.
+
+## 2026-12-05 01:55 SGT · Parallel sub-agent aligned captions to the voiced narration
+
+**Feature:** custom sub-agent (general-task-execution) with the HyperFrames skill, run in parallel while the main agent handled an audio-licensing decision
+
+**What it caught/fixed:** the person noticed the spoken narration didn't match the burned-in English subtitles. Root cause was two independently authored scripts (scripts/gen-narration.mjs audio vs the s*-en captions in video/compositions). Delegated a caption-rewrite pass to a fresh-context sub-agent with the authoritative 10 voiced lines; it rewrote the English captions in 7 scenes (s1,s2,s3,s4,s7,s8,s9) to match the audio word-for-word, correctly leaving s5/s6 dialect box-lines and all timing/styling untouched.
+
+**Verification note:** the sub-agent's prose report drifted onto unrelated steering topics (iPhone testing), so I did not trust it — I diffed every changed caption against the voiced lines myself and re-ran the check gate. `npx hyperframes check` → **0 errors, 0 warnings** (the 2 prior craft warnings cleared with the shorter caption text). Files: video/compositions/s{1,2,3,4,7,8,9}-*.html. Not yet rendered — batched with a pending box-sound change.
+
+**Audio licensing (device/media honesty):** installed yt-dlp and identified the Rediffusion clip the person linked as "1960年代 Singapore Rediffusion - From Your House" by F H Lew, license NA (all-rights-reserved, not CC). Did not embed it — the hackathon hard rule forbids copyrighted audio without permission; offered to use it only with the person's rights confirmation or the uploader's permission, else a rights-safe synthesized period sound.
