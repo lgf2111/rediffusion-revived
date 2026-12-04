@@ -11,7 +11,63 @@ import {
   mockDialectPreview,
 } from "@/lib/mock/data";
 
-const CHANNEL_ICON: Record<string, string> = { news: "📰", stories: "📖", family: "💌" };
+/* One authored icon set: a single 24-grid, 1.8 stroke, round caps. Replaces
+   the emoji that read as a borrowed system rather than a designed product. */
+type IconProps = { className?: string };
+function stroke(className?: string) {
+  return {
+    className,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+  };
+}
+const IconNews = (p: IconProps) => (
+  <svg {...stroke(p.className)}>
+    <path d="M4 5h11v14H5a1 1 0 0 1-1-1V5Z" />
+    <path d="M15 8h4a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-4" />
+    <path d="M7 8h5M7 11h5M7 14h3" />
+  </svg>
+);
+const IconStory = (p: IconProps) => (
+  <svg {...stroke(p.className)}>
+    <path d="M12 6c-1.6-1.2-3.6-1.5-6-1v12c2.4-.5 4.4-.2 6 1 1.6-1.2 3.6-1.5 6-1V5c-2.4-.5-4.4-.2-6 1Z" />
+    <path d="M12 6v13" />
+  </svg>
+);
+const IconFamily = (p: IconProps) => (
+  <svg {...stroke(p.className)}>
+    <path d="M4 7a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7Z" />
+    <path d="m5 7 7 5 7-5" />
+  </svg>
+);
+const IconCheck = (p: IconProps) => (
+  <svg {...stroke(p.className)}>
+    <path d="m5 13 4 4 10-11" />
+  </svg>
+);
+const IconWaiting = (p: IconProps) => (
+  <svg {...stroke(p.className)}>
+    <circle cx="12" cy="12" r="8" />
+    <path d="M12 8v4l3 2" />
+  </svg>
+);
+const IconSend = (p: IconProps) => (
+  <svg {...stroke(p.className)}>
+    <path d="M4 12 20 4l-4 16-4-6-8-2Z" />
+    <path d="m12 14 4-6" />
+  </svg>
+);
+
+const CHANNEL_ICON: Record<string, (p: IconProps) => React.ReactElement> = {
+  news: IconNews,
+  stories: IconStory,
+  family: IconFamily,
+};
 
 export function FamilyApp() {
   const { checkedInAt, channel, nowPlaying, sendMessage, messages } = useDemo();
@@ -19,6 +75,7 @@ export function FamilyApp() {
   const [sentFlash, setSentFlash] = useState(false);
   const preview = mockDialectPreview(text);
   const currentChannel = CHANNELS.find((c) => c.id === channel)!;
+  const NowIcon = CHANNEL_ICON[channel];
 
   function send() {
     if (!preview) return;
@@ -29,51 +86,50 @@ export function FamilyApp() {
   }
 
   return (
-    <div className="min-h-full bg-stone-50 font-sans text-stone-900">
+    <div className="min-h-full bg-[#f6f0e6] font-sans text-stone-900">
       <header className="flex items-center justify-between bg-teak-900 px-5 py-4 text-amber-50">
-        <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-brass-300">Rediffusion Revived</p>
-          <h1 className="text-lg font-semibold">
-            {LISTENER.nameEn}&apos;s radio <span className="text-brass-300">{LISTENER.nameZh}</span>
-          </h1>
-        </div>
-        <div className="text-right text-xs text-amber-100/80">
-          <p className="flex items-center justify-end gap-1.5">
-            <span className="inline-block h-2 w-2 rounded-full bg-lamp shadow-[0_0_8px_2px_rgba(255,180,0,.7)]" />
-            On air
-          </p>
-          <p>
-            {CHANNEL_ICON[channel]} {currentChannel.en}: {nowPlaying.titleEn}
-          </p>
+        <h1 className="text-xl font-semibold leading-tight">
+          {LISTENER.nameEn}&apos;s radio <span className="text-brass-300">{LISTENER.nameZh}</span>
+        </h1>
+        <div className="flex items-center gap-2 rounded-full bg-black/25 px-3 py-1.5 text-xs text-amber-100">
+          <span className="inline-block h-2 w-2 rounded-full bg-lamp shadow-[0_1px_3px_rgba(0,0,0,0.5),0_0_8px_2px_rgba(255,180,0,0.65)]" />
+          <NowIcon className="h-4 w-4 text-brass-300" />
+          <span className="font-medium">{nowPlaying.titleEn}</span>
         </div>
       </header>
 
-      <div className="space-y-4 p-4">
+      <div className="space-y-5 p-5">
         {/* Check-in status */}
         <section
           className={
-            "rounded-2xl p-4 shadow-sm ring-1 transition-colors " +
-            (checkedInAt ? "bg-emerald-50 ring-emerald-200" : "bg-red-50 ring-red-200")
+            "rounded-2xl border p-4 transition-colors " +
+            (checkedInAt
+              ? "border-emerald-200 bg-emerald-50"
+              : "border-amber-300 bg-amber-50")
           }
           aria-live="polite"
         >
-          <p className="text-xs font-medium uppercase tracking-wide text-stone-500">Today&apos;s check-in</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Today&apos;s check-in</p>
           {checkedInAt ? (
-            <div className="mt-1 flex items-center gap-3">
-              <span className="text-3xl">✅</span>
+            <div className="mt-2 flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
+                <IconCheck className="h-5 w-5" />
+              </span>
               <div>
-                <p className="text-lg font-semibold text-emerald-800">
+                <p className="text-lg font-semibold leading-tight text-emerald-800">
                   {LISTENER.nameEn} pressed I&apos;m OK at {checkedInAt}
                 </p>
                 <p className="text-sm text-emerald-700">我好好 · She&apos;s fine today.</p>
               </div>
             </div>
           ) : (
-            <div className="mt-1 flex items-center gap-3">
-              <span className="text-3xl">⏳</span>
+            <div className="mt-2 flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white">
+                <IconWaiting className="h-5 w-5" />
+              </span>
               <div>
-                <p className="text-lg font-semibold text-red-700">Not yet</p>
-                <p className="text-sm text-red-600">
+                <p className="text-lg font-semibold leading-tight text-amber-900">Not yet</p>
+                <p className="text-sm text-amber-800">
                   {LISTENER.nameEn} hasn&apos;t pressed I&apos;m OK. We&apos;ll alert you if there&apos;s no check-in by 11:00am.
                 </p>
               </div>
@@ -82,89 +138,101 @@ export function FamilyApp() {
         </section>
 
         {/* Composer */}
-        <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200">
-          <h2 className="font-semibold">Send a message to {LISTENER.nameEn}&apos;s radio</h2>
-          <p className="text-sm text-stone-500">Type in English. She hears it in {LISTENER.dialect} after a chime.</p>
+        <section className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(60,30,10,0.06),0_8px_24px_rgba(60,30,10,0.07)]">
+          <h2 className="text-base font-semibold">Send a message to {LISTENER.nameEn}&apos;s radio</h2>
+          <p className="mt-1 text-sm text-stone-500">Type in English. She hears it in {LISTENER.dialect} after a chime.</p>
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={3}
             placeholder="e.g. I'll visit you this Sunday!"
-            className="mt-3 w-full resize-none rounded-xl border border-stone-300 p-3 text-base outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-200"
+            className="mt-3 w-full resize-none rounded-xl border border-stone-300 bg-stone-50 p-3 text-base text-stone-900 outline-none transition focus:border-amber-700 focus:bg-white focus:ring-2 focus:ring-amber-300/60"
           />
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
             {FAMILY_MESSAGES.map((m) => (
               <button
                 key={m.id}
                 type="button"
                 onClick={() => setText(m.scriptEn)}
-                className="rounded-full bg-amber-50 px-3 py-1 text-xs text-amber-900 ring-1 ring-amber-200 hover:bg-amber-100"
+                className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900 transition hover:border-amber-300 hover:bg-amber-100"
               >
                 {m.scriptEn.length > 34 ? m.scriptEn.slice(0, 32) + "…" : m.scriptEn}
               </button>
             ))}
           </div>
           {preview && (
-            <div className="mt-3 rounded-xl bg-teak-900 p-3 text-amber-50">
-              <p className="text-[11px] uppercase tracking-wider text-brass-300">Preview · 广东话 Cantonese (mock)</p>
-              <p className="mt-1 text-lg leading-snug">{preview}</p>
+            <div className="mt-4 rounded-xl bg-teak-900 p-3 text-amber-50">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-brass-300">
+                Preview · Cantonese 广东话 (mock)
+              </p>
+              <p className="mt-1.5 text-lg leading-snug">{preview}</p>
             </div>
           )}
           <button
             type="button"
             onClick={send}
             disabled={!preview}
-            className="mt-3 w-full rounded-xl bg-red-700 py-3 font-semibold text-white shadow transition hover:bg-red-800 disabled:cursor-not-allowed disabled:bg-stone-300"
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-red-700 py-3 font-semibold text-white shadow-sm transition hover:bg-red-800 disabled:cursor-not-allowed disabled:bg-amber-100 disabled:text-amber-800/70"
           >
-            {sentFlash ? "📻 Sent! Playing on the box…" : "Send to " + LISTENER.nameEn + "'s radio"}
+            <IconSend className="h-5 w-5" />
+            {sentFlash ? "Sent! Playing on the box…" : "Send to " + LISTENER.nameEn + "'s radio"}
           </button>
         </section>
 
         {/* Recent family messages */}
-        <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200">
-          <h2 className="font-semibold">On the Family channel 家人</h2>
-          <ul className="mt-2 divide-y divide-stone-100">
+        <section className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(60,30,10,0.06),0_8px_24px_rgba(60,30,10,0.07)]">
+          <h2 className="flex items-center gap-2 text-base font-semibold">
+            <IconFamily className="h-5 w-5 text-amber-700" />
+            On the Family channel 家人
+          </h2>
+          <ul className="mt-3 divide-y divide-stone-100">
             {messages.slice(0, 3).map((m) => (
-              <li key={m.id} className="py-2">
+              <li key={m.id} className="py-2.5 first:pt-0 last:pb-0">
                 <p className="text-sm">
-                  <span className="font-medium">{m.from}:</span> {m.scriptEn}
+                  <span className="font-semibold text-stone-800">{m.from}:</span>{" "}
+                  <span className="text-stone-700">{m.scriptEn}</span>
                 </p>
-                <p className="text-sm text-stone-500">{m.scriptZh}</p>
+                <p className="mt-0.5 text-sm text-amber-800/80">{m.scriptZh}</p>
               </li>
             ))}
           </ul>
         </section>
 
         {/* Schedule */}
-        <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200">
-          <h2 className="font-semibold">Daily schedule</h2>
-          <ul className="mt-2 space-y-2">
-            {SCHEDULE.map((s) => (
-              <li key={s.time} className="flex items-center gap-3 rounded-xl bg-stone-50 px-3 py-2">
-                <span className="text-xl">{CHANNEL_ICON[s.channel]}</span>
-                <span className="w-16 font-mono text-sm font-semibold">{s.time}</span>
-                <span className="text-sm">
-                  {s.labelEn} <span className="text-stone-500">{s.labelZh}</span>
-                </span>
-              </li>
-            ))}
+        <section className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(60,30,10,0.06),0_8px_24px_rgba(60,30,10,0.07)]">
+          <h2 className="text-base font-semibold">Daily schedule</h2>
+          <ul className="mt-3 space-y-2">
+            {SCHEDULE.map((s) => {
+              const Icon = CHANNEL_ICON[s.channel];
+              return (
+                <li key={s.time} className="flex items-center gap-3 rounded-xl bg-[#f6f0e6] px-3 py-2.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-amber-700 shadow-[0_1px_2px_rgba(60,30,10,0.08)]">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="w-16 font-mono text-sm font-semibold tabular-nums text-stone-700">{s.time}</span>
+                  <span className="text-sm text-stone-700">
+                    {s.labelEn} <span className="text-stone-500">{s.labelZh}</span>
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         </section>
 
         {/* Pairing */}
-        <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200">
-          <h2 className="font-semibold">Pair a box</h2>
-          <p className="text-sm text-stone-500">Open the box once and enter this code, or scan the QR.</p>
+        <section className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(60,30,10,0.06),0_8px_24px_rgba(60,30,10,0.07)]">
+          <h2 className="text-base font-semibold">Pair a box</h2>
+          <p className="mt-1 text-sm text-stone-500">Open the box once and enter this code, or scan the QR.</p>
           <div className="mt-3 flex items-center gap-4">
             <QrPlaceholder seed={PAIRING_CODE} />
             <div>
-              <p className="font-mono text-3xl font-bold tracking-[0.25em]">{PAIRING_CODE}</p>
-              <p className="text-xs text-stone-500">Expires in 10 min (mock)</p>
+              <p className="font-mono text-3xl font-bold tracking-[0.25em] tabular-nums text-stone-900">{PAIRING_CODE}</p>
+              <p className="mt-1 text-xs text-stone-500">Expires in 10 min (mock)</p>
             </div>
           </div>
         </section>
 
-        <p className="pb-4 text-center text-xs text-stone-400">Mockup · fake data · no account needed</p>
+        <p className="pb-2 text-center text-xs text-stone-400">Mockup · fake data · no account needed</p>
       </div>
     </div>
   );

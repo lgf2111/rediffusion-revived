@@ -13,7 +13,7 @@ export function DemoStage() {
       {/* The box */}
       <figure className="flex flex-col items-center">
         <figcaption className="mb-3 text-center">
-          <p className="font-serif text-lg text-brass-300">Ah Ma&apos;s Rediffusion box</p>
+          <p className="font-display text-lg font-medium uppercase tracking-wide text-brass-300">Ah Ma&apos;s Rediffusion box</p>
           <p className="text-xs text-amber-100/60">Tap or twist the knob · press 我好好</p>
         </figcaption>
         <div className="relative">
@@ -41,7 +41,7 @@ export function DemoStage() {
       {/* The family phone */}
       <figure className="flex flex-col items-center">
         <figcaption className="mb-3 text-center">
-          <p className="font-serif text-lg text-brass-300">Grandchild&apos;s phone</p>
+          <p className="font-display text-lg font-medium uppercase tracking-wide text-brass-300">Grandchild&apos;s phone</p>
           <p className="text-xs text-amber-100/60">Send a message and watch the box</p>
         </figcaption>
         <div className="h-[720px] w-[360px] overflow-y-auto rounded-[40px] border-[10px] border-[#111] bg-stone-50 shadow-[0_30px_80px_rgba(0,0,0,0.7)]">

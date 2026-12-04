@@ -104,3 +104,23 @@ Kiro surfaces used: **Kiro (agentic IDE harness)**. More will be added as they a
 **Live proof (real RSS + real Gemini):** `POST /api/broadcast` returns genuine broadcasts. News (Cantonese, model `gemini-3.1-flash-lite`): "各位街坊，你好！今日有单消息要话俾你听…嗰间『动物寄宿处』有八个租户，因为唔符合投标要求…" with English translation. Family message (Hokkien): English "Ah Ma I will visit you this Sunday with the kids" → "阿嫲，你好！这礼拜天，我会带孙子去看你…". Smoke script: `npm run smoke:broadcast`.
 
 **Known refinement:** Hokkien output is sometimes Mandarin-leaning vs the target Southern-Min characters; to tighten in the prompt and/or with pre-generated MERaLiON clips.
+
+## 2026-12-04 16:xx SGT · Design refinement: killing the "AI slop" tells (impeccable)
+
+**Features:** impeccable design skill (craft floor + polish) + render-verify loop + the senior-UX PostFileSave hook + the mechanical slop detector
+
+**What:** A design-director refinement pass on the box and the two phone-side screens. The user's verdict was "looks good but looks like AI slop," so this kept the 1960s Rediffusion identity and the information architecture (no new controls) and only killed the generic tells:
+
+- **Display font.** Swapped the system-Georgia nameplate for self-hosted **Oswald** (condensed, period-correct nameplate face) via `@font-face` in `globals.css`, used on the box nameplate + channel dial + "On air", and carried into the demo masthead and figcaptions so the whole product shares one display voice. CJK stack kept for Chinese.
+- **Depth.** Replaced zero-offset coloured halos (`box-shadow: 0 0 N`) with real offset+blur drop shadows everywhere; the warm lamp glow and the green "lit OK" glow now layer *over* a real drop shadow as an intentional lighting effect, not as the depth itself.
+- **Materials.** Rebuilt the teak as layered cathedral grain (several streak layers at different pitch/angle/opacity, two soft knots, a broad figured sweep, a top sheen) and the grille as a woven weft+warp cloth with a darkening recess vignette — both still Chrome-55-safe (flexbox, gradients, box-shadow only; no grid/gap/clamp/inset/conic/backdrop-filter).
+- **Tonal hierarchy.** From monotone brown to a real ladder: lit→shadowed teak body, a cooler recessed grille, warmer brass controls, one oxblood accent (ticks + I'm OK). Secondary text pulled from the wood/brass hue, never flat gray.
+- **Browser surfaces.** Themed `::selection` and `caret-color` from the palette; focus-visible rings kept bright for accessibility.
+- **Rhythm.** Intentional radii and more space above headings than below.
+- **Family + demo screens.** Removed the kicker/eyebrow above the heading (craft-floor ban), replaced emoji with one authored 1.8-stroke SVG icon set (news/story/mail/check/clock/send), unified card elevation to one soft warm shadow (no ghost rings), warmed the surface to a cream that ties to the wood, and made the disabled Send button a palette-tied muted amber instead of dead gray.
+
+**What the hook caught/saved:** the box-component **PostFileSave senior-UX hook** fired on every save and re-checked the hard rules — two controls only, button ≥160px, text ≥32px, bilingual labels, prefers-reduced-motion. The refinement is CSS-only (the component was reverted to its original markup after I used a throwaway state-force only to screenshot the lit/chime states), so all senior-UX invariants hold: I'm OK button 164–210px, knob 108–140px, dial/now/button text 32–50px, reduced-motion still disables the lamp + transitions.
+
+**What the detector caught:** `impeccable detect --changed` flagged one `gray-on-color` (stone text co-located with `bg-red-700` on the Send button). It was a static false-adjacency — the gray only applied in the `disabled:` state where the background is not red — but I fixed it honestly by making the disabled state a palette-tied amber, which both reads better and clears the detector (`[]`).
+
+**Verified:** rendered at the real sizes with `impeccable shot` and inspected each — box at 480×800 (playing, I'm OK lit, incoming chime), `/family` and `/` at mobile + desktop. Before/after saved under `docs/screenshots/baseline-*` and `docs/screenshots/refined-*`. `npx tsc --noEmit` clean; `npm run build` passes (all routes prerender).
