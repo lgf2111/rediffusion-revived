@@ -589,3 +589,15 @@ Scripts follow `dialect-voice.md`: written Cantonese (係/唔/嘅/咗), warm sto
 **Also this turn:** box-wakeup sound now carries a spoken Cantonese station sign-on (麗的呼聲，廣播開始) mixed over the valve hum, not just static (per the person's request). Wrote all Devpost copy-paste fields to docs/DEVPOST_SUBMISSION.md. The 1:03 "read this aloud" text the person saw was from an older render; confirmed absent in the current render by extracting the t=63s frame.
 
 **Evidence:** Whisper transcript /tmp/transcript.json; drift table in this session. Commit 57feded (voiced box sound + submission doc). Sync not yet corrected; proceeding to align captions to Whisper timings and re-verify before presenting.
+
+## 2026-12-05 03:25 SGT · Accuracy audit caught false submission claims; tested Devpost automation
+
+**Feature:** repo verification against the submission text + preview/browser MCP
+
+**What it caught:** auditing docs/DEVPOST_SUBMISSION.md against the actual repo (per the person's "make the submission accurate") found several claims that would have gone to judges but are false, a disqualification risk on the pass/fail Kiro criterion: (1) a custom "rediffusion" MCP server with rewrite_in_dialect/synthesize_voice — no mcp/ directory exists; (2) custom agents (senior-UX reviewer, dialect editor) — .kiro/agents/ is empty; (3) a fourth spec "box-player" — only three specs exist (broadcast-pipeline, family-pairing, check-in-alerts); (4) "Hokkien via Singapore's own MERaLiON TTS" — the app actually uses Google Gemini TTS (nan) with no MERaLiON dependency or Hokkien clips. Rewrote the Kiro section to the verified truth: 3 specs, 6 steering docs, 5 hooks, 5 fast-check property suites (listed by file), and Playwright MCP for the real video footage.
+
+**Also verified accurate:** news source is a real CNA RSS feed via fast-xml-parser (src/lib/broadcast/news.ts); dependencies match package.json.
+
+**Devpost automation test (preview MCP):** navigated the preview browser to the private Additional-info edit URL. It passed Cloudflare but landed on Devpost's login page, confirming the preview profile is sandboxed and does not share the user's Chrome/Safari session, so I cannot fill the form as them unless they log into the preview tab themselves.
+
+**Evidence:** `find .kiro -type f` (3 specs, 6 steering, 5 hooks, empty agents, no mcp/); `grep meralion src/` (only Gemini TTS, lang nan). Commit 2ff7117.
