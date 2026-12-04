@@ -425,3 +425,18 @@ Evidence lives in the commit history (one commit per completed task) and in the 
 **What the review confirmed:** the edit only swapped two SVG paths inside the existing button. The button already satisfies the rules it touches — ≥72px touch target (via a `:after` overlay while the visual switch stays 36px), `aria-pressed` + bilingual `aria-label` (熄/开收音机), a `:focus-visible` outline, and `prefers-reduced-motion` handled elsewhere. No violation introduced; power toggle stays non-destructive and reversible. No fix needed.
 
 **Evidence:** `src/components/box/RediffusionBox.tsx` (power `<svg>`), `src/components/box/box.css` `.rb-power` / `.rb-power:after`.
+
+## 2026-12-04 22:05 SGT · Longer never-ending broadcast loop + station ident
+
+**Feature:** fileMatch steering (`dialect-voice.md`) guiding content; Gemini TTS pre-generation pipeline; a hook-fixed secrets parser bug surfaced during the run
+
+**What:** News and Stories auto-advance and loop forever (`(itemIndex+1) % items.length` in `DemoStore.tsx`). The loops were too short to read as "never-ending": Stories was a single 14s clip restarting every 14s; News cycled in ~25s. Added clips so a <3-min demo never hears a repeat on one channel:
+- News now 6 items (~70s/cycle): added `news-dengue`, `news-heat`, `news-kopi`.
+- Stories now 3 items (~55s/cycle): added `story-chang-e` (嫦娥奔月), `story-ox-boy` (牛郎织女).
+- Added a short two-note station ident (`playIdent` in `sfx.ts`), played between looping News/Stories items so the loop sounds like scheduled programming, not a tape restart. Family keeps its existing chime.
+
+Scripts follow `dialect-voice.md`: written Cantonese (係/唔/嘅/咗), warm storyteller address (阿嫲/各位街坊), ≤60s each; advisories stay generic with no invented numbers, dates or places (dengue = pour out standing water; heat = hat, shade, drink early).
+
+**What it caught:** running `scripts/pregenerate-audio.mjs` failed with "API key not valid" on every new clip. Root cause was a parser bug: `.env.local` stores `GEMINI_API_KEY="..."` quoted, and the loader kept the quotes, sending literal `"` around the token. Fixed the loader to strip surrounding quotes; all 5 clips then generated. (The committed key is a short-lived `AQ.`-prefixed token, not an `AIza` key — noted for whoever regenerates audio later.)
+
+**Verified:** 5 new WAVs generated via `gemini-3.8-flash-tts` (yue-HK, Charon voice), converted to mp3 with ffmpeg. Durations (ffprobe): news-dengue 10.1s, news-heat 8.0s, news-kopi 9.9s, story-chang-e 17.2s, story-ox-boy 18.9s. `npx tsc --noEmit` clean; `npx vitest run` 22 passed (5 files). Files: `src/lib/mock/data.ts`, `src/lib/broadcast/tts.ts`, `src/lib/audio/sfx.ts`, `src/components/demo/DemoStore.tsx`, `scripts/pregenerate-audio.mjs`, `public/audio/{news-dengue,news-heat,news-kopi,story-chang-e,story-ox-boy}.{wav,mp3}`.

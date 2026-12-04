@@ -74,6 +74,14 @@ export function playTuneIn() {
   tone(330, 0.05, 0.4, "sine", 0.05);
 }
 
+/** Brief two-note station ident between looping News/Stories items, so the loop
+ *  reads as scheduled programming rather than a tape restart. Shorter and
+ *  softer than the family chime. */
+export function playIdent() {
+  tone(659, 0, 0.5, "sine", 0.16);
+  tone(880, 0.18, 0.6, "sine", 0.14);
+}
+
 /** Speak a Cantonese script with the browser's zh-HK voice, if one exists. */
 export function speakCantonese(text: string): boolean {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;

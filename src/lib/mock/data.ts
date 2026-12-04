@@ -60,6 +60,36 @@ export const NEWS: Broadcast[] = [
     scriptEn:
       "Air quality is moderate today. If your eyes itch or you are coughing, stay home, close the windows and drink more water.",
   },
+  {
+    id: "news-dengue",
+    channel: "news",
+    titleZh: "防蚊",
+    titleEn: "Dengue reminder",
+    scriptZh:
+      "各位街坊，天气又热又湿，最啱蚊生仔。阿嫲记得隔几日倒清啲花盆底同水桶嘅积水，唔好畀蚊有地方生。",
+    scriptEn:
+      "Neighbours, the hot and humid weather is just right for mosquitoes to breed. Ah Ma, remember to pour out standing water from flower-pot trays and pails every few days so mosquitoes have nowhere to breed.",
+  },
+  {
+    id: "news-heat",
+    channel: "news",
+    titleZh: "天气炎热",
+    titleEn: "Hot weather",
+    scriptZh:
+      "今日天气几热。阿嫲出街记得戴帽，行路揾阴凉嘅地方唞下，口渴之前就饮水，唔好等到晕先至饮。",
+    scriptEn:
+      "It's quite hot today. Ah Ma, wear a hat if you go out, rest in the shade while walking, and drink water before you feel thirsty, not only when you feel faint.",
+  },
+  {
+    id: "news-kopi",
+    channel: "news",
+    titleZh: "街坊小知识",
+    titleEn: "Neighbourhood note",
+    scriptZh:
+      "讲开又讲，饮咖啡乌少少糖，对身体好啲。阿嫲去咖啡店同人倾下偈，行多两步，开心啲，身体都精神啲。",
+    scriptEn:
+      "By the way, kopi-o with a little less sugar is kinder on the body. Ah Ma, chat with people at the coffee shop, walk a few more steps, stay cheerful, and you'll feel more energetic.",
+  },
 ];
 
 export const STORIES: Broadcast[] = [
@@ -72,6 +102,26 @@ export const STORIES: Broadcast[] = [
       "话说当年杭州西湖边，有个书生叫许仙。有一日落大雨，佢将把遮借咗畀一位白衣女子。呢位女子，原来係修炼咗一千年嘅白蛇……",
     scriptEn:
       "Long ago, by the West Lake in Hangzhou, lived a scholar named Xu Xian. One rainy day he lent his umbrella to a lady in white. That lady was in fact a white snake who had trained for a thousand years…",
+  },
+  {
+    id: "story-chang-e",
+    channel: "stories",
+    titleZh: "嫦娥奔月",
+    titleEn: "Chang'e flies to the moon",
+    scriptZh:
+      "好耐好耐之前，天上有十个太阳，晒到大地焦晒。有个大英雄叫后羿，射落九个太阳，救咗好多人。佢嘅老婆嫦娥，后来食咗仙丹，一路飞上月亮，住喺广寒宫度……",
+    scriptEn:
+      "Long, long ago there were ten suns in the sky, scorching the land. A great hero named Hou Yi shot down nine of them and saved many people. His wife Chang'e later swallowed an elixir and floated all the way up to the moon, where she lives in the Moon Palace…",
+  },
+  {
+    id: "story-ox-boy",
+    channel: "stories",
+    titleZh: "牛郎织女",
+    titleEn: "The Cowherd and the Weaver Girl",
+    scriptZh:
+      "有个后生仔叫牛郎，日日同一只老牛做工。有一日，佢遇到天上落凡嘅织女，两个人情投意合，结咗婚。点知王母娘娘唔畀，用银河将佢哋分开，一年净係七月初七先至见得一次面……",
+    scriptEn:
+      "A young man called the Cowherd worked each day with an old ox. One day he met the Weaver Girl, who had come down from the heavens; they fell in love and married. But the Queen Mother forbade it and parted them with the Milky Way, so they may meet only once a year, on the seventh day of the seventh month…",
   },
 ];
 

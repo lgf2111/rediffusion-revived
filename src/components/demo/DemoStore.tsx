@@ -22,7 +22,7 @@ import {
   type Broadcast,
   type ChannelId,
 } from "@/lib/mock/data";
-import { playChime, playClick, playOk, playTuneIn } from "@/lib/audio/sfx";
+import { playChime, playClick, playOk, playTuneIn, playIdent } from "@/lib/audio/sfx";
 import { playScript, toggle, pause as pauseSpeaking, stop as stopSpeaking, onVoiceState, onEnded } from "@/lib/broadcast/tts";
 
 const DEMO_PAIRING_ID = "demo";
@@ -422,7 +422,10 @@ export function DemoProvider({
         if (items.length === 0) return;
         const nextItem = (s.itemIndex[ch] + 1) % items.length;
         setState((cs) => ({ ...cs, itemIndex: { ...cs.itemIndex, [ch]: nextItem } }));
-        speak(items[nextItem].scriptZh, 600, items[nextItem].id);
+        // A short station ident bridges the gap so the loop reads as scheduled
+        // programming, not a tape restart. News/Stories only; family keeps its chime.
+        if (ch !== "family") playIdent();
+        speak(items[nextItem].scriptZh, 1400, items[nextItem].id);
       }),
     [speak],
   );
