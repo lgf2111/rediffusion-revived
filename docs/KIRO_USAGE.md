@@ -87,3 +87,20 @@ Kiro surfaces used: **Kiro (agentic IDE harness)**. More will be added as they a
 **What:** Attempted the LineageOS flash autonomously. Established: Mac is Apple Silicon / macOS 27; Odin is Windows-only; Heimdall needs the `heimdall-suite` cask and is unreliable for Samsung on this setup. Critically, official TWRP lists only **SM-J110**, not this **SM-J111F** — the only TWRP + LineageOS 14.1 for J111F are unverified hobbyist mirrors.
 
 **What it caught/prevented:** stopped before downloading/flashing an unverified image to a not-exactly-matching model (a common brick path). Flashing also needs physical button presses (Download mode) that an agent cannot perform. Correct call: do not flash autonomously; resume MVP; flash later with the user present, ideally on a Windows PC. Guide committed at `docs/phone-lineageos-guide.md`. No change to app code.
+
+## 2026-12-04 15:52 SGT · Spec-driven MVP: broadcast pipeline
+
+**Features:** Spec-driven development + property-based testing + steering (fileMatch) + a hook catching a real error
+
+**What:** Wrote the `broadcast-pipeline` spec (requirements in EARS, design, tasks) in `.kiro/specs/broadcast-pipeline/`, then implemented it task by task:
+- Pure logic first: `src/lib/broadcast/{types,prompt,news,mock}.ts`. The `dialect-voice.md` steering (fileMatch on `src/lib/broadcast/**`) shaped the prompt rules (markers 係/唔/嘅/咗 for Cantonese, 食/啉/落雨/无 for Hokkien, no-invention on advisories, 150-char cap).
+- `llm.ts`: Gemini client with the model fallback chain and a no-key mock fallback (resilience ladder).
+- `POST /api/broadcast` route.
+
+**Property-based testing (fast-check):** `prompt.property.test.ts` asserts, for *any* input, the prompt always carries the length cap + both-script instruction + the dialect's name, the no-invention line appears iff the item is an advisory, and `parseScript` round-trips any well-formed object even wrapped in code fences/noise, and throws on object-free junk. 8 tests pass (4 property + 4 news).
+
+**Error a hook/typecheck caught:** the route first used `export const runtime = "nodejs"`, which this Next.js (16.5, cacheComponents) rejects at request time → 500. Caught immediately via the dev log and the typecheck-on-save discipline; removed the line; both endpoints now return 200.
+
+**Live proof (real RSS + real Gemini):** `POST /api/broadcast` returns genuine broadcasts. News (Cantonese, model `gemini-3.1-flash-lite`): "各位街坊，你好！今日有单消息要话俾你听…嗰间『动物寄宿处』有八个租户，因为唔符合投标要求…" with English translation. Family message (Hokkien): English "Ah Ma I will visit you this Sunday with the kids" → "阿嫲，你好！这礼拜天，我会带孙子去看你…". Smoke script: `npm run smoke:broadcast`.
+
+**Known refinement:** Hokkien output is sometimes Mandarin-leaning vs the target Southern-Min characters; to tighten in the prompt and/or with pre-generated MERaLiON clips.
