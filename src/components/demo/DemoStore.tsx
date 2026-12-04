@@ -40,13 +40,12 @@ interface ApiBroadcast {
 
 /** Adapt a live API broadcast to the local box/family render shape. */
 function fromApi(b: ApiBroadcast, englishOverride?: string): Broadcast {
-  // The API title is "丽的呼声 - <topic>"; the box has room for the topic only.
-  const topicZh = b.title.includes(" - ") ? b.title.split(" - ").slice(1).join(" - ") : b.title;
+  // Ignore the LLM's noisy title; the box shows a clean channel label.
   return {
     id: b.id,
     channel: b.channel,
-    titleZh: topicZh || (b.channel === "family" ? SENDER.nameZh + "留言" : "新闻"),
-    titleEn: b.channel === "family" ? "From " + SENDER.nameEn : "Live news",
+    titleZh: b.channel === "family" ? SENDER.nameZh + "留言" : "新闻",
+    titleEn: b.channel === "family" ? "From " + SENDER.nameEn : "News",
     scriptZh: b.scriptChinese,
     scriptEn: englishOverride ?? b.scriptEnglish,
     from: b.channel === "family" ? SENDER.nameEn : undefined,

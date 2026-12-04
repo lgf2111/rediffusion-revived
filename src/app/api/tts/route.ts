@@ -22,17 +22,18 @@ export async function POST(req: NextRequest) {
   if (!text) return NextResponse.json({ error: "no text" }, { status: 400 });
   const voiceName = VOICE[body.dialect === "hokkien" ? "hokkien" : "cantonese"];
 
-  // Steer pronunciation toward the dialect; TTS otherwise defaults to Mandarin.
-  const prompt =
-    (body.dialect === "hokkien"
-      ? "Read this aloud in Singapore Hokkien (Southern Min), warm elderly-radio storyteller tone: "
-      : "Read this aloud in Cantonese (广东话), warm elderly-radio storyteller tone: ") + text;
+  // Steer pronunciation via languageCode (NOT a spoken instruction — a spoken
+  // prompt gets read aloud by the TTS model). Content is the script only.
+  const languageCode = body.dialect === "hokkien" ? "nan" : "yue-HK";
 
   const payload = JSON.stringify({
-    contents: [{ parts: [{ text: prompt }] }],
+    contents: [{ parts: [{ text }] }],
     generationConfig: {
       responseModalities: ["AUDIO"],
-      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } },
+      speechConfig: {
+        languageCode,
+        voiceConfig: { prebuiltVoiceConfig: { voiceName } },
+      },
     },
   });
 

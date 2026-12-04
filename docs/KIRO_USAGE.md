@@ -258,3 +258,11 @@ Evidence lives in the commit history (one commit per completed task) and in the 
 **Verified (WebKit touch):** tapping Listen fetches `/audio/news-weather.mp3` (no `/api/tts`), and the control toggles 听 Listen → 暂停 Pause → 听 Listen with `aria-pressed` tracking. tsc clean, prod build passes, `/audio/*.mp3` serve 200.
 
 **Also:** user's free-tier key hit 429 during pre-gen; swapped to their paid key (verified no 429), updated `.env.local` and the Vercel `GEMINI_API_KEY` env var via token, regenerated all clips.
+
+## 2026-12-04 17:45 SGT · Fixed TTS reading the prompt aloud + clean titles
+
+**Feature:** reproducing a user-reported audio bug and fixing at the source
+
+**What:** User heard the Listen audio literally say "Read this in Cantonese, 广东话…". Cause: `/api/tts` and `scripts/pregenerate-audio.mjs` prepended an English steering sentence to the content, and Gemini TTS **read it aloud**. Fixed both to send the **script text only** and steer pronunciation with `speechConfig.languageCode` (`yue-HK` for Cantonese, `nan` for Hokkien) instead of a spoken instruction. Regenerated all 7 static clips clean. Also fixed the box title: it was showing the LLM's noisy "丽的呼声 (Rediffusion) Live news"; now a clean channel label (新闻 / News). Added `vercel.json` raising `/api/tts` + `/api/broadcast` maxDuration to 60s so live TTS no longer 404s on timeout.
+
+**Verified:** clean TTS returns 3.0s audio for the script with no prompt text (`docs/audio-samples/clean-no-prompt-sample.wav`); tsc clean; prod build passes; all 7 clips regenerated.

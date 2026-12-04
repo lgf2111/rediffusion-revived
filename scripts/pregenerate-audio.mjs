@@ -58,15 +58,15 @@ async function gen(clip) {
     console.log("skip (exists):", clip.id);
     return;
   }
-  const prompt = "Read this aloud in Cantonese (广东话), warm elderly-radio storyteller tone: " + clip.text;
+  // Content only — a spoken instruction gets read aloud. languageCode steers Cantonese.
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent?key=${KEY}`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } } },
+        contents: [{ parts: [{ text: clip.text }] }],
+        generationConfig: { responseModalities: ["AUDIO"], speechConfig: { languageCode: "yue-HK", voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } } },
       }),
     },
   );

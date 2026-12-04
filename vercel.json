@@ -1,0 +1,6 @@
+{
+  "functions": {
+    "src/app/api/tts/route.ts": { "maxDuration": 60 },
+    "src/app/api/broadcast/route.ts": { "maxDuration": 60 }
+  }
+}
