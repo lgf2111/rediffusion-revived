@@ -20,16 +20,27 @@ export const viewport: Viewport = {
 function RotateHint() {
   return (
     <div className="rb-rotate" role="status" aria-live="polite">
-      <svg className="rb-rotate-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none">
-        <rect x="7" y="2.5" width="10" height="19" rx="2" stroke="currentColor" strokeWidth="1.6" />
-        <circle cx="12" cy="18.5" r="0.9" fill="currentColor" />
+      <svg className="rb-rotate-icon" viewBox="0 0 48 48" aria-hidden="true" fill="none">
+        {/* phone, tilted to suggest the turn to landscape */}
+        <g transform="rotate(-28 24 26)">
+          <rect x="17" y="12" width="14" height="28" rx="3" stroke="currentColor" strokeWidth="2" />
+          <circle cx="24" cy="35.5" r="1.3" fill="currentColor" />
+        </g>
+        {/* curved rotation arrow arcing over the top */}
         <path
-          d="M3.4 9.4A9 9 0 0 1 9 3.9"
+          d="M14 11 A16 16 0 0 1 36 9"
           stroke="currentColor"
-          strokeWidth="1.6"
+          strokeWidth="2"
           strokeLinecap="round"
         />
-        <path d="M2.2 6.2 3.4 9.6 6.8 8.4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M33 4.5 L36.5 9 L31.5 10.5"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
       </svg>
       <span className="rb-rotate-zh">请打横睇</span>
       <span className="rb-rotate-en">Rotate to landscape</span>
