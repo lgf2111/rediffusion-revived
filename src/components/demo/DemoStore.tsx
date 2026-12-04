@@ -23,7 +23,7 @@ import {
   type ChannelId,
 } from "@/lib/mock/data";
 import { playChime, playClick, playOk, playTuneIn } from "@/lib/audio/sfx";
-import { speakScript, stopSpeaking } from "@/lib/broadcast/tts";
+import { playScript, toggle, stop as stopSpeaking, onVoiceState } from "@/lib/broadcast/tts";
 
 const DEMO_PAIRING_ID = "demo";
 const DEMO_DIALECT = "cantonese" as const;
@@ -69,6 +69,8 @@ export interface DemoState {
   connecting: boolean;
   /** Waiting on the live family-message rewrite. */
   sending: boolean;
+  /** True while audio is actually playing (drives the Listen play/pause toggle). */
+  speaking: boolean;
   /** Last dialect result we can replay with the Listen button. */
   lastSpoken: { scriptZh: string } | null;
 }
@@ -119,6 +121,7 @@ export function DemoProvider({
     voiceOn: true,
     connecting: false,
     sending: false,
+    speaking: false,
     lastSpoken: null,
   });
   const stateRef = useRef(state);
@@ -126,6 +129,9 @@ export function DemoProvider({
     stateRef.current = state;
   }, [state]);
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+
+  // Keep `speaking` in sync with real audio playback state.
+  useEffect(() => onVoiceState((playing) => setState((s) => ({ ...s, speaking: playing }))), []);
 
   const later = useCallback((key: string, ms: number, fn: () => void) => {
     clearTimeout(timers.current[key]);
@@ -160,7 +166,7 @@ export function DemoProvider({
     setState((s) => ({ ...s, lastSpoken: { scriptZh } }));
     if (!stateRef.current.voiceOn) return;
     later("speak", delay, () => {
-      if (!speakScript(scriptZh, DEMO_DIALECT)) playTuneIn();
+      void playScript(scriptZh, DEMO_DIALECT);
     });
   }, [later]);
 
@@ -273,14 +279,14 @@ export function DemoProvider({
     }
   }, [later, speak]);
 
-  /** Replay the current now-playing script (Listen affordance on the box). */
+  /** Replay or pause the current now-playing script (Listen play/pause toggle). */
   const listen = useCallback(() => {
     const s = stateRef.current;
     const ch = CHANNELS[s.channelIndex].id;
     const items = itemsFor(ch, s);
     const script = s.lastSpoken?.scriptZh ?? items[s.itemIndex[ch] % items.length]?.scriptZh;
     if (!script) return;
-    if (!speakScript(script, DEMO_DIALECT)) playTuneIn();
+    void toggle(script, DEMO_DIALECT);
   }, []);
 
   const setVoiceOn = useCallback((on: boolean) => {

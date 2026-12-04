@@ -184,3 +184,11 @@ Kiro surfaces used: **Kiro (agentic IDE harness)**. More will be added as they a
 - **Resilience as a habit.** Every external step degrades without crashing: Gemini model fallback chain → mock; live RSS → canned headlines; TTS → text-only.
 
 Evidence lives in the commit history (one commit per completed task) and in the dated entries above.
+
+## 2026-12-04 16:48 SGT · High-quality voice + pausable playback
+
+**Feature:** Gemini TTS via a new route + MCP-free audio pipeline; addressed real user feedback
+
+**What:** User (testing remotely over Tailscale) said the audio was low quality and un-pausable. Added `POST /api/tts` using **Gemini TTS** (`gemini-3.8-flash-tts`, with a preview fallback), steered toward Cantonese/Hokkien pronunciation, returning a 24kHz WAV (raw PCM wrapped in a WAV header when needed). Rewrote `src/lib/broadcast/tts.ts` into a tiered player: high-quality server audio first, Web Speech `zh-HK` fallback, with **play / pause / resume / stop** and a `onVoiceState` subscription so the box's Listen control becomes a real play/pause toggle. Wired `DemoStore` to it (`speaking` state, `toggle`).
+
+**Verified:** `/api/tts` returns a valid 13.2s WAV (24kHz mono) live; sample saved at `docs/audio-samples/gemini-voice-sample.wav`. tsc clean. Remaining UI (toggle button visuals, EN/中文 language switch, box+family redesign) delegated to Opus 5.5.
