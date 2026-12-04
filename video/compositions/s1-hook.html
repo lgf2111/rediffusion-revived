@@ -267,15 +267,17 @@
       // 3% slow push-in on the stage over the shot
       tl.fromTo("#s1-stage", { scale: 1, transformOrigin: "46% 55%" }, { scale: 1.03, duration: 14, ease: "power2.inOut" }, 0);
 
-      // captions: cap1 holds, then cap2
-      tl.set("#s1-cap1", { opacity: 0 }, 0);
+      // narrator line (cap2) leads, synced to the n1 voiceover at ~2s; the
+      // Cantonese weather demo (cap1) follows as the illustration of "spoke dialects"
+      tl.set("#s1-cap1", { opacity: 0, visibility: "hidden" }, 0);
       tl.set("#s1-cap2", { opacity: 0 }, 0);
-      tl.to("#s1-cap1", { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.0);
-      tl.to("#s1-cap1", { opacity: 0, duration: 0.25, ease: "power2.in" }, 6.3);
-      tl.set("#s1-cap1", { visibility: "hidden" }, 6.6);
-      tl.to("#s1-cap2", { opacity: 1, duration: 0.3, ease: "power2.out" }, 6.9);
-      tl.to("#s1-cap2", { opacity: 0, duration: 0.25, ease: "power2.in" }, 13.1);
-      tl.set("#s1-cap2", { visibility: "hidden" }, 13.4);
+      tl.to("#s1-cap2", { opacity: 1, duration: 0.3, ease: "power2.out" }, 1.4);
+      tl.to("#s1-cap2", { opacity: 0, duration: 0.25, ease: "power2.in" }, 6.0);
+      tl.set("#s1-cap2", { visibility: "hidden" }, 6.3);
+      tl.set("#s1-cap1", { visibility: "visible" }, 6.3);
+      tl.to("#s1-cap1", { opacity: 1, duration: 0.3, ease: "power2.out" }, 6.6);
+      tl.to("#s1-cap1", { opacity: 0, duration: 0.25, ease: "power2.in" }, 12.8);
+      tl.set("#s1-cap1", { visibility: "hidden" }, 13.1);
 
       draw(0, 0);
       window.__timelines["s1-hook"] = tl;
