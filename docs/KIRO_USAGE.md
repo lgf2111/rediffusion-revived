@@ -529,3 +529,15 @@ Scripts follow `dialect-voice.md`: written Cantonese (係/唔/嘅/咗), warm sto
 **Verification note:** the sub-agent's prose report drifted onto unrelated steering topics (iPhone testing), so I did not trust it — I diffed every changed caption against the voiced lines myself and re-ran the check gate. `npx hyperframes check` → **0 errors, 0 warnings** (the 2 prior craft warnings cleared with the shorter caption text). Files: video/compositions/s{1,2,3,4,7,8,9}-*.html. Not yet rendered — batched with a pending box-sound change.
 
 **Audio licensing (device/media honesty):** installed yt-dlp and identified the Rediffusion clip the person linked as "1960年代 Singapore Rediffusion - From Your House" by F H Lew, license NA (all-rights-reserved, not CC). Did not embed it — the hackathon hard rule forbids copyrighted audio without permission; offered to use it only with the person's rights confirmation or the uploader's permission, else a rights-safe synthesized period sound.
+
+## 2026-12-05 02:05 SGT · Synthesized period box sound, fixed audio timing, built the Devpost thumbnail
+
+**Feature:** HyperFrames render + check gate; rights-safe audio synthesis (ffmpeg); a 3:2 submission thumbnail rendered from an HTML composition
+
+**What:** (1) The person chose a self-made period sound over a copyrighted YouTube clip. Synthesized a 4s valve-radio wake-up with ffmpeg — 60/120 Hz hum fading in, a band-limited tremolo "tuning crackle," and a soft two-tone chime — then loudnorm'd it to sit under the voiceover (mean −19 dB), and placed it at t=42.4s where the box ignites in scene s4. (2) Caught and fixed a timing bug: the narration `data-duration` values in index.html were still the pre-fix long lengths (n1=10.7s) while the regenerated clips are much shorter (n1=4.1s); set every duration to the real clip length and nudged n4/n5/n10 starts so lines land correctly. (3) Built the Devpost thumbnail as a one-frame HTML composition reusing the video's Zilla Slab font and brown/brass theme, rendered at 1800×1200 (3:2).
+
+**What it caught/saved:** keeping the box sound self-synthesized avoids the hackathon's hard disqualification rule on copyrighted audio. The duration mismatch would have reserved dead air after each narration line and mistimed fades.
+
+**Verified:** `npx hyperframes check` → 0 errors, 0 warnings after the audio edits. Box sound signal confirmed (mean_volume −19.3 dB, not silence). Thumbnail reviewed: `video/renders/thumbnail-devpost.png`, 1800×1200, 884 KB (< 5 MB limit). Final delivery render (captions + box sound + fixed timing) kicked off in the background. Files: `video/index.html`, `video/assets/audio/box-wakeup.mp3`.
+
+**Devpost fields drafted:** name "Rediffusion Revived"; elevator pitch (167 chars) "Dialect-speaking seniors lost radio in 1979. Rediffusion Revived is an AI radio box that reads the day's news, plays family messages, and checks in on Ah Ma — all in her own dialect."
