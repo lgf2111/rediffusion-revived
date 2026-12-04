@@ -103,7 +103,7 @@ function play(el: HTMLAudioElement, key: string) {
  * directly (created synchronously, so iOS allows it inside the tap). Otherwise
  * fall back to live /api/tts, then Web Speech.
  */
-export function playScript(scriptChinese: string, dialect: Dialect = "cantonese", id?: string): void {
+export function playScript(scriptChinese: string, dialect: Dialect = "cantonese", id?: string, offsetSec = 0): void {
   const text = scriptChinese.trim();
   const key = id || dialect + "::" + text;
 
@@ -116,7 +116,18 @@ export function playScript(scriptChinese: string, dialect: Dialect = "cantonese"
 
   // Tier 1: static clip, played synchronously (no await before play()).
   if (id && STATIC_CLIPS.has(id)) {
-    play(new Audio(`/audio/${id}.mp3`), key);
+    const el = new Audio(`/audio/${id}.mp3`);
+    // Join mid-broadcast so the station feels live, not restarted. Seek once
+    // metadata (duration) is known; clamp so we never seek past the end.
+    if (offsetSec > 0) {
+      const seek = () => {
+        const d = el.duration;
+        el.currentTime = Number.isFinite(d) && d > 0 ? Math.min(offsetSec, d - 0.25) : offsetSec;
+      };
+      if (el.readyState >= 1) seek();
+      else el.addEventListener("loadedmetadata", seek, { once: true });
+    }
+    play(el, key);
     return;
   }
 

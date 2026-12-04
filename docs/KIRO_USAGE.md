@@ -440,3 +440,18 @@ Scripts follow `dialect-voice.md`: written Cantonese (係/唔/嘅/咗), warm sto
 **What it caught:** running `scripts/pregenerate-audio.mjs` failed with "API key not valid" on every new clip. Root cause was a parser bug: `.env.local` stores `GEMINI_API_KEY="..."` quoted, and the loader kept the quotes, sending literal `"` around the token. Fixed the loader to strip surrounding quotes; all 5 clips then generated. (The committed key is a short-lived `AQ.`-prefixed token, not an `AIza` key — noted for whoever regenerates audio later.)
 
 **Verified:** 5 new WAVs generated via `gemini-3.8-flash-tts` (yue-HK, Charon voice), converted to mp3 with ffmpeg. Durations (ffprobe): news-dengue 10.1s, news-heat 8.0s, news-kopi 9.9s, story-chang-e 17.2s, story-ox-boy 18.9s. `npx tsc --noEmit` clean; `npx vitest run` 22 passed (5 files). Files: `src/lib/mock/data.ts`, `src/lib/broadcast/tts.ts`, `src/lib/audio/sfx.ts`, `src/components/demo/DemoStore.tsx`, `scripts/pregenerate-audio.mjs`, `public/audio/{news-dengue,news-heat,news-kopi,story-chang-e,story-ox-boy}.{wav,mp3}`.
+
+## 2026-12-04 22:15 SGT · Live-radio tuning: join the broadcast mid-stream (property-tested)
+
+**Feature:** Pure scheduling logic under `src/lib/schedule/` + fast-check property test (the structure/tech steering calls for exactly this: "pure logic in src/lib with property tests")
+
+**What:** Turning the knob used to always restart a channel from clip 0, which felt like a playlist, not a radio. Now News and Stories play on a continuous wall-clock timeline: each channel's clips form one programme loop (sum of their durations), and tuning in joins wherever the clock says the station is, at the right offset — so two people tuning in at different moments hear different things, and coming back to a channel doesn't rewind it.
+
+- New pure function `liveCursor(clips, nowMs)` → `{ index, offset }`: position = `floor(nowMs/1000) mod loopLength`, walked clip by clip. Falls back to `{0,0}` when no clip has a duration (family messages), so callers treat every channel uniformly.
+- Added a `seconds` field to timeline clips in `src/lib/mock/data.ts` (measured with ffprobe, rounded: news 7–10s, stories 14–19s).
+- `tts.ts playScript` gained an `offsetSec` arg; the static `<audio>` seeks to that offset once metadata loads, clamped to just before the end.
+- `turnKnob` and `start` compute the cursor from `Date.now()`; family stays newest-first. Auto-advance on clip-end is unchanged (the timeline just rolls forward from where you joined).
+
+**Why it's genuine Kiro use:** the scheduling rule is small but easy to get wrong at the loop boundary and with zero-length/empty inputs. The property test asserts the invariants fast-check is good at: the cursor always lands on a real clip at a valid in-bounds offset, it's periodic with the loop length, it advances by whole seconds within a clip, and it degrades safely when no clip has a duration or a clip is zero-length.
+
+**Verified:** `npx tsc --noEmit` clean; `npx vitest run` 27 passed (6 files), including 5 new `liveCursor` property tests. Files: `src/lib/schedule/liveCursor.ts`, `src/lib/schedule/liveCursor.property.test.ts`, `src/lib/mock/data.ts`, `src/lib/broadcast/tts.ts`, `src/components/demo/DemoStore.tsx`.

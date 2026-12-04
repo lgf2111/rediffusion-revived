@@ -24,6 +24,7 @@ import {
 } from "@/lib/mock/data";
 import { playChime, playClick, playOk, playTuneIn, playIdent } from "@/lib/audio/sfx";
 import { playScript, toggle, pause as pauseSpeaking, stop as stopSpeaking, onVoiceState, onEnded } from "@/lib/broadcast/tts";
+import { liveCursor } from "@/lib/schedule/liveCursor";
 
 const DEMO_PAIRING_ID = "demo";
 const DEMO_DIALECT = "cantonese" as const;
@@ -231,11 +232,11 @@ export function DemoProvider({
   }, []);
 
   /** Speak a dialect script (remembering it for the Listen button). */
-  const speak = useCallback((scriptZh: string, delay = 350, id?: string) => {
+  const speak = useCallback((scriptZh: string, delay = 350, id?: string, offsetSec = 0) => {
     setState((s) => ({ ...s, lastSpoken: { scriptZh, id } }));
     if (!stateRef.current.voiceOn || !stateRef.current.powerOn) return;
     later("speak", delay, () => {
-      playScript(scriptZh, DEMO_DIALECT, id);
+      playScript(scriptZh, DEMO_DIALECT, id, offsetSec);
     });
   }, [later]);
 
@@ -246,14 +247,16 @@ export function DemoProvider({
     const channelIndex = (s.channelIndex + dir + n) % n;
     const ch = CHANNELS[channelIndex].id;
     const items = itemsFor(ch, s);
-    // Each visit to a different channel advances that channel's item.
-    const itemIndex = { ...s.itemIndex, [ch]: (s.itemIndex[ch] + (s.channelIndex === channelIndex ? 0 : 1)) % items.length };
-    if (ch === "family") itemIndex.family = 0; // newest message first
+    // Timeline channels (news/stories) play like a live station: tuning in joins
+    // the broadcast where the wall clock says it is, at the right offset. Family
+    // isn't a timeline — show the newest message from its start.
+    const live = ch === "family" ? { index: 0, offset: 0 } : liveCursor(items, Date.now());
+    const itemIndex = { ...s.itemIndex, [ch]: live.index };
     if (ch === "family") setUnheard(0); // she tuned in: clear the new-message signal
     const next = { ...s, channelIndex, itemIndex, okFeedback: false, incoming: false };
     stateRef.current = next; // allow fast repeated turns before the effect runs
     setState(next);
-    speak(items[itemIndex[ch]].scriptZh, 350, items[itemIndex[ch]].id);
+    speak(items[itemIndex[ch]].scriptZh, 350, items[itemIndex[ch]].id, live.offset);
   }, [speak]);
 
   /** Tune to News on the live backend: rewrite a real SG headline to dialect. */
@@ -385,8 +388,12 @@ export function DemoProvider({
     const s = stateRef.current;
     const ch = CHANNELS[s.channelIndex].id;
     const items = itemsFor(ch, s);
-    const cur = items[s.itemIndex[ch] % items.length];
-    if (cur) speak(cur.scriptZh, 0, cur.id);
+    const live = ch === "family" ? { index: 0, offset: 0 } : liveCursor(items, Date.now());
+    const cur = items[live.index];
+    if (cur) {
+      setState((st) => ({ ...st, itemIndex: { ...st.itemIndex, [ch]: live.index } }));
+      speak(cur.scriptZh, 0, cur.id, live.offset);
+    }
   }, [speak]);
 
   /** Power button: pause the radio (silent, auto-advance suspended) or power it

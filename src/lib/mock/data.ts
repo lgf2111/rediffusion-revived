@@ -27,11 +27,16 @@ export interface Broadcast {
   /** English translation for the family view and subtitles. */
   scriptEn: string;
   from?: string;
+  /** Spoken length of the pre-generated clip, seconds. Drives the live-radio
+   *  cursor (src/lib/schedule/liveCursor) so tuning in joins mid-broadcast.
+   *  Timeline channels (news, stories) need it; family messages don't. */
+  seconds?: number;
 }
 
 export const NEWS: Broadcast[] = [
   {
     id: "news-weather",
+    seconds: 9,
     channel: "news",
     titleZh: "今日有雷雨",
     titleEn: "Thunderstorms",
@@ -42,6 +47,7 @@ export const NEWS: Broadcast[] = [
   },
   {
     id: "news-scam",
+    seconds: 9,
     channel: "news",
     titleZh: "小心骗案",
     titleEn: "Scam alert",
@@ -52,6 +58,7 @@ export const NEWS: Broadcast[] = [
   },
   {
     id: "news-haze",
+    seconds: 7,
     channel: "news",
     titleZh: "空气质素",
     titleEn: "Air quality",
@@ -62,6 +69,7 @@ export const NEWS: Broadcast[] = [
   },
   {
     id: "news-dengue",
+    seconds: 10,
     channel: "news",
     titleZh: "防蚊",
     titleEn: "Dengue reminder",
@@ -72,6 +80,7 @@ export const NEWS: Broadcast[] = [
   },
   {
     id: "news-heat",
+    seconds: 8,
     channel: "news",
     titleZh: "天气炎热",
     titleEn: "Hot weather",
@@ -82,6 +91,7 @@ export const NEWS: Broadcast[] = [
   },
   {
     id: "news-kopi",
+    seconds: 10,
     channel: "news",
     titleZh: "街坊小知识",
     titleEn: "Neighbourhood note",
@@ -95,6 +105,7 @@ export const NEWS: Broadcast[] = [
 export const STORIES: Broadcast[] = [
   {
     id: "story-white-snake",
+    seconds: 14,
     channel: "stories",
     titleZh: "白蛇传",
     titleEn: "White Snake",
@@ -105,6 +116,7 @@ export const STORIES: Broadcast[] = [
   },
   {
     id: "story-chang-e",
+    seconds: 17,
     channel: "stories",
     titleZh: "嫦娥奔月",
     titleEn: "Chang'e flies to the moon",
@@ -115,6 +127,7 @@ export const STORIES: Broadcast[] = [
   },
   {
     id: "story-ox-boy",
+    seconds: 19,
     channel: "stories",
     titleZh: "牛郎织女",
     titleEn: "The Cowherd and the Weaver Girl",
