@@ -124,3 +124,13 @@ Kiro surfaces used: **Kiro (agentic IDE harness)**. More will be added as they a
 **What the detector caught:** `impeccable detect --changed` flagged one `gray-on-color` (stone text co-located with `bg-red-700` on the Send button). It was a static false-adjacency — the gray only applied in the `disabled:` state where the background is not red — but I fixed it honestly by making the disabled state a palette-tied amber, which both reads better and clears the detector (`[]`).
 
 **Verified:** rendered at the real sizes with `impeccable shot` and inspected each — box at 480×800 (playing, I'm OK lit, incoming chime), `/family` and `/` at mobile + desktop. Before/after saved under `docs/screenshots/baseline-*` and `docs/screenshots/refined-*`. `npx tsc --noEmit` clean; `npm run build` passes (all routes prerender).
+
+## 2026-12-04 16:05 SGT · UI refinement with the Impeccable skill (on Opus 5.5)
+
+**Features:** Agent skill (Impeccable) + steering (senior-ux.md, tech.md as hard constraints) + model routing (judge-facing visuals on Opus 5.5)
+
+**What:** Loaded the user-installed `impeccable` design skill, ran its context loader, and used its craft-floor rules to drive a refinement of the box + family + demo UI. Diagnosed the "AI slop" tells (system Georgia display face, zero-offset colored-halo "depth", repeating-gradient wood/cloth, monotone brown, untouched browser surfaces) and fixed each: self-hosted **Oswald** display face; real offset+blur shadows with glow only as intentional lighting; layered teak grain + woven grille; a composed tonal ladder; themed `::selection`/caret/focus. All box CSS stayed Chrome-55-safe (grep confirms no banned features outside the guardrail comment) and senior-UX intact (two controls, ≥32px text, reduced-motion).
+
+**Verified (looked at the render):** screenshots `docs/screenshots/refined-*.png` at real sizes. Then click-tested the live demo in a real browser: pressing "I'm OK" sets `rb-ok--lit` + the 已报平安 confirmation; twisting the knob changes channel (新闻 News → 讲古 Stories). tsc clean, `npm run build` passes, Impeccable detector returns `[]`. Commit `202af59`.
+
+**Note:** security-flagged skill used as design guidance only (no arbitrary commands/fetches). Per shared user memory, the demo video will use a **drawn persona** for "Ah Ma", not a real face.
