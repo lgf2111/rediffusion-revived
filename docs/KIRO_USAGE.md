@@ -455,3 +455,15 @@ Scripts follow `dialect-voice.md`: written Cantonese (係/唔/嘅/咗), warm sto
 **Why it's genuine Kiro use:** the scheduling rule is small but easy to get wrong at the loop boundary and with zero-length/empty inputs. The property test asserts the invariants fast-check is good at: the cursor always lands on a real clip at a valid in-bounds offset, it's periodic with the loop length, it advances by whole seconds within a clip, and it degrades safely when no clip has a duration or a clip is zero-length.
 
 **Verified:** `npx tsc --noEmit` clean; `npx vitest run` 27 passed (6 files), including 5 new `liveCursor` property tests. Files: `src/lib/schedule/liveCursor.ts`, `src/lib/schedule/liveCursor.property.test.ts`, `src/lib/mock/data.ts`, `src/lib/broadcast/tts.ts`, `src/components/demo/DemoStore.tsx`.
+
+## 2026-12-04 23:00 SGT · senior-UX hook + render-and-look caught a broken hand-lettered nameplate
+
+**Feature:** `senior-ux-review` hook (PostFileSave on `src/components/box/**`) + Playwright render-and-look verification before shipping
+
+**What:** Attempted to hand-letter the "REDIFFUSION 丽的呼声" nameplate as an inline SVG wordmark (`src/components/box/Nameplate.tsx`) to make the box look older, instead of a webfont. Each save fired the senior-UX hook; before wiring it into the box I rendered the SVG with Playwright at 2× and looked at it.
+
+**What it caught:** the render exposed defects that path data alone hid — (1) the hand-authored hanzi 丽的呼声 came out unreadable (的 looked like 肋, 声 unrecognisable); (2) after dropping the hanzi, the capital S rendered reversed (ƨ) with the evenodd fill punching odd holes. Broken characters on the brand plate would have looked worse than any font and hurt the Design/Presentation score. Caught before it reached the box or a commit.
+
+**Decision:** stop hand-authoring glyph paths (wrong tool, slow, unreliable, and can't cover the dynamic Chinese headlines anyway). Pivot to a retro display font for the Latin wordmark + a vintage engraved text *treatment* (dark fill + bright lower bevel) that also ages the live content. `Nameplate.tsx` left unwired and uncommitted pending that pivot.
+
+**Evidence:** render previews `/tmp/fontsample/plate.png` (bad hanzi) and `/tmp/fontsample/plate2.png` (reversed S); draft `src/components/box/Nameplate.tsx` (not imported anywhere, box unchanged). No commit — broken artifact deliberately not committed.
