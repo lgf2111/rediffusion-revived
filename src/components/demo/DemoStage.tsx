@@ -72,9 +72,9 @@ export function DemoStage() {
         </div>
       </div>
 
-      {/* The real Rediffusion set was a horizontal cabinet, so the box sits
-          landscape above the family phone (family stays a normal portrait phone). */}
-      <div className="flex flex-col items-center gap-10">
+      {/* Mobile: one device at a time, stacked. Desktop: box and family phone
+          side by side, box wider (landscape cabinet), phone a normal portrait. */}
+      <div className="flex flex-col items-center gap-10 lg:flex-row lg:items-start lg:justify-center lg:gap-12">
         {/* The box */}
         <figure
           className={

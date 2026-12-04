@@ -8,11 +8,11 @@ Kiroween 2026 entry · **Resurrection** category · built with [Kiro](https://ki
 
 ## What it is
 
-From 1949 to 2012, **Rediffusion** (丽的呼声) was Singapore's wired radio — a little brown box in 500,000 homes, carrying news and beloved dialect storytellers (Lee Dai Soh in Cantonese, Ong Toh in Hokkien). After the 1979 Speak Mandarin Campaign, the dialect programmes went quiet, and there are still no plans to bring dialect back to free-to-air radio.
+From 1949 to 2012, **Rediffusion** (丽的呼声) was Singapore's wired radio: a little brown box in 500,000 homes, carrying news and beloved dialect storytellers (Lee Dai Soh in Cantonese, Ong Toh in Hokkien). After the 1979 Speak Mandarin Campaign, the dialect programmes went quiet, and there are still no plans to bring dialect back to free-to-air radio.
 
-Meanwhile, Singapore is ageing fast, and many seniors who are most comfortable in **dialect** are cut off from daily news, weather, and scam warnings — and they struggle with apps.
+Meanwhile, Singapore is ageing fast, and many seniors who are most comfortable in **dialect** are cut off from daily news, weather, and scam warnings, and they struggle with apps.
 
-**Rediffusion Revived** brings the box back. It's an old phone, locked full-screen in a brown Rediffusion-style frame, that sits on the shelf and **reads today's news, weather and family messages aloud in Cantonese or Hokkien.** The senior never touches an app: they turn **one knob** to change channel and press **one big button** — "我好好 / I'm OK" — to tell family they're fine. The grandchild does all the setup and sends messages from their own phone.
+**Rediffusion Revived** brings the box back. It's an old phone, locked full-screen in a brown Rediffusion-style frame, that sits on the shelf and **reads today's news, weather and family messages aloud in Cantonese or Hokkien.** The senior never touches an app: they turn **one knob** to change channel and press **one big button**, "我好好 / I'm OK", to tell family they're fine. The grandchild does all the setup and sends messages from their own phone.
 
 ## Two users, by design
 
@@ -22,7 +22,7 @@ Meanwhile, Singapore is ageing fast, and many seniors who are most comfortable i
 | Sees only the box: a knob + a big button | Pairs the box, sends messages, sees check-ins |
 | The box plays on its own, continuously | Types English → Ah Ma hears it in dialect |
 
-Why an old phone can "work" for a senior who can't use modern apps: it's a **pre-configured appliance**, set up once by family and left running — like the original Rediffusion box that was simply wired into the wall.
+Why an old phone can "work" for a senior who can't use modern apps: it's a **pre-configured appliance**, set up once by family and left running, like the original Rediffusion box that was simply wired into the wall.
 
 ## Try it
 
@@ -32,9 +32,9 @@ cp .env.example .env.local   # add your GEMINI_API_KEY
 npm run dev
 ```
 
-- **http://localhost:3000** — demo mode: the box and the family phone side by side, sharing state. Tune in to live news, send a message, press I'm OK.
-- **/box** — the listener screen (kiosk). Legacy-CSS so it renders even on an old Android's Chrome.
-- **/family** — the grandchild's screen.
+- **http://localhost:3000**: demo mode, with the box and the family phone side by side, sharing state. Tune in to live news, send a message, press I'm OK.
+- **/box**: the listener screen (kiosk). Legacy-CSS so it renders even on an old Android's Chrome.
+- **/family**: the grandchild's screen.
 
 No login. A seeded demo pairing (`DEMO26`) means you can try everything instantly.
 
@@ -67,4 +67,4 @@ docs/           KIRO_USAGE.md, SUBMISSION.md, VIDEO_SCRIPT.md, BLOG_POST.md, SOC
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
