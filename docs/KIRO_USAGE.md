@@ -354,3 +354,15 @@ Evidence lives in the commit history (one commit per completed task) and in the 
 **Kiro's role:** the senior-ux-review PostFileSave hook fired on each box edit; the "no interruption / she stays in control / two controls only" shape of the final design is exactly what that rule pushes toward (the signal is a passive cue, not a third control).
 
 **Verified (Playwright WebKit, 1280×900 so box + family both visible):** `break-in.mjs` — sending a message does NOT switch channel or auto-play; Family tick pulses and grille shows the prompt while she's on News; turning the knob to Family plays the message (plays 2 → 6) and clears the signal (`.rb-tick--alert` count 0). tsc clean, build passes. Screenshot `docs/screenshots/box-new-message-signal.png`. Commit `59180ce`.
+
+## 2026-12-04 19:25 SGT · Two-phone mode (presence + ping + cross-device messages)
+
+**Feature:** property-based testing (fast-check) + multi-device Playwright + real backend provisioning
+
+**What:** Added a genuine two-phone experience on top of the single-tab judge demo (which is untouched). Two phones join a shared room via `/box?room=X` and `/family?room=X`. The box heartbeats presence every 10s while Ah Ma is listening; the family phone polls it and shows "阿嫲正在听收音机 · Ah Ma is listening now" (green) vs "收音机未开 · Box is off · last on …", and **pings (chime) on the off→on transition** — exactly the "see if she's listening + notify when she starts" the user asked for. Family messages POST to `/api/messages` and the box polls them in (every 4s) through the existing signal-and-queue flow, so a message typed on one phone reaches the box on the other.
+
+**Backend:** provisioned a **Vercel Blob** store (`rediff-rooms`) via the Vercel CLI and connected it with a static `BLOB_READ_WRITE_TOKEN` (all envs) so room state survives across serverless instances; `src/lib/store/room.ts` persists one JSON blob per room, with an in-memory fallback for local/tests. New routes `src/app/api/{messages,presence}/route.ts`. Hit a `cacheComponents` build constraint (no `runtime`/`dynamic` segment config, no server `searchParams` read) and resolved it by reading `?room=` on the client — keeping `/box` and `/family` static.
+
+**Property test (fast-check):** `src/lib/store/room.property.test.ts` — message seqs strictly increase; a box polling by `since` sees each message exactly once and never replays; presence flips exactly at the 30s window boundary; `safeRoom` always yields a safe non-empty id. 21 tests pass (`vitest run`).
+
+**Multi-device test (Playwright WebKit, two browser contexts = two phones):** `two-phone.mjs` — family shows box OFF before start; flips to LISTENING after Ah Ma starts it; a message sent from the family phone reaches the box on the other context as the signal and plays when she tunes to Family (plays 13→14). Single-tab regression (`box-continuous.mjs`, `break-in.mjs`) still ALL PASS. Commit `07c9c1d`.
