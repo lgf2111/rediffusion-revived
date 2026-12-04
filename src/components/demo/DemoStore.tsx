@@ -82,6 +82,8 @@ export interface DemoState {
 
 interface DemoApi extends DemoState {
   channel: ChannelId;
+  /** Family messages that have arrived but not yet been heard (tuned to). */
+  unheard: number;
   nowPlaying: Broadcast;
   turnKnob: (dir?: 1 | -1) => void;
   tuneInNews: () => void;
@@ -137,6 +139,9 @@ export function DemoProvider({
     stateRef.current = state;
   }, [state]);
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  // Count of family messages that have arrived but not yet been heard. Drives
+  // the periodic "new message" signal; cleared to 0 when she tunes to Family.
+  const [unheard, setUnheard] = useState(0);
 
   // Keep `speaking` in sync with real audio playback state.
   useEffect(() => onVoiceState((playing) => setState((s) => ({ ...s, speaking: playing }))), []);
@@ -154,6 +159,15 @@ export function DemoProvider({
     clearTimeout(timers.current[key]);
     timers.current[key] = setTimeout(fn, ms);
   }, []);
+
+  // Periodic "new message" signal: while a family message is unheard and she's
+  // on another channel, chime gently every 20s so she notices and can tune to
+  // Family when she likes. Stops the moment she tunes in (unheard → 0).
+  useEffect(() => {
+    if (!state.started || unheard <= 0 || state.channelIndex === 2) return;
+    const id = setInterval(() => playChime(), 20000);
+    return () => clearInterval(id);
+  }, [state.started, unheard, state.channelIndex]);
 
   useEffect(() => {
     const t = timers.current;
@@ -197,6 +211,7 @@ export function DemoProvider({
     // Each visit to a different channel advances that channel's item.
     const itemIndex = { ...s.itemIndex, [ch]: (s.itemIndex[ch] + (s.channelIndex === channelIndex ? 0 : 1)) % items.length };
     if (ch === "family") itemIndex.family = 0; // newest message first
+    if (ch === "family") setUnheard(0); // she tuned in: clear the new-message signal
     const next = { ...s, channelIndex, itemIndex, okFeedback: false, incoming: false };
     stateRef.current = next; // allow fast repeated turns before the effect runs
     setState(next);
@@ -282,16 +297,15 @@ export function DemoProvider({
 
     function pushMessage(msg: Broadcast) {
       playChime();
+      // Don't interrupt: queue the message and raise the "new message" signal.
+      // She hears it when she chooses to turn the knob to Family (家人).
+      setUnheard((n) => n + 1);
       setState((s) => ({
         ...s,
         messages: [msg, ...s.messages],
-        channelIndex: 2,
-        itemIndex: { ...s.itemIndex, family: 0 },
         incoming: true,
-        okFeedback: false,
         sending: false,
       }));
-      speak(msg.scriptZh, 1700, msg.id);
       later("incoming", 6000, () => setState((s) => ({ ...s, incoming: false })));
     }
   }, [later, speak]);
@@ -330,6 +344,7 @@ export function DemoProvider({
       onEnded(() => {
         const s = stateRef.current;
         if (!s.started || !s.voiceOn || s.connecting || s.sending) return;
+
         const ch = CHANNELS[s.channelIndex].id;
         const items = itemsFor(ch, s);
         if (items.length === 0) return;
@@ -351,6 +366,7 @@ export function DemoProvider({
     return {
       ...state,
       channel,
+      unheard,
       nowPlaying: items[state.itemIndex[channel] % items.length],
       turnKnob,
       tuneInNews,
@@ -360,7 +376,7 @@ export function DemoProvider({
       start,
       setVoiceOn,
     };
-  }, [state, turnKnob, tuneInNews, pressOk, sendMessage, listen, start, setVoiceOn]);
+  }, [state, unheard, turnKnob, tuneInNews, pressOk, sendMessage, listen, start, setVoiceOn]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

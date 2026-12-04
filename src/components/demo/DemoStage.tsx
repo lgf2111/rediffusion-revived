@@ -15,7 +15,7 @@ const BOX_DESIGN_W = 760; // the box renders at this fixed width, then scales to
  * far too tall for a phone and pushes controls off-screen).
  */
 export function DemoStage() {
-  const { nowPlaying, voiceOn, setVoiceOn, okFeedback, connecting, ready, tuneInNews, incoming } = useDemo();
+  const { nowPlaying, voiceOn, setVoiceOn, okFeedback, connecting, ready, tuneInNews, unheard } = useDemo();
   const { t } = useLang();
   const [mobileView, setMobileView] = useState<"box" | "family">("box");
 
@@ -65,7 +65,7 @@ export function DemoStage() {
             aria-pressed={mobileView === "family"}
           >
             {t.phoneCaption}
-            {incoming && mobileView !== "family" && (
+            {unheard > 0 && mobileView !== "family" && (
               <span className="absolute right-2 top-1 h-2 w-2 rounded-full bg-lamp" />
             )}
           </button>

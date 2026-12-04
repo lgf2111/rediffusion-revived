@@ -275,6 +275,26 @@
     0 0 7px rgba(180, 36, 28, 0.8);
 }
 
+/* New-message signal on the Family tick: a pulsing amber bar that keeps
+   calling until she turns the knob to Family (where the queue clears). */
+.rb-tick--alert {
+  background: #ffb21e;
+  box-shadow: 0 0 10px rgba(255, 178, 30, 0.95);
+  -webkit-animation: rb-tick-pulse 1.1s ease-in-out infinite;
+  animation: rb-tick-pulse 1.1s ease-in-out infinite;
+}
+@-webkit-keyframes rb-tick-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@keyframes rb-tick-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rb-tick--alert { -webkit-animation: none; animation: none; }
+}
+
 /* Woven cloth speaker grille: recessed, darker and cooler than the body.
    In landscape it is a WIDE panel that dominates the upper cabinet. */
 .rb-grille {

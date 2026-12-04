@@ -17,7 +17,7 @@ import "./box.css";
 const KNOB_ANGLES = [-50, 0, 50];
 
 export function RediffusionBox({ framed = false }: { framed?: boolean }) {
-  const { channelIndex, nowPlaying, okFeedback, incoming, connecting, ready, checkedInAt, started, turnKnob, pressOk, start } =
+  const { channelIndex, nowPlaying, okFeedback, incoming, connecting, ready, checkedInAt, started, unheard, turnKnob, pressOk, start } =
     useDemo();
   const channel = CHANNELS[channelIndex];
   const drag = useRef<{ startAngle: number; moved: boolean } | null>(null);
@@ -79,7 +79,14 @@ export function RediffusionBox({ framed = false }: { framed?: boolean }) {
             </span>
             <span className="rb-dial-ticks">
               {CHANNELS.map((c, i) => (
-                <span key={c.id} className={"rb-tick" + (i === channelIndex ? " rb-tick--on" : "")} />
+                <span
+                  key={c.id}
+                  className={
+                    "rb-tick" +
+                    (i === channelIndex ? " rb-tick--on" : "") +
+                    (c.id === "family" && started && unheard > 0 && channel.id !== "family" ? " rb-tick--alert" : "")
+                  }
+                />
               ))}
             </span>
           </div>
@@ -89,7 +96,10 @@ export function RediffusionBox({ framed = false }: { framed?: boolean }) {
       {/* Woven cloth speaker grille dominates the upper cabinet. */}
       <div className="rb-grille">
         <div className="rb-grille-inner">
-          <span className={"rb-lamp" + (incoming || connecting || !ready ? " rb-lamp--chime" : "")} aria-hidden="true" />
+          <span
+            className={"rb-lamp" + (incoming || connecting || !ready || (started && unheard > 0 && channel.id !== "family") ? " rb-lamp--chime" : "")}
+            aria-hidden="true"
+          />
           <span className="rb-onair">
             {!ready
               ? "载入中 Loading…"
@@ -97,6 +107,8 @@ export function RediffusionBox({ framed = false }: { framed?: boolean }) {
               ? "按一下 Tap to start"
               : connecting
               ? "连接中 Connecting…"
+              : unheard > 0 && channel.id !== "family"
+              ? "叮咚 家人有新留言 · 转去「家人」"
               : incoming
               ? "叮咚 Message"
               : "播放中 On air"}
