@@ -66,6 +66,9 @@ export interface DemoState {
   voiceOn: boolean;
   /** Waiting on the live news broadcast (lamp pulse + "Connecting…"). */
   connecting: boolean;
+  /** First-paint "warming up" flag: the box shows a brief Loading state, then
+   *  settles to the local default item instantly (no network on this path). */
+  ready: boolean;
   /** Waiting on the live family-message rewrite. */
   sending: boolean;
   /** True while audio is actually playing (drives the Listen play/pause toggle). */
@@ -119,9 +122,10 @@ export function DemoProvider({
     incoming: false,
     voiceOn: true,
     connecting: false,
+    ready: false,
     sending: false,
     speaking: false,
-    lastSpoken: null,
+    lastSpoken: { scriptZh: NEWS[0].scriptZh, id: NEWS[0].id },
   });
   const stateRef = useRef(state);
   useEffect(() => {
@@ -131,6 +135,15 @@ export function DemoProvider({
 
   // Keep `speaking` in sync with real audio playback state.
   useEffect(() => onVoiceState((playing) => setState((s) => ({ ...s, speaking: playing }))), []);
+
+  // Show a brief "Loading…" on first paint so the box never looks frozen, then
+  // settle to the local default item on the next frame. The default news item
+  // and its audio clip are both local, so there is no real wait here — this is
+  // a liveness cue, not a network load.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setState((s) => ({ ...s, ready: true })));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   const later = useCallback((key: string, ms: number, fn: () => void) => {
     clearTimeout(timers.current[key]);

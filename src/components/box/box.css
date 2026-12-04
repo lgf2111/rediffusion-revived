@@ -359,16 +359,24 @@
 .rb-now-en {
   display: block;
   font-size: 32px;
-  line-height: 1.22;
+  line-height: 1.18;
   font-weight: bold;
+  letter-spacing: 0.3px;
 }
 
 .rb-now-zh {
+  font-size: 34px;
+  line-height: 1.16;
   color: #fbf0d8;
 }
 
 .rb-now-en {
-  /* secondary text pulled warm from the wood/brass hue, never flat gray */
+  /* secondary line: smaller and pulled warm from the wood, so the title reads
+     as one unit (ZH headline, EN under it) instead of two equal shouts. */
+  margin-top: 1px;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
   color: #f0c878;
 }
 
@@ -382,37 +390,36 @@
   align-items: center;
   -webkit-box-pack: center;
   justify-content: center;
-  min-width: 164px;
-  min-height: 58px;
-  margin-top: 11px;
-  padding: 6px 24px;
-  border: 3px solid #e6c572;
-  border-radius: 30px;
+  min-width: 158px;
+  min-height: 60px;
+  margin-top: 13px;
+  padding: 7px 26px;
+  border: 2px solid #f1d78c;
+  border-radius: 32px;
   cursor: pointer;
   font-family: "Oswald", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
   font-size: 32px;
   font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.6px;
   color: #2a1606;
-  background-image: linear-gradient(177deg, #fbe9b4 0%, #e6c572 36%, #b98a34 100%);
+  background-image: linear-gradient(177deg, #fcedbe 0%, #ecce84 40%, #c6982f 100%);
   box-shadow:
-    0 2px 5px rgba(0, 0, 0, 0.5),
-    0 1px 0 rgba(255, 250, 224, 0.7);
+    0 3px 7px rgba(0, 0, 0, 0.5),
+    0 1px 0 rgba(255, 250, 224, 0.75);
   -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
   -webkit-transition: -webkit-transform 0.1s;
   transition: transform 0.1s;
 }
 
-/* Play/pause glyph: sits in a small seated brass disc so the state has a
-   second, shape-level cue beyond the label. */
+/* Play/pause glyph: a clean authored mark, optically aligned to the label. */
 .rb-listen-icon {
   display: block;
   -webkit-flex-shrink: 0;
   flex-shrink: 0;
-  width: 30px;
-  height: 30px;
-  margin-right: 11px;
+  width: 26px;
+  height: 26px;
+  margin-right: 12px;
   color: #2a1606;
 }
 

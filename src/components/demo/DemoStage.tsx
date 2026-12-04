@@ -13,7 +13,7 @@ import { useLang } from "@/components/i18n/LangProvider";
  * far too tall for a phone and pushes controls off-screen).
  */
 export function DemoStage() {
-  const { nowPlaying, voiceOn, setVoiceOn, okFeedback, connecting, tuneInNews, incoming } = useDemo();
+  const { nowPlaying, voiceOn, setVoiceOn, okFeedback, connecting, ready, tuneInNews, incoming } = useDemo();
   const { t } = useLang();
   const [mobileView, setMobileView] = useState<"box" | "family">("box");
 
@@ -80,6 +80,14 @@ export function DemoStage() {
                   style={{ animation: "lamp-glow 1.1s ease-in-out infinite" }}
                 />
                 连接中…正在为阿嫲准备今日新闻 {t.connecting}
+              </p>
+            ) : !ready ? (
+              <p className="mt-1 flex items-center gap-2 text-amber-50">
+                <span
+                  className="motion-safe-anim inline-block h-2.5 w-2.5 rounded-full bg-lamp"
+                  style={{ animation: "lamp-glow 1.1s ease-in-out infinite" }}
+                />
+                载入中… Loading…
               </p>
             ) : (
               <>

@@ -69,7 +69,7 @@ export function LandingContent() {
 
       <section className="relative mx-auto max-w-5xl px-6 pb-10 pt-6 text-center">
         <h1 className="mt-2 font-display text-5xl font-medium uppercase leading-[0.95] tracking-tight sm:text-7xl">
-          Rediffusion Revived <span className="text-brass-300">丽的呼声</span>
+          Rediffusion Revived <span className="mt-1 block text-brass-300 sm:mt-0 sm:inline">丽的呼声</span>
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-amber-100/85 sm:text-xl">{t.tagline}</p>
         <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-amber-100/60">{t.intro}</p>

@@ -31,7 +31,7 @@ function PauseGlyph() {
 }
 
 export function RediffusionBox({ framed = false }: { framed?: boolean }) {
-  const { channelIndex, nowPlaying, okFeedback, incoming, connecting, checkedInAt, speaking, turnKnob, pressOk, listen } =
+  const { channelIndex, nowPlaying, okFeedback, incoming, connecting, ready, checkedInAt, speaking, turnKnob, pressOk, listen } =
     useDemo();
   const channel = CHANNELS[channelIndex];
   const drag = useRef<{ startAngle: number; moved: boolean } | null>(null);
@@ -87,9 +87,9 @@ export function RediffusionBox({ framed = false }: { framed?: boolean }) {
 
       <div className="rb-grille">
         <div className="rb-grille-inner">
-          <span className={"rb-lamp" + (incoming || connecting ? " rb-lamp--chime" : "")} aria-hidden="true" />
+          <span className={"rb-lamp" + (incoming || connecting || !ready ? " rb-lamp--chime" : "")} aria-hidden="true" />
           <span className="rb-onair">
-            {connecting ? "连接中 Connecting…" : incoming ? "叮咚 Message" : "播放中 On air"}
+            {!ready ? "载入中 Loading…" : connecting ? "连接中 Connecting…" : incoming ? "叮咚 Message" : "播放中 On air"}
           </span>
         </div>
       </div>
@@ -112,6 +112,11 @@ export function RediffusionBox({ framed = false }: { framed?: boolean }) {
           <>
             <span className="rb-now-zh">已报平安</span>
             <span className="rb-now-en">Family told you&apos;re OK</span>
+          </>
+        ) : !ready ? (
+          <>
+            <span className="rb-now-zh">载入中…</span>
+            <span className="rb-now-en">Loading…</span>
           </>
         ) : (
           <>
