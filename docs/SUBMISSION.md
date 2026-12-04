@@ -67,7 +67,7 @@ Live Hokkien voice on-device (currently pre-generated), real push alerts for mis
 - **How Kiro was used:** see docs/KIRO_USAGE.md (paste the summary section)
 - **Blog post URL:** <add after publishing docs/BLOG_POST.md>
 - **Social post URL:** <add after posting docs/SOCIAL_POST.md>
-- **Pre-existing code disclosure:** None. Scaffolded fresh with create-next-app during the submission period; all app code written during the hackathon. Uses standard libraries (Next.js, fast-check, fast-xml-parser) and the public MERaLiON Hokkien TTS model.
+- **Pre-existing code disclosure:** None. Scaffolded fresh with create-next-app during the submission period; all app code written during the hackathon. Uses standard libraries (Next.js, fast-check, fast-xml-parser, opencc-js, @vercel/blob) and the public MERaLiON Hokkien TTS model. The demo video was produced with the HyperFrames toolkit (HTML-to-video) and a Kiro sub-agent; its scenes, SVG illustration and timeline are original to this project.
 
 ## Student prize fields (fill before submitting)
 - LinkedIn: <...>

@@ -20,7 +20,7 @@ Meanwhile, Singapore is ageing fast, and many seniors who are most comfortable i
 |---|---|
 | Elderly, dialect-first, won't use apps | Phone-native, does all setup |
 | Sees only the box: a knob + a big button | Pairs the box, sends messages, sees check-ins |
-| The box plays on its own at set times | Types English → Ah Ma hears it in dialect |
+| The box plays on its own, continuously | Types English → Ah Ma hears it in dialect |
 
 Why an old phone can "work" for a senior who can't use modern apps: it's a **pre-configured appliance**, set up once by family and left running — like the original Rediffusion box that was simply wired into the wall.
 
@@ -45,7 +45,7 @@ No login. A seeded demo pairing (`DEMO26`) means you can try everything instantl
 - **Check-in**: the I'm OK press is recorded; if none by the daily deadline, the family is alerted.
 - Everything degrades gracefully: model fallback chain → mock; live RSS → canned headlines; TTS → text-only.
 
-Stack: Next.js + TypeScript + Tailwind; the box is hand-written legacy-safe CSS for old devices. Pure logic (scheduler, check-in, pairing codes) is property-tested with fast-check.
+Stack: Next.js + TypeScript + Tailwind; the box is hand-written legacy-safe CSS for old devices. Pure logic (check-in deadlines, pairing codes, the shared-room message queue) is property-tested with fast-check.
 
 ## Built with Kiro
 
