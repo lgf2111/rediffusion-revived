@@ -6,6 +6,19 @@ export const metadata: Metadata = {
   description:
     "Singapore's 1949–2012 Rediffusion box, revived as an AI radio that speaks dialect to Ah Ma: news, stories and family messages, plus a one-button daily check-in.",
   manifest: "/manifest.webmanifest",
+  // iOS home-screen tile ignores the manifest icon; it uses apple-touch-icon.
+  icons: {
+    icon: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Rediffusion",
+    statusBarStyle: "black-translucent",
+  },
 };
 
 export const viewport = {

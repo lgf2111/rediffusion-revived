@@ -11,6 +11,8 @@ import * as OpenCC from "opencc-js";
 export type ChromeLang = "en" | "cn" | "tw";
 
 export interface Strings {
+  // Brand wordmark (丽的呼声 / 麗的呼聲 — converted for tw)
+  brand: string;
   // Landing masthead
   tagline: string;
   intro: string;
@@ -64,6 +66,7 @@ export interface Strings {
 }
 
 const EN: Strings = {
+  brand: "丽的呼声",
   tagline: "The radio that still speaks Ah Ma's language.",
   intro:
     "From 1949 to 2012, Singapore's wired Rediffusion box brought news and dialect storytelling into 500,000 homes. After the 1979 Speak Mandarin Campaign the dialect shows went quiet. We brought the box back as an old phone on Ah Ma's shelf: one knob, one big button, and AI voices in Cantonese and Hokkien.",
@@ -112,6 +115,7 @@ const EN: Strings = {
 };
 
 const ZH: Strings = {
+  brand: "丽的呼声",
   tagline: "依然讲阿嫲乡音的那部收音机。",
   intro:
     "从1949到2012年，新加坡的丽的呼声有线广播把新闻和方言讲古送进五十万个家庭。1979年讲华语运动之后，方言节目静了下来。我们把这部收音机变回阿嫲书架上的一部旧手机：一个旋钮、一个大按钮，用AI声音讲广东话和福建话。",

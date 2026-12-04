@@ -19,7 +19,11 @@ interface LangApi {
 const Ctx = createContext<LangApi | null>(null);
 
 export function LangProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<ChromeLang>("en");
+  // Default to Traditional Chinese (繁體): the project targets dialect-first
+  // elderly, who grew up reading Traditional characters, and Cantonese is
+  // conventionally written Traditional. Phone-native family can switch to
+  // English or Simplified; the box voice is Cantonese either way.
+  const [lang, setLangState] = useState<ChromeLang>("tw");
 
   // Read the saved choice after mount (localStorage is client-only).
   useEffect(() => {
