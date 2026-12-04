@@ -487,3 +487,15 @@ Scripts follow `dialect-voice.md`: written Cantonese (係/唔/嘅/咗), warm sto
 **What it caught/saved:** the sub-agent found and fixed two real bugs while editing — scene 3's draw function was missing a `P()` path helper (head failed to render), and scene 4's slide/ignite tweens never progressed (now computed as pure functions of scene time). On fix 4 it (and I, independently, by extracting frames) confirmed the box footage is already correct — News + Family channels, "播放中 On air", 今日有雷雨/Thunderstorms, new Zilla Slab fonts and 1/0 glyph, no debug/"steering" text — so it correctly declined to re-record and risk a worse live-Gemini clip. The "steering" text the person recalled is the intentional Kiro scene (s9), not a defect.
 
 **Verified:** I extracted render frames and reviewed them — scene 1 young (dark hair) at t=7, scene 3 old (glasses/bun/stoop) at t=34, dark subtitle plates present. `npx hyperframes check --json` → ok, 0 errors, 1 pre-existing advisory warning. New render `video/renders/video_2026-12-05_00-07-41.mp4`, 160.0s, audio untouched. Changes staged, NOT committed — pending the person's sign-off and the still-pending narration/music mix.
+
+## 2026-12-05 01:05 SGT · Device testing (adb) caught a TTS prompt leaking into the narration
+
+**Feature:** real-device testing via adb + a bug the person caught watching the render on mobile
+
+**What it caught:** the person reported the narration repeatedly spoke "Say warmly and gently, like an unhurried older storyteller…". Root cause: `scripts/gen-narration.mjs` prefixed every line with that phrase as a delivery direction, assuming the Gemini TTS endpoint would apply it as style and voice only the quoted text. It doesn't — `models/<tts>:generateContent` voices the entire `text`, so the cue was spoken aloud in all 10 clips. A comment in the script even asserted the wrong behaviour ("Gemini reads only the quoted text").
+
+**Fix:** dropped the prefix (the Charon prebuilt voice already reads calm/mature, which is why it was chosen) and removed the misleading comments. Regenerated all 10 clips with `FORCE=1 node scripts/gen-narration.mjs`.
+
+**Evidence:** clip durations collapsed once the ~11-word prefix stopped being spoken — n10 ("Rediffusion, revived.") 7.5s → 1.7s, n1 10.7s → 4.1s. Files: `scripts/gen-narration.mjs`, `video/assets/voice/n1–n10.wav`. The 00-45-22 render is now stale (built on the leaky clips) and needs a re-render before it ships.
+
+**adb:** confirmed the connected box phone is SM-J111F / Android 5.1.1 (Chrome 55), matching the tech notes' cert constraint, so the box must be served over USB (`adb reverse tcp:3000 tcp:3000` → `http://localhost:3000/box`), not the HTTPS deploy.
