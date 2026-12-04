@@ -477,3 +477,13 @@ Scripts follow `dialect-voice.md`: written Cantonese (係/唔/嘅/咗), warm sto
 **Legacy-safe:** fonts self-hosted as static woff2 (4 files: Zilla Slab 500/600 × latin/latin-ext), same pattern as Oswald, because the real box phone is Chrome 55 (no variable fonts, no runtime Google Fonts). Chinese uses the device CJK stack; on the old Samsung it falls back to sans with no broken glyphs.
 
 **Verified:** rendered the box with Playwright at 2× and reviewed both states (start + playing) — `docs/screenshots/font-preview/box-zillaslab-start.png`, `box-zillaslab-playing.png`; user approved the look. `npx tsc --noEmit` clean; `npx vitest run` 27 passed (6 files). Files: `src/app/globals.css`, `src/components/box/box.css`, `public/fonts/zilla-slab-*.woff2`.
+
+## 2026-12-05 00:12 SGT · Custom sub-agent did a five-fix video revision pass
+
+**Feature:** custom sub-agent (general-task-execution) with the HyperFrames skill, in a clean context
+
+**What:** After the person reviewed the render on mobile and gave five specific fixes, delegated the whole revision to a fresh sub-agent that loaded the HyperFrames skill and worked scene by scene with render-and-look verification: (1) age the drawn Ah Ma persona — young with dark hair in scene 1 (the 1960s past), old with silver bun + glasses + stoop + age lines in scene 3 (today); (2) add a dark legibility plate behind the "1979 / 讲方言的声音静了下来" text in scene 2; (3) redraw the phone-into-frame in scene 4 as landscape (was portrait) to match the real box; (4) verify the box footage; (5) make the end-card glow fade smoothly instead of cutting off.
+
+**What it caught/saved:** the sub-agent found and fixed two real bugs while editing — scene 3's draw function was missing a `P()` path helper (head failed to render), and scene 4's slide/ignite tweens never progressed (now computed as pure functions of scene time). On fix 4 it (and I, independently, by extracting frames) confirmed the box footage is already correct — News + Family channels, "播放中 On air", 今日有雷雨/Thunderstorms, new Zilla Slab fonts and 1/0 glyph, no debug/"steering" text — so it correctly declined to re-record and risk a worse live-Gemini clip. The "steering" text the person recalled is the intentional Kiro scene (s9), not a defect.
+
+**Verified:** I extracted render frames and reviewed them — scene 1 young (dark hair) at t=7, scene 3 old (glasses/bun/stoop) at t=34, dark subtitle plates present. `npx hyperframes check --json` → ok, 0 errors, 1 pre-existing advisory warning. New render `video/renders/video_2026-12-05_00-07-41.mp4`, 160.0s, audio untouched. Changes staged, NOT committed — pending the person's sign-off and the still-pending narration/music mix.
