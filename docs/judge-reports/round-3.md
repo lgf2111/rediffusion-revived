@@ -1,4 +1,4 @@
-# Kiroween 2026 — Judge Report, Round 3
+# Kiroween 2026, Judge Report, Round 3
 
 **Project:** Rediffusion Revived 丽的呼声 · Category: Resurrection · Solo student entrant
 **Judged:** fresh, against the repo at `/Users/jeff/Documents/Projects/kiroween2026`, the live app, and the demo video.
@@ -53,23 +53,23 @@
 
 ## Ranked findings
 
-### MAJOR-1 — SUBMISSION.md claims a nonexistent "scheduler" module in the Devpost paste text
+### MAJOR-1, SUBMISSION.md claims a nonexistent "scheduler" module in the Devpost paste text
 - **Where:** `docs/SUBMISSION.md:48` ("…Check-in, pairing codes and the scheduler are pure functions, property-tested with fast-check…").
-- **Why it matters:** The README was corrected to drop the scheduler, but this paragraph — the one explicitly meant to be copied into the Devpost "How we built it" field — still asserts a property-tested scheduler that has no counterpart in `src/lib/` (verified: no `src/lib/schedule/`, no scheduler function anywhere). Under Technological Implementation, judges cross-check doc claims against code; an unsupported "property-tested scheduler" claim is exactly the honesty gap flagged this round, and it would be the public-facing version of it.
+- **Why it matters:** The README was corrected to drop the scheduler, but this paragraph, the one explicitly meant to be copied into the Devpost "How we built it" field, still asserts a property-tested scheduler that has no counterpart in `src/lib/` (verified: no `src/lib/schedule/`, no scheduler function anywhere). Under Technological Implementation, judges cross-check doc claims against code; an unsupported "property-tested scheduler" claim is exactly the honesty gap flagged this round, and it would be the public-facing version of it.
 - **Fix:** Replace "Check-in, pairing codes and the scheduler" with "Check-in, pairing codes and the shared-room message queue" (the three modules that are in fact property-tested). One-line edit; no code change.
 
-### MINOR — none found
+### MINOR, none found
 No MINOR issues found.
 
-### POLISH-1 — KIRO_USAGE.md forward-looking "scheduler" line reads as a present feature out of context
+### POLISH-1, KIRO_USAGE.md forward-looking "scheduler" line reads as a present feature out of context
 - **Where:** `docs/KIRO_USAGE.md:48` ("…the spec-driven MVP will make the scheduler, check-in and pairing logic correct and tested").
 - **Why it matters:** This is honest historical narration (a past intent, future tense) and is accurate in context, but a skimming judge could misread it as a shipped scheduler. Low risk since it's dated log prose, not a feature claim.
-- **Fix:** Optional — change "the scheduler, check-in and pairing logic" to "the check-in and pairing logic" to avoid any residual scheduler reference. Not required.
+- **Fix:** Optional, change "the scheduler, check-in and pairing logic" to "the check-in and pairing logic" to avoid any residual scheduler reference. Not required.
 
-*(External posting tasks — YouTube upload, publish blog, post social, fill Devpost student fields — are known pending and are excluded from this ranking per instructions.)*
+*(External posting tasks, YouTube upload, publish blog, post social, fill Devpost student fields, are known pending and are excluded from this ranking per instructions.)*
 
 ---
 
 ## Verdict
 
-**PRODUCT: prize-ready. REPO: prize-ready. VIDEO: prize-ready.** Build and tests are green, the live demo works with no login, Kiro use is deep and genuinely evidenced, and the accuracy gaps from prior rounds are resolved except one. **Single highest-leverage remaining fix:** correct the one word on `docs/SUBMISSION.md:48` — "scheduler" → "shared-room message queue" — so the text pasted into Devpost matches the code and closes the last honesty gap. After that, only the external posting/student-field tasks remain.
+**PRODUCT: prize-ready. REPO: prize-ready. VIDEO: prize-ready.** Build and tests are green, the live demo works with no login, Kiro use is deep and genuinely evidenced, and the accuracy gaps from prior rounds are resolved except one. **Single highest-leverage remaining fix:** correct the one word on `docs/SUBMISSION.md:48`, "scheduler" → "shared-room message queue", so the text pasted into Devpost matches the code and closes the last honesty gap. After that, only the external posting/student-field tasks remain.

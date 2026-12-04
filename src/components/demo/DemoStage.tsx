@@ -93,7 +93,7 @@ export function DemoStage() {
             />
             {/* The box renders at a fixed landscape design size and scales to fit
                 the frame width, so the whole cabinet is always visible (never
-                cropped) on any screen — portrait phones included. */}
+                cropped) on any screen, portrait phones included. */}
             <div ref={fitRef} className="relative mx-auto aspect-[760/489] w-full max-w-full overflow-hidden rounded-[28px] border-[10px] border-[#1b120c] bg-black shadow-[0_30px_80px_rgba(0,0,0,0.7)]">
               <div className="rb-fit">
                 <div className="rb-fit-inner">

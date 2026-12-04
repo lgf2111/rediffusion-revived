@@ -1,7 +1,7 @@
 import { XMLParser } from "fast-xml-parser";
 import { SourceItem } from "./types";
 
-/** CNA (Channel NewsAsia) Singapore news RSS — no API key required. */
+/** CNA (Channel NewsAsia) Singapore news RSS, no API key required. */
 const SG_RSS = "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml";
 
 /** Offline fallback so a demo always works. Kept short and realistic. */

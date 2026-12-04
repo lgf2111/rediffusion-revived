@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
   if (!text) return NextResponse.json({ error: "no text" }, { status: 400 });
   const voiceName = VOICE[body.dialect === "hokkien" ? "hokkien" : "cantonese"];
 
-  // Steer pronunciation via languageCode (NOT a spoken instruction — a spoken
+  // Steer pronunciation via languageCode (NOT a spoken instruction, a spoken
   // prompt gets read aloud by the TTS model). Content is the script only.
   const languageCode = body.dialect === "hokkien" ? "nan" : "yue-HK";
 

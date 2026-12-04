@@ -2,7 +2,7 @@ import { Dialect, SourceItem, DialectScript } from "./types";
 
 /**
  * Deterministic fallback when no GEMINI_API_KEY is set or all live models fail.
- * Not meant to be great dialect — just enough that the app runs end-to-end and
+ * Not meant to be great dialect, just enough that the app runs end-to-end and
  * demos offline. Real dialect quality comes from the live model.
  */
 export function mockRewrite(item: SourceItem, dialect: Dialect): DialectScript {

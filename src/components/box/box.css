@@ -1,5 +1,5 @@
 /*
- * Rediffusion box — LANDSCAPE cabinet. Plain CSS on purpose: the real box
+ * Rediffusion box, LANDSCAPE cabinet. Plain CSS on purpose: the real box
  * phone runs Chrome 55.
  * Allowed: flexbox (margins, no gap), hex/rgba, px/%/vh/vw, border-radius,
  * box-shadow, linear/radial/repeating gradients, transforms, simple keyframes.
@@ -792,7 +792,7 @@ body {
 
 /* One unlock tap. Covers the whole cabinet before playback starts: browsers
    need a single user gesture to allow sound, and real Rediffusion just played
-   on its own, so there is no per-item play control — you tap once, then it runs
+   on its own, so there is no per-item play control, you tap once, then it runs
    continuously. Warm, legible, obviously tappable (senior-ux.md). */
 .rb-start {
   position: absolute;

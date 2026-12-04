@@ -81,9 +81,9 @@
         circ(bx+262,by+132,12,135,dim,2,"none"); // dead lamp, no glow
         line(bx-40,by+bh,bx+bw+40,by+bh,140,"rgba(251,240,216,0.25)",2); // shelf
 
-        // Ah Ma today — older, alone, center-left, holding a cold phone. More stooped: head lower, shoulders rounded.
+        // Ah Ma today, older, alone, center-left, holding a cold phone. More stooped: head lower, shoulders rounded.
         const ax=760, ay=470; // head center (lowered vs young = stooped)
-        // body/blouse (muted) — rounded, hunched shoulders
+        // body/blouse (muted), rounded, hunched shoulders
         poly([[ax-110,ay+360],[ax-92,ay+120],[ax+92,ay+120],[ax+115,ay+360]],200,stroke,3,"rgba(90,80,75,0.18)");
         // rounded upper-back curve (stoop)
         const backC=P("M "+(ax-92)+" "+(ay+120)+" Q "+ax+" "+(ay+92)+" "+(ax+92)+" "+(ay+120));
@@ -113,7 +113,7 @@
         const phoneY = ay + 150 + tilt*140;   // phone drops
         const phoneX = ax + 150;
         line(ax+85,ay+170,phoneX-30,phoneY-10,230,stroke,3); // upper arm
-        // cold phone (blue-white screen) — animate via a wrapper group transform for tilt rotation
+        // cold phone (blue-white screen), animate via a wrapper group transform for tilt rotation
         const g=document.createElementNS(NS,"g");
         const rot = -8 + tilt*40; // from upright to lying in lap
         g.setAttribute("transform","rotate("+rot+" "+phoneX+" "+phoneY+")");

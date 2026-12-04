@@ -6,7 +6,7 @@
 //
 // One JSON blob per room at rooms/<room>.json. Rooms are tiny and low-traffic
 // (a demo), so read-modify-write is fine; last write wins. shortcut: no
-// optimistic locking — two near-simultaneous sends could drop one message;
+// optimistic locking, two near-simultaneous sends could drop one message;
 // upgrade to a KV with atomic ops if this ever leaves demo use.
 
 import { put, head, list } from "@vercel/blob";
@@ -21,7 +21,7 @@ export interface RoomMessage {
   scriptEnglish: string;
   /** Monotonic id so the box only plays messages newer than it has seen.
    *  Derived from the message's creation time (ms) so it needs no shared
-   *  counter — each message is its own immutable blob (no overwrite race). */
+   *  counter, each message is its own immutable blob (no overwrite race). */
   seq: number;
   at: string;
 }

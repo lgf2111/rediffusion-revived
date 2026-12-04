@@ -4,7 +4,7 @@ const BASE = "http://localhost:3000";
 const SHOTS = "docs/screenshots";
 let fail = false;
 function ok(name, cond) {
-  console.log((cond ? "PASS" : "FAIL") + " — " + name);
+  console.log((cond ? "PASS" : "FAIL") + ", " + name);
   if (!cond) fail = true;
 }
 

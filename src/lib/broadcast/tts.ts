@@ -1,5 +1,5 @@
 // Client-side voice for broadcast scripts. Playback tiers, in order:
-//   1. Pre-generated static clip in /audio/<id>.mp3 (INSTANT, offline, iOS-safe —
+//   1. Pre-generated static clip in /audio/<id>.mp3 (INSTANT, offline, iOS-safe ,
 //      the <audio> is created and played synchronously inside the user's tap, so
 //      Safari doesn't block it). This is the demo's primary path.
 //   2. Live /api/tts (Gemini WAV) for dynamically-generated content with no clip.

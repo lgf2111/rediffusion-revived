@@ -83,10 +83,10 @@ const CHANNEL_ICON: Record<string, (p: IconProps) => React.ReactElement> = {
   family: IconFamily,
 };
 
-/* Soft card shared by the composer, message list, schedule and pairing. One
-   elevation declared in one place (craft floor: declare elevation once). */
-const card =
-  "rounded-2xl border border-oxblood-100 bg-white shadow-[0_1px_2px_rgba(74,37,15,0.05),0_10px_28px_rgba(74,37,15,0.06)]";
+/* Soft card shared by the composer, message list, schedule and pairing. A warm
+   physical sheet (brass hairline, engraved top edge) declared once in globals,
+   not the generic white+shadow SaaS card. */
+const card = "sheet";
 
 export function FamilyApp() {
   const { checkedInAt, channel, nowPlaying, sendMessage, sending, messages, boxListening, boxLastSeen } = useDemo();
@@ -104,12 +104,12 @@ export function FamilyApp() {
   }
 
   return (
-    <div className="min-h-full bg-paper font-sans text-ink">
-      {/* Masthead: teak bar tying the phone to the box, with the on-air chip
-          and the one-tap language toggle. */}
-      <header className="bg-teak-900 px-5 pb-4 pt-4 text-amber-50">
+    <div className="paper-weave min-h-full font-sans text-ink">
+      {/* Masthead: brushed-brass nameplate tying the phone to the box, with the
+          on-air chip and the one-tap language toggle. */}
+      <header className="brass-plate px-5 pb-4 pt-4 text-amber-50">
         <div className="flex items-center justify-between">
-          <h1 className="font-display text-xl font-medium uppercase tracking-wide">
+          <h1 className="font-display text-xl font-medium uppercase tracking-[0.06em] [text-shadow:0_1px_0_rgba(0,0,0,0.4)]">
             {LISTENER.nameEn}&apos;s radio <span className="text-brass-300">{LISTENER.nameZh}</span>
           </h1>
           <LangToggle tone="dark" />

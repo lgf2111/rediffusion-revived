@@ -6,7 +6,7 @@ import { SENDER, LISTENER } from "@/lib/mock/data";
 import type { Dialect } from "@/lib/broadcast/types";
 
 
-// GET /api/messages?room=demo&since=0 — the box polls for new family messages.
+// GET /api/messages?room=demo&since=0, the box polls for new family messages.
 export async function GET(req: NextRequest) {
   const room = safeRoom(req.nextUrl.searchParams.get("room"));
   const since = Number(req.nextUrl.searchParams.get("since") ?? "0") || 0;
@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({ room, messages });
 }
 
-// POST /api/messages — family sends an English message; we rewrite it to dialect
+// POST /api/messages, family sends an English message; we rewrite it to dialect
 // and queue it for the box in this room.
 export async function POST(req: NextRequest) {
   let body: { room?: string; text?: string; dialect?: string; from?: string };

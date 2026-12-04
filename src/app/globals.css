@@ -22,7 +22,7 @@
 
 /* Zilla Slab: warm slab serif, the "old wireless set" display voice for the box
    nameplate, channel dial and labels. Self-hosted (Chrome 55 box phone), two
-   weights × two subsets, same pattern as Oswald. Latin only — Chinese falls to
+   weights × two subsets, same pattern as Oswald. Latin only, Chinese falls to
    the serif CJK stack below. */
 @font-face {
   font-family: "Zilla Slab";
@@ -91,6 +91,42 @@
 @keyframes ghost-drift {
   0%, 100% { opacity: 0.25; transform: translateY(0); }
   50% { opacity: 0.55; transform: translateY(-6px); }
+}
+
+/* Woven-paper warmth for the family (light) surface, so the page reads as a
+   physical panel rather than a flat white app. Two faint diagonal weaves over
+   the paper tone; cheap, GPU-free, and fixed so it does not scroll-jank. */
+.paper-weave {
+  background-color: var(--color-paper);
+  background-image:
+    repeating-linear-gradient(45deg, rgba(94,49,24,0.035) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-45deg, rgba(94,49,24,0.03) 0 1px, transparent 1px 9px),
+    radial-gradient(120% 60% at 50% 0%, rgba(201,161,74,0.10), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* Brushed-brass nameplate: the masthead echoes the box's engraved plate ,
+   vertical brass sheen, a dark engrave line top and bottom. */
+.brass-plate {
+  background:
+    linear-gradient(180deg, #311708 0%, #2a1406 52%, #22100a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(243,216,145,0.22),
+    inset 0 -1px 0 rgba(0,0,0,0.45),
+    0 2px 0 rgba(201,161,74,0.35),
+    0 10px 26px rgba(26,15,8,0.35);
+}
+
+/* A physical card: warm off-white sheet with a brass hairline and a faint
+   engraved top edge, instead of the generic white+soft-shadow SaaS card. */
+.sheet {
+  background: linear-gradient(180deg, #fffdf8 0%, #fbf5ea 100%);
+  border: 1px solid rgba(201,161,74,0.35);
+  border-radius: 1rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.7),
+    0 1px 2px rgba(74,37,15,0.06),
+    0 12px 30px rgba(74,37,15,0.08);
 }
 
 @keyframes lamp-glow {

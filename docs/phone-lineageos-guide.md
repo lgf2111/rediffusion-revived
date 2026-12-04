@@ -7,7 +7,7 @@
 - **Don't get (hardware limit, 1 GB RAM):** modern WhatsApp, banking apps, current Play Store. The OS can't fix the RAM.
 
 ## Honest risk
-The only ROM for this exact model is a **community/hobbyist** LineageOS 14.1 build (not an official LineageOS device at wiki.lineageos.org). Flashing wipes the phone (fine — nothing important) and, if a step fails, can bootloop/brick it. Proceed only if that's acceptable.
+The only ROM for this exact model is a **community/hobbyist** LineageOS 14.1 build (not an official LineageOS device at wiki.lineageos.org). Flashing wipes the phone (fine, nothing important) and, if a step fails, can bootloop/brick it. Proceed only if that's acceptable.
 
 ## Facts verified for this device (via adb, 2026-12-04)
 - Model `SM-J111F`, codename `j1acevelte`, Android 5.1.1, 32-bit `armeabi-v7a`, bootloader `J111FXXU0AQI2`, CSC `XSP` (Singapore).
@@ -21,8 +21,8 @@ Odin is **Windows-only**. On Mac, use **Heimdall** (`brew install heimdall`) to 
 2. On the phone: enable **Developer options** (tap Build number 7×) → turn on **OEM unlock** and **USB debugging**.
 3. Download, matched to `SM-J111F` / `j1acevelte`:
    - A **TWRP** recovery image for this model.
-   - The **LineageOS 14.1** ROM zip (hobbyist build — verify checksum/source).
-   - Optionally a matching **GApps (ARM, 7.1, pico)** — but on 1 GB RAM, consider skipping GApps and going Google-free to stay light.
+   - The **LineageOS 14.1** ROM zip (hobbyist build, verify checksum/source).
+   - Optionally a matching **GApps (ARM, 7.1, pico)**, but on 1 GB RAM, consider skipping GApps and going Google-free to stay light.
 4. Boot to **Download mode** (Power + Home + Volume Down), connect USB.
 5. Flash TWRP (Heimdall `flash --RECOVERY`, or Odin AP slot on Windows). Immediately reboot straight to **recovery** so stock doesn't overwrite TWRP.
 6. In TWRP: **Wipe** (system, data, cache, dalvik), then **Install** the LineageOS zip (+ GApps if chosen), then reboot.

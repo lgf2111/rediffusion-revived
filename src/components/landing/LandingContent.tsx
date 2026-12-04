@@ -194,7 +194,7 @@ function TwoDeviceLinks() {
       ) : (
         <div className="space-y-2">
           <p className="text-[11px] uppercase tracking-wider text-amber-100/50">
-            Same room — open each on a different phone
+            Same room, open each on a different phone
           </p>
           {[
             { label: "📻 Box (Ah Ma)", url: boxUrl, key: "box" },

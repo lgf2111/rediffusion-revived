@@ -187,7 +187,7 @@ export function DemoProvider({
 
   // Show a brief "Loading…" on first paint so the box never looks frozen, then
   // settle to the local default item on the next frame. The default news item
-  // and its audio clip are both local, so there is no real wait here — this is
+  // and its audio clip are both local, so there is no real wait here, this is
   // a liveness cue, not a network load.
   useEffect(() => {
     const id = requestAnimationFrame(() => setState((s) => ({ ...s, ready: true })));
@@ -249,7 +249,7 @@ export function DemoProvider({
     const items = itemsFor(ch, s);
     // Timeline channels (news/stories) play like a live station: tuning in joins
     // the broadcast where the wall clock says it is, at the right offset. Family
-    // isn't a timeline — show the newest message from its start.
+    // isn't a timeline, show the newest message from its start.
     const live = ch === "family" ? { index: 0, offset: 0 } : liveCursor(items, Date.now());
     const itemIndex = { ...s.itemIndex, [ch]: live.index };
     if (ch === "family") setUnheard(0); // she tuned in: clear the new-message signal
@@ -381,7 +381,7 @@ export function DemoProvider({
 
   /** The one unlock tap on the box. Begins continuous playback of the current
    *  item; audio is now unlocked for the rest of the session (iOS/Chrome gate).
-   *  Real Rediffusion played on its own — after this tap, so does the box. */
+   *  Real Rediffusion played on its own, after this tap, so does the box. */
   const start = useCallback(() => {
     if (stateRef.current.started) return;
     setState((s) => ({ ...s, started: true }));
@@ -397,7 +397,7 @@ export function DemoProvider({
   }, [speak]);
 
   /** Power button: pause the radio (silent, auto-advance suspended) or power it
-   *  back on and resume the current item. Non-destructive — a real radio switch. */
+   *  back on and resume the current item. Non-destructive, a real radio switch. */
   const togglePower = useCallback(() => {
     const next = !stateRef.current.powerOn;
     stateRef.current = { ...stateRef.current, powerOn: next }; // so speak() sees it now

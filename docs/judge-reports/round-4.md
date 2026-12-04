@@ -1,4 +1,4 @@
-# Kiroween 2026 — Judge Report, Round 4
+# Kiroween 2026, Judge Report, Round 4
 
 **Project:** Rediffusion Revived (丽的呼声) · Category: Resurrection · Solo student entrant
 **Judged:** 2026-12-04, fresh inspection (no memory of prior rounds)
@@ -33,25 +33,25 @@
 | Demo video <3:00 | PRESENT | ffprobe: `duration=160.000000` (2:40), 1920×1080 |
 | Kiro write-up | PRESENT | `docs/KIRO_USAGE.md` (timestamped running log) |
 | Blog draft | PRESENT | `docs/BLOG_POST.md` (states written for Kiroween 2026; needs publishing) |
-| Social draft, starts `#KiroweenHackathon26` | PRESENT (draft) | `docs/SOCIAL_POST.md`; the rules note states the required opener — verify the actual post body opens with the tag before posting |
-| Pre-existing-code disclosure | PRESENT | `docs/SUBMISSION.md:70` — "None. Scaffolded fresh with create-next-app…"; discloses HyperFrames + Kiro sub-agent for the video |
-| Student fields | PARTIAL (external) | `docs/SUBMISSION.md:73-74` placeholders `<...>` — must be filled on Devpost (known pending) |
+| Social draft, starts `#KiroweenHackathon26` | PRESENT (draft) | `docs/SOCIAL_POST.md`; the rules note states the required opener, verify the actual post body opens with the tag before posting |
+| Pre-existing-code disclosure | PRESENT | `docs/SUBMISSION.md:70`, "None. Scaffolded fresh with create-next-app…"; discloses HyperFrames + Kiro sub-agent for the video |
+| Student fields | PARTIAL (external) | `docs/SUBMISSION.md:73-74` placeholders `<...>`, must be filled on Devpost (known pending) |
 
 ---
 
 ## Focused honesty audit (this round's priority)
 
-**Scheduler / "set times" claim — CLEAN.** No doc claims a scheduler feature or module that doesn't exist. `src/lib/schedule/` does not exist, and nothing in the docs asserts it does.
+**Scheduler / "set times" claim, CLEAN.** No doc claims a scheduler feature or module that doesn't exist. `src/lib/schedule/` does not exist, and nothing in the docs asserts it does.
 
 Grep of `README.md` + `docs/*.md` for schedule-related terms returns only accurate text:
-- `README.md:23` — "The box plays on its own, continuously" (accurate; matches auto-advance behavior).
-- `docs/BLOG_POST.md:21` — "It plays on its own" (accurate).
-- `docs/KIRO_USAGE.md:48` — a **dated (2026-12-04 15:12 SGT), future-tense journal entry** from the vibe-coding phase: "the spec-driven MVP **will** make the scheduler, check-in and pairing logic correct and tested." This is a historical point-in-time plan, not a present claim of a shipped module. Check-in and pairing were built; the scheduler plan was dropped in favor of continuous auto-advance (documented later in the same file at line 320+). Not a stale product claim. (If the entrant wants zero ambiguity they could note the drop, but it is not a defect.)
-- `docs/KIRO_USAGE.md:204` — "schedule … states" refers to the family app's static program-table display, which **does** exist (`SCHEDULE` in `src/lib/mock/data.ts:111`, rendered in `src/components/family/FamilyApp.tsx:268`). Accurate.
+- `README.md:23`, "The box plays on its own, continuously" (accurate; matches auto-advance behavior).
+- `docs/BLOG_POST.md:21`, "It plays on its own" (accurate).
+- `docs/KIRO_USAGE.md:48`, a **dated (2026-12-04 15:12 SGT), future-tense journal entry** from the vibe-coding phase: "the spec-driven MVP **will** make the scheduler, check-in and pairing logic correct and tested." This is a historical point-in-time plan, not a present claim of a shipped module. Check-in and pairing were built; the scheduler plan was dropped in favor of continuous auto-advance (documented later in the same file at line 320+). Not a stale product claim. (If the entrant wants zero ambiguity they could note the drop, but it is not a defect.)
+- `docs/KIRO_USAGE.md:204`, "schedule … states" refers to the family app's static program-table display, which **does** exist (`SCHEDULE` in `src/lib/mock/data.ts:111`, rendered in `src/components/family/FamilyApp.tsx:268`). Accurate.
 
 Prior commits `18a509c` and `31db587` already corrected the earlier stale scheduler claims in README/SUBMISSION. Confirmed clean now.
 
-**Feature/test claims vs `src/` — all verified present:**
+**Feature/test claims vs `src/`, all verified present:**
 - Check-in deadline logic → `src/lib/checkin/status.ts` + `status.property.test.ts` (pure, property-tested). ✓
 - Pairing codes → `src/lib/pairing/code.ts` (unambiguous alphabet, parse/format) + `code.property.test.ts`. ✓
 - Shared-room message queue → `src/lib/store/room.ts` (append-only Vercel Blob, seq-ordered, in-memory fallback) + `room.property.test.ts`. ✓
@@ -66,8 +66,8 @@ Prior commits `18a509c` and `31db587` already corrected the earlier stale schedu
 **No BLOCKER, MAJOR, or MINOR issues found.** This is the expected converged state. The product, repo, and video are internally consistent and the doc/code honesty audit is clean.
 
 ### POLISH (optional, non-scoring)
-1. **POLISH** — `docs/KIRO_USAGE.md:48`: the future-tense "will make the scheduler" line is accurate as a dated log entry, but a one-clause note that the scheduler was later dropped for continuous auto-advance would remove any chance of a careless reader misreading it. Fix: add "(the scheduler was later dropped in favor of continuous auto-advance — see the 18:30 entry)". Not required.
-2. **POLISH** — `docs/SOCIAL_POST.md`: confirm the final post **body** opens with `#KiroweenHackathon26` (the file's visible top line is the rules header, not the post). Verify before posting.
+1. **POLISH**, `docs/KIRO_USAGE.md:48`: the future-tense "will make the scheduler" line is accurate as a dated log entry, but a one-clause note that the scheduler was later dropped for continuous auto-advance would remove any chance of a careless reader misreading it. Fix: add "(the scheduler was later dropped in favor of continuous auto-advance, see the 18:30 entry)". Not required.
+2. **POLISH**, `docs/SOCIAL_POST.md`: confirm the final post **body** opens with `#KiroweenHackathon26` (the file's visible top line is the rules header, not the post). Verify before posting.
 
 ### Known-pending external tasks (NOT scored as defects, per instructions)
 - Make GitHub repo public + confirm MIT in the About box.

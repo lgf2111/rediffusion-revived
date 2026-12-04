@@ -3,7 +3,7 @@
 // always (senior-ux rule), so only the surrounding chrome switches language.
 //
 // "lang" is the chosen chrome language: "en" (English), "cn" (简体字,
-// Simplified), or "tw" (繁体字, Traditional — generated from Simplified via
+// Simplified), or "tw" (繁体字, Traditional, generated from Simplified via
 // opencc-js so we maintain one Chinese source). The box itself stays bilingual.
 
 import * as OpenCC from "opencc-js";
@@ -11,7 +11,7 @@ import * as OpenCC from "opencc-js";
 export type ChromeLang = "en" | "cn" | "tw";
 
 export interface Strings {
-  // Brand wordmark (丽的呼声 / 麗的呼聲 — converted for tw)
+  // Brand wordmark (丽的呼声 / 麗的呼聲, converted for tw)
   brand: string;
   // Landing masthead
   tagline: string;
@@ -73,7 +73,7 @@ const EN: Strings = {
   ghost: "~ ghost voices from the wire ~",
   scenarioTitle: "Two ways to try it",
   demoTitle: "Demo mode",
-  demoBody: "Everything is already set up. Tap the knob, press I'm OK, send a message — it all works right now.",
+  demoBody: "Everything is already set up. Tap the knob, press I'm OK, send a message, it all works right now.",
   demoCta: "Try the live demo",
   setupTitle: "Set it up yourself",
   setupBody: "Open each device on its own, the way a real family would: the box on Ah Ma's shelf, the phone in your hand.",
@@ -122,7 +122,7 @@ const ZH: Strings = {
   ghost: "～ 线上的旧日声音 ～",
   scenarioTitle: "两种体验方式",
   demoTitle: "演示模式",
-  demoBody: "一切都已设置好。转旋钮、按「我好好」、发留言——现在就能用。",
+  demoBody: "一切都已设置好。转旋钮、按「我好好」、发留言，现在就能用。",
   demoCta: "试试实时演示",
   setupTitle: "自己来设置",
   setupBody: "像真实家庭那样分别打开两部设备：收音机放在阿嫲书架上，手机握在你手里。",

@@ -63,7 +63,7 @@ async function gen(clip) {
     console.log("skip (exists):", clip.id);
     return;
   }
-  // Content only — a spoken instruction gets read aloud. languageCode steers Cantonese.
+  // Content only, a spoken instruction gets read aloud. languageCode steers Cantonese.
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent?key=${KEY}`,
     {

@@ -1,9 +1,9 @@
-# Kiroween 2026 — Judge Report (Round 2)
+# Kiroween 2026, Judge Report (Round 2)
 
 **Project:** Rediffusion Revived 丽的呼声 · **Category:** Resurrection · **Entrant:** solo student (Singapore)
 **Judged:** fresh, no memory of prior rounds. Evidence gathered from the repo, a live build/test run, the deployed app, and the demo video.
 
-**Stage 1 (pass/fail — fits theme + genuine Kiro use):** PASS. The project is squarely a resurrection (Singapore's 1949–2012 Rediffusion box) and `.kiro/` holds real specs, steering and hooks that map to shipped code (see Criterion 2).
+**Stage 1 (pass/fail, fits theme + genuine Kiro use):** PASS. The project is squarely a resurrection (Singapore's 1949–2012 Rediffusion box) and `.kiro/` holds real specs, steering and hooks that map to shipped code (see Criterion 2).
 
 ---
 
@@ -12,7 +12,7 @@
 | # | Criterion | Score | One-line justification |
 |---|-----------|-------|------------------------|
 | 1 | Potential Impact | **5/5** | A real, documented audience (dialect-first seniors cut off since the 1979 Speak Mandarin Campaign) in a super-aging city; the one-button check-in gives it a safety dimension beyond nostalgia. |
-| 2 | Technological Implementation (Kiro) | **5/5** | Genuine, varied Kiro use: 3 full specs (req+design+tasks each), 6 steering files incl. 2 fileMatch, 5 hooks, fast-check property tests (22 tests, all green), and real `adb` device testing that changed the architecture — all timestamped in `docs/KIRO_USAGE.md`. |
+| 2 | Technological Implementation (Kiro) | **5/5** | Genuine, varied Kiro use: 3 full specs (req+design+tasks each), 6 steering files incl. 2 fileMatch, 5 hooks, fast-check property tests (22 tests, all green), and real `adb` device testing that changed the architecture, all timestamped in `docs/KIRO_USAGE.md`. |
 | 3 | Design | **4/5** | Complete, polished two-sided product (skeuomorphic box + family phone + side-by-side demo), legacy-CSS for a real 2016 phone; loses one point for small claim/implementation gaps (no scheduler despite "scheduled times" framing). |
 | 4 | Innovation / Idea | **5/5** | Novel "appliance not an app" reframing for non-app users; uses public resources (SG RSS, Gemini, MERaLiON Hokkien TTS); the two-phone presence+ping mode is a thoughtful original touch. |
 | 5 | Presentation | **4/5** | 2:40 video (<3:00), 1080p, warm and emotionally clear, opening hook subtitle now matches its gloss; held at 4 because the video has no music/SFX bed and is not yet posted to YouTube (entrant to-do). |
@@ -43,23 +43,23 @@
 ## Ranked findings (engineering / product only; external posting excluded)
 
 ### MINOR
-- **MINOR-1 — "Scheduler" is claimed but not implemented.**
+- **MINOR-1, "Scheduler" is claimed but not implemented.**
   `README.md` ("Pure logic (scheduler, check-in, pairing codes) is property-tested") and the workspace structure/win-plan reference a `box-player` spec and a `src/lib/schedule/` scheduler. Neither exists: `.kiro/specs/` has only `broadcast-pipeline`, `check-in-alerts`, `family-pairing`, and `src/lib/` has no `schedule` dir (continuous auto-advance stands in for "plays at scheduled times"). A judge reading the README and grepping the code will notice. **Fix:** either soften README to "check-in and pairing codes are property-tested" and the box "plays continuously / tunes by channel" (drop "scheduler" + "at scheduled times"), or add a tiny pure `nextBroadcastAt` in `src/lib/schedule/` with one property test. The doc edit is the smaller, honest fix.
 
-- **MINOR-2 — Pre-existing-code disclosure omits the HyperFrames/sub-agent toolchain.**
+- **MINOR-2, Pre-existing-code disclosure omits the HyperFrames/sub-agent toolchain.**
   `docs/SUBMISSION.md` says disclosure "None," but `KIRO_USAGE.md` (2026-12-04 20:30) documents the demo video was built with HyperFrames via a sub-agent. The video is a submission artifact, not shipped app code, so "None" is defensible for *code*; still, a strict judge prefers the tool named. **Fix:** add one line to the disclosure: "Demo video assembled with the HyperFrames tool; all app code original."
 
 ### POLISH
-- **POLISH-1 — Specs are thin (6–11 line tasks files, ~20–36 line docs).**
+- **POLISH-1, Specs are thin (6–11 line tasks files, ~20–36 line docs).**
   Each spec has all three files and the EARS requirements are legitimate, but tasks are terse checklists. Not a defect (they map accurately to real files and tests), but deeper design/tasks would strengthen the "spec-driven" story if time allows. No action required to be prize-ready.
 
-- **POLISH-2 — Demo video has no music/SFX bed.**
+- **POLISH-2, Demo video has no music/SFX bed.**
   Self-documented honest rough edge (`KIRO_USAGE.md` tail). The silence is noticeable against the 2025 polished-winner bar. A quiet CC0 ambient bed and a soft chime on the I'm OK press would lift Presentation. Optional given the deadline.
 
-- **POLISH-3 — MIT not shown in GitHub "About".**
+- **POLISH-3, MIT not shown in GitHub "About".**
   The LICENSE file is correct and detected by GitHub's API, but the submission checklist wants it visible in the About sidebar. 10-second toggle in repo settings. Entrant-side, cosmetic.
 
-*No BLOCKER or MAJOR findings. Round-1 regressions are resolved:* opening-hook subtitle gloss now corresponds (今日天氣…帶遮 ↔ "Thundery showers today — bring an umbrella…", frame at 0:03); the two-device landing affordance is live; the "I'm OK" label renders on one line (`box.css` `white-space: nowrap`); each spec has requirements + design + tasks; both design.md files present. `npm test` → 22/22 pass; `npm run build` → clean (12 routes).
+*No BLOCKER or MAJOR findings. Round-1 regressions are resolved:* opening-hook subtitle gloss now corresponds (今日天氣…帶遮 ↔ "Thundery showers today, bring an umbrella…", frame at 0:03); the two-device landing affordance is live; the "I'm OK" label renders on one line (`box.css` `white-space: nowrap`); each spec has requirements + design + tasks; both design.md files present. `npm test` → 22/22 pass; `npm run build` → clean (12 routes).
 
 ---
 
@@ -74,6 +74,6 @@
 
 ## Verdict
 
-**Prize-ready.** The product, repo and video are all in prize-winning shape — 23/25, strongest on Impact, Innovation and genuine Kiro depth, with a polished two-sided demo and a clean, matched-subtitle 2:40 film. The remaining engineering gaps are minor and honesty-level, not blocking.
+**Prize-ready.** The product, repo and video are all in prize-winning shape, 23/25, strongest on Impact, Innovation and genuine Kiro depth, with a polished two-sided demo and a clean, matched-subtitle 2:40 film. The remaining engineering gaps are minor and honesty-level, not blocking.
 
-**Single highest-leverage remaining fix:** correct the README "scheduler / plays at scheduled times" claim to match what the code actually does (MINOR-1) — it's the one place a strict judge could catch a claim the code doesn't back, and it's a two-line edit.
+**Single highest-leverage remaining fix:** correct the README "scheduler / plays at scheduled times" claim to match what the code actually does (MINOR-1), it's the one place a strict judge could catch a claim the code doesn't back, and it's a two-line edit.
