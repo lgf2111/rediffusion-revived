@@ -79,3 +79,11 @@ Kiro surfaces used: **Kiro (agentic IDE harness)**. More will be added as they a
 **What:** To settle why the box phone can't open modern URLs (user suspected a wrong clock / RTP), Kiro compared the phone clock to real time via `adb shell date`: **exactly correct** (15:36:15 SGT on both, `auto_time=1`). That ruled out the clock theory and confirmed the real cause is the missing **ISRG Root X1** root cert in Android 5.1's trust store (earlier error `NET::ERR_CERT_AUTHORITY_INVALID`).
 
 **What it decided:** the demo will serve the box over **plain HTTP on local Wi-Fi** (`http://<lan-ip>:3000/box`) — no cable, no cert install, films like a real wireless appliance — with USB `adb reverse` localhost as the guaranteed backup, and a cert-install procedure as a second fallback for showing the live HTTPS URL. No code change this turn.
+
+## 2026-12-04 15:50 SGT · Autonomy boundary found on the phone flash (safety stop)
+
+**Feature:** host/device probing via shell + web verification
+
+**What:** Attempted the LineageOS flash autonomously. Established: Mac is Apple Silicon / macOS 27; Odin is Windows-only; Heimdall needs the `heimdall-suite` cask and is unreliable for Samsung on this setup. Critically, official TWRP lists only **SM-J110**, not this **SM-J111F** — the only TWRP + LineageOS 14.1 for J111F are unverified hobbyist mirrors.
+
+**What it caught/prevented:** stopped before downloading/flashing an unverified image to a not-exactly-matching model (a common brick path). Flashing also needs physical button presses (Download mode) that an agent cannot perform. Correct call: do not flash autonomously; resume MVP; flash later with the user present, ideally on a Windows PC. Guide committed at `docs/phone-lineageos-guide.md`. No change to app code.
